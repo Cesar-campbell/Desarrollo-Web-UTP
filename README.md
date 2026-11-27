@@ -15,7 +15,8 @@ Desarrollo-Web-UTP/
 ├── LAB_4_POO/          Laboratorio 4: programación orientada a objetos
 ├── LAB_5_LARAVEL/      Laboratorio 5: usuarios y CRUD de productos con Laravel
 ├── LAB_6_OPENSSL/      Laboratorio 6: firma digital y cifrado con OpenSSL y Sodium
-├── CRUD_JSON/          Laboratorio: CRUD con Fetch API, PHP OOP y MySQL
+├── LAB_CRUD_JSON/      Laboratorio: CRUD con Fetch API, PHP OOP y MySQL
+├── LAB_LOGIN_2FA/      Parcial práctico: registro y login con 2FA (Google Authenticator)
 ├── practicas/          Ejercicios sueltos de PHP
 └── extras/             Estilo Brave compartido por los laboratorios
 ```
@@ -49,8 +50,11 @@ Sistema en PHP y Bootstrap para registrar aspirantes: formulario con datos perso
 ### [LAB_5_LARAVEL](LAB_5_LARAVEL/) — Usuarios y CRUD de productos con Laravel
 Aplicación en Laravel 13 con Breeze y SQLite: registro, inicio de sesión, modificación del perfil y eliminación de la cuenta, más un CRUD completo de la tabla `products` generado con `ibex/crud-generator`. Su [README](LAB_5_LARAVEL/README.md) documenta con capturas cada operación (insertar, modificar, eliminar) y el CRUD de productos, los controles usados, la instalación paso a paso y las versiones.
 
-### [CRUD_JSON](CRUD_JSON/) — CRUD con Fetch + PHP OOP + MySQL
-Guardar, modificar, buscar y eliminar productos desde un formulario dinámico. `script.js` envía `FormData` con `fetch` a `registrar.php`, que usa un `switch` sobre la acción, las clases `DB` (PDO, singleton) y `Producto`, y responde solo JSON (`success`, `message`, `accion`, `errors`). Validación en cliente y servidor, Bootstrap 5 y SweetAlert2. Ver su [README](CRUD_JSON/README.md).
+### [LAB_CRUD_JSON](LAB_CRUD_JSON/) — CRUD con Fetch + PHP OOP + MySQL
+Guardar, modificar, buscar y eliminar productos desde un formulario dinámico. `script.js` envía `FormData` con `fetch` a `registrar.php`, que usa un `switch` sobre la acción, las clases `DB` (PDO, singleton) y `Producto`, y responde solo JSON (`success`, `message`, `accion`, `errors`). Validación en cliente y servidor, Bootstrap 5 y SweetAlert2. Ver su [README](LAB_CRUD_JSON/README.md).
+
+### [LAB_LOGIN_2FA](LAB_LOGIN_2FA/) — Registro y login con 2FA
+Registro con validación y sanitización, contraseña hasheada (interfaz `HasheadorInterface`), código QR para vincular Google Authenticator, login en dos fases con dos sesiones, tokens anti-CSRF, cuentas de MySQL con privilegios mínimos y bitácora de intentos. Ver su [README](LAB_LOGIN_2FA/README.md).
 
 ## Prácticas — [practicas/](practicas/)
 - [`For.php`](practicas/For.php) — Bucle `for`.

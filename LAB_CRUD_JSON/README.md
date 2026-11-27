@@ -1,11 +1,11 @@
-# CRUD_JSON — CRUD con Fetch + PHP OOP + MySQL
+# LAB_CRUD_JSON — CRUD con Fetch + PHP OOP + MySQL
 
 Laboratorio de Desarrollo Web (UTP). Guardar, modificar, buscar y eliminar productos desde un formulario dinámico: el navegador envía `FormData` con `fetch` a un controlador PHP que responde solo JSON.
 
 ## Estructura
 
 ```
-CRUD_JSON/
+LAB_CRUD_JSON/
 ├── database.sql          Crea la base productosdb y la tabla productos
 ├── Modelo/
 │   ├── conexion.php      Clase DB (singleton, PDO): query, insertSeguro, updateSeguro, deleteSeguro
@@ -17,9 +17,9 @@ CRUD_JSON/
 
 ## Instalación
 
-1. Importa la base: `mariadb -u root -p < database.sql` (o pega `database.sql` en phpMyAdmin).
-2. Ajusta usuario y contraseña en las constantes de [`Modelo/conexion.php`](Modelo/conexion.php) (por defecto `root` sin contraseña, como en XAMPP/WAMP).
-3. Abre `http://localhost/Desarrollo-Web-UTP/CRUD_JSON/index.html`.
+1. Importa la base con un administrador: `sudo mariadb < database.sql` (o pega `database.sql` en phpMyAdmin). Crea la base, la tabla y la cuenta `crud_app`, que solo puede operar sobre `productos`.
+2. Si cambias la contraseña de `crud_app`, actualízala en las constantes de [`Modelo/conexion.php`](Modelo/conexion.php).
+3. Abre `http://localhost/Desarrollo-Web-UTP/LAB_CRUD_JSON/index.html`.
 
 ## Respuesta JSON
 

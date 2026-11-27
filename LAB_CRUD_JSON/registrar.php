@@ -76,7 +76,7 @@ try {
     }
 } catch (Throwable $e) {
     // El detalle técnico va al log del servidor, no al cliente
-    error_log('CRUD_JSON: ' . $e->getMessage());
+    error_log('LAB_CRUD_JSON: ' . $e->getMessage());
     http_response_code(500);
     responder(false, 'No se pudo completar la operación. Intenta de nuevo.', (string) $accion);
 }

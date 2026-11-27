@@ -5,11 +5,11 @@
 
 class DB
 {
-    // Ajusta estos valores a tu servidor (XAMPP/WAMP: root sin contraseña)
+    // Cuenta con privilegios mínimos creada en database.sql (no se usa root)
     private const HOST    = 'localhost';
     private const NOMBRE  = 'productosdb';
-    private const USUARIO = 'root';
-    private const CLAVE   = '';
+    private const USUARIO = 'crud_app';
+    private const CLAVE   = 'Crud#Utp2026';
 
     private static ?DB $instancia = null;
     private PDO $pdo;

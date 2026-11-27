@@ -10,3 +10,8 @@ CREATE TABLE IF NOT EXISTS productos (
     precio   DECIMAL(10,2) NOT NULL,
     cantidad INT           NOT NULL
 );
+
+-- Cuenta de la aplicación con privilegios mínimos: solo opera sobre la tabla productos
+CREATE USER IF NOT EXISTS 'crud_app'@'localhost' IDENTIFIED BY 'Crud#Utp2026';
+GRANT SELECT, INSERT, UPDATE, DELETE ON productosdb.productos TO 'crud_app'@'localhost';
+FLUSH PRIVILEGES;
