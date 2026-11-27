@@ -1,8 +1,8 @@
 <?php
 // Modelo/Productos.php - Clase Producto: propiedades, validación y operaciones sobre la tabla.
-require_once __DIR__ . '/conexion.php';
+require_once __DIR__ . '/Modelo.php';
 
-class Producto
+class Producto extends Modelo
 {
     private const TABLA = 'productos';
 
@@ -11,8 +11,11 @@ class Producto
     public string $producto = '';
     public string $precio = '';
     public string $cantidad = '';
-    // Errores de validación: campo => mensaje
-    public array $errores = [];
+
+    protected static function tabla(): string
+    {
+        return self::TABLA;
+    }
 
     // Carga y limpia los datos que llegan de $_POST
     public function __construct(array $datos = [])
@@ -110,18 +113,5 @@ class Producto
             'SELECT * FROM ' . self::TABLA . ' WHERE codigo LIKE :t1 OR producto LIKE :t2 ORDER BY id DESC',
             ['t1' => '%' . $texto . '%', 't2' => '%' . $texto . '%']
         );
-    }
-
-    // Devuelve un producto por id o null
-    public static function obtener(int $id): ?array
-    {
-        $filas = DB::getInstance()->query('SELECT * FROM ' . self::TABLA . ' WHERE id = :id', ['id' => $id]);
-        return $filas[0] ?? null;
-    }
-
-    // Elimina por id (reto extra)
-    public static function eliminar(int $id): bool
-    {
-        return DB::getInstance()->deleteSeguro(self::TABLA, $id) > 0;
     }
 }

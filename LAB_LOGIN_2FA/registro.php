@@ -13,7 +13,7 @@ if ($enviado) {
     try {
         $repo = new RepositorioUsuarios(DB::instancia('app'));
         if ($form->validar($repo)) {
-            $hasheador = new HasheadorPassword();
+            $hasheador = HasheadorBase::predeterminado();
             $secreto   = SanitizarEntrada::secreto((new Autenticador2FA())->generarSecreto());
             if (!SanitizarEntrada::secretoValido($secreto)) {
                 throw new RuntimeException('Secreto 2FA inválido');

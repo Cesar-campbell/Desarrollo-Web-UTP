@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         $repo = new RepositorioUsuarios(DB::instancia('app'));
-        $hasheador = new HasheadorPassword();
+        $hasheador = HasheadorBase::predeterminado();
 
         if ($usuarioEscrito !== '' && $repo->fallosRecientes($usuarioEscrito) >= MAX_FALLOS_BLOQUEO) {
             $repo->registrarIntento($usuarioEscrito, ipCliente(), 'bloqueado');

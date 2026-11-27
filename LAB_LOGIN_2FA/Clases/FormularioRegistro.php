@@ -1,7 +1,8 @@
 <?php
 // Clases/FormularioRegistro.php - Recibe lo que llega de $_POST, lo sanitiza y lo valida.
-// Cada método valida un solo campo (una responsabilidad); validar() los junta.
+// Cada validador revisa un solo campo (una responsabilidad); validar() los junta.
 require_once __DIR__ . '/SanitizarEntrada.php';
+require_once __DIR__ . '/Validadores.php';
 
 class FormularioRegistro
 {
@@ -9,9 +10,18 @@ class FormularioRegistro
     private array $errores = [];
     private string $clave = '';
     private string $clave2 = '';
+    /** @var Validador[] campo => validador */
+    private array $validadores;
 
     public function __construct(array $post)
     {
+        $this->validadores = [
+            'nombre'   => new ValidadorNombre('nombre'),
+            'apellido' => new ValidadorNombre('apellido'),
+            'sexo'     => new ValidadorSexo(),
+            'usuario'  => new ValidadorUsuario(),
+            'correo'   => new ValidadorCorreo(),
+        ];
         $this->cargar($post);
     }
 
@@ -29,46 +39,25 @@ class FormularioRegistro
         $this->clave2 = (string) ($post['clave2'] ?? '');
     }
 
-    private function validarNombre(string $campo, string $etiqueta): void
+    // Polimorfismo: cada campo tiene su Validador y todos se usan con la misma llamada validar()
+    private function validarCampos(): void
     {
-        $largo = mb_strlen($this->datos[$campo]);
-        if ($largo === 0)      $this->errores[$campo] = "Escribe tu $etiqueta.";
-        elseif ($largo < 2)    $this->errores[$campo] = "El $etiqueta es muy corto.";
-        elseif ($largo > 50)   $this->errores[$campo] = "El $etiqueta es muy largo (máximo 50).";
-    }
-
-    private function validarSexo(): void
-    {
-        if ($this->datos['sexo'] === '') $this->errores['sexo'] = 'Elige una opción.';
-    }
-
-    private function validarUsuario(): void
-    {
-        $u = $this->datos['usuario'];
-        if ($u === '')                    $this->errores['usuario'] = 'Elige un nombre de usuario.';
-        elseif (strlen($u) < 4)           $this->errores['usuario'] = 'Mínimo 4 caracteres.';
-        elseif (strlen($u) > 20)          $this->errores['usuario'] = 'Máximo 20 caracteres.';
-    }
-
-    private function validarCorreo(): void
-    {
-        $c = $this->datos['correo'];
-        if ($c === '')                                       $this->errores['correo'] = 'Escribe tu correo.';
-        elseif (!filter_var($c, FILTER_VALIDATE_EMAIL))      $this->errores['correo'] = 'El correo no es válido.';
-        elseif (mb_strlen($c) > 100)                         $this->errores['correo'] = 'El correo es muy largo.';
-    }
-
-    private function validarClave(): void
-    {
-        $k = $this->clave;
-        if ($k === '')                                  $this->errores['clave'] = 'Escribe una contraseña.';
-        elseif (strlen($k) < 8)                         $this->errores['clave'] = 'Mínimo 8 caracteres.';
-        elseif (strlen($k) > 72)                        $this->errores['clave'] = 'Máximo 72 caracteres.';
-        elseif (!preg_match('/[a-z]/', $k) || !preg_match('/[A-Z]/', $k) || !preg_match('/\d/', $k)) {
-            $this->errores['clave'] = 'Usa mayúsculas, minúsculas y números.';
+        foreach ($this->validadores as $campo => $validador) {
+            $mensaje = $validador->validar($this->datos[$campo]);
+            if ($mensaje !== '') {
+                $this->errores[$campo] = $mensaje;
+            }
         }
+    }
 
-        if ($this->clave2 === '' || !hash_equals($k, $this->clave2)) {
+    // La contraseña se valida aparte (no se sanitiza) y debe coincidir con su repetición
+    private function validarClaves(): void
+    {
+        $mensaje = (new ValidadorClave())->validar($this->clave);
+        if ($mensaje !== '') {
+            $this->errores['clave'] = $mensaje;
+        }
+        if ($this->clave2 === '' || !hash_equals($this->clave, $this->clave2)) {
             $this->errores['clave2'] = 'Las contraseñas no coinciden.';
         }
     }
@@ -87,12 +76,8 @@ class FormularioRegistro
     public function validar(RepositorioUsuarios $repo): bool
     {
         $this->errores = [];
-        $this->validarNombre('nombre', 'nombre');
-        $this->validarNombre('apellido', 'apellido');
-        $this->validarSexo();
-        $this->validarUsuario();
-        $this->validarCorreo();
-        $this->validarClave();
+        $this->validarCampos();
+        $this->validarClaves();
         $this->validarDuplicados($repo);
         return empty($this->errores);
     }

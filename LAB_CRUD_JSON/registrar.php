@@ -34,11 +34,11 @@ try {
     switch ($accion) {
         case 'Guardar':
             if (!$producto->validar(true)) {
-                responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores);
+                responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores());
             }
             $id = $producto->guardar();
             if ($id === 0) {
-                responder(false, 'Producto no creado.', $accion, $producto->errores);
+                responder(false, 'Producto no creado.', $accion, $producto->errores());
             }
             responder(true, 'Producto guardado correctamente.', $accion, [], Producto::obtener($id));
             break;
@@ -48,11 +48,11 @@ try {
                 responder(false, 'Falta el producto a modificar.', $accion, ['idp' => 'Id inválido.']);
             }
             if (!$producto->validar(false)) {
-                responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores);
+                responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores());
             }
             if (!$producto->editar()) {
-                $msg = $producto->errores ? 'Producto no modificado.' : 'El producto ya no existe.';
-                responder(false, $msg, $accion, $producto->errores);
+                $msg = $producto->errores() ? 'Producto no modificado.' : 'El producto ya no existe.';
+                responder(false, $msg, $accion, $producto->errores());
             }
             responder(true, 'Producto actualizado correctamente.', $accion, [], Producto::obtener($producto->id));
             break;

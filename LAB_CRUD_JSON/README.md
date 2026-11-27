@@ -9,7 +9,8 @@ LAB_CRUD_JSON/
 ├── database.sql          Crea la base productosdb y la tabla productos
 ├── Modelo/
 │   ├── conexion.php      Clase DB (singleton, PDO): query, insertSeguro, updateSeguro, deleteSeguro
-│   └── Productos.php     Clase Producto: validar(), guardar(), editar(), buscar(), obtener(), eliminar()
+│   ├── Modelo.php        Clase abstracta base: errores, obtener() y eliminar() con static::tabla()
+│   └── Productos.php     Clase Producto (extiende Modelo): validar(), guardar(), editar(), buscar()
 ├── registrar.php         Controlador: switch ($_POST['Accion']) -> Guardar | Modificar | Buscar | Eliminar
 ├── index.html            Formulario y tabla (Bootstrap 5 + estilo Brave)
 ├── css/estilo.css        Estilos propios del laboratorio
@@ -40,6 +41,16 @@ Todas las respuestas de `registrar.php` tienen la misma forma:
 - **Guardar:** `min="1"`, un producto nuevo debe nacer con existencias.
 - **Modificar:** `min="0"`, un producto agotado debe poder editarse (cambiar precio o nombre). El JS cambia el `min` según el modo y PHP aplica la misma regla.
 
+## POO aplicada
+
+- **Herencia y clase abstracta:** `Producto extends Modelo`. `Modelo` obliga a cada modelo a definir `tabla()` y `validar()` (métodos abstractos) y trae lo común.
+- **Enlace estático tardío:** `Modelo::obtener()` y `eliminar()` usan `static::tabla()`, así funcionan con la tabla de cada subclase.
+- **Singleton:** `DB::getInstance()` (constructor privado). **Encapsulamiento:** propiedades y métodos `private`/`protected`.
+
+## Metadatos
+
+El `<head>` de `index.html` incluye `charset`, `viewport`, `author`, `description`, `keywords`, `robots`, `theme-color` y etiquetas Open Graph.
+
 ## Seguridad y validación
 
 - PDO con sentencias preparadas (sin inyección SQL) en búsqueda, insert, update y delete.
@@ -55,7 +66,7 @@ Todas las respuestas de `registrar.php` tienen la misma forma:
 | Lógica centralizada con switch | `registrar.php` |
 | Switch en JavaScript | `script.js` (`modoFormulario`, `procesarRespuesta`, clics de la tabla) |
 | Clase DB | `Modelo/conexion.php` |
-| Clase Producto | `Modelo/Productos.php` |
+| Clase Producto (herencia de `Modelo`) | `Modelo/Productos.php`, `Modelo/Modelo.php` |
 | Validaciones y errores | `Producto::validar()` y `validarCliente()` |
 | JSON success/message/errors | `registrar.php` |
 | SweetAlert2 | `script.js` |

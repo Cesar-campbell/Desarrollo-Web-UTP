@@ -31,10 +31,13 @@ LAB_LOGIN_2FA/
 │   ├── conexion.php          Clase DB (PDO, una instancia por cuenta)
 │   └── RepositorioUsuarios.php   Consultas de usuarios, 2FA e intentos
 ├── Clases/
-│   ├── FormularioRegistro.php    Clase del formulario: un método por campo
+│   ├── FormularioRegistro.php    Clase del formulario: recorre los validadores de cada campo
+│   ├── Validadores.php           Validador (abstracta) y sus subclases: Nombre, Sexo, Usuario, Correo, Clave
 │   ├── SanitizarEntrada.php      Métodos estáticos de sanitización
 │   ├── HasheadorInterface.php    Interfaz para generar y validar el hash
-│   ├── HasheadorPassword.php     Implementación con Argon2id (o bcrypt)
+│   ├── HasheadorBase.php         Clase abstracta: lo común del hash; elige Argon2id o bcrypt
+│   ├── HasheadorArgon2.php       Subclase: Argon2id
+│   ├── HasheadorBcrypt.php       Subclase: bcrypt
 │   └── Autenticador2FA.php       Envuelve la librería de la guía: secreto, dirección otpauth://, validar código
 ├── Utilidades/CSRFProtection.php Tokens anti-CSRF (la clase entregada por la profesora)
 ├── css/estilo.css
@@ -78,10 +81,26 @@ Comando para ver los privilegios: `SHOW GRANTS FOR 'login_app'@'localhost';` (la
 | Código QR (Google Authenticator) | `activar.php`, `js/qr.js`, `Clases/Autenticador2FA.php` |
 | Login y código antes de entrar | `login.php`, `codigo.php` |
 | Otra sesión que confirma la fase del código | `inicio.php` (`iniciarFase1`, `completarAcceso`) |
-| Interfaz para generar y validar el hash (POO) | `HasheadorInterface`, `HasheadorPassword` |
+| Interfaz para generar y validar el hash (POO) | `HasheadorInterface`, `HasheadorBase`, `HasheadorArgon2`, `HasheadorBcrypt` |
 | Token anti-CSRF | `Utilidades/CSRFProtection.php` en todos los formularios y en `verificar.php` |
 | Tablas que registran datos | `usuarios`, `intentos_login` |
 | CSS y valor agregado | `css/estilo.css` sobre `extras/brave-style.css` (medidor de fuerza, validación en vivo, ver contraseña, QR animado) |
+
+## POO aplicada
+
+| Técnica | Dónde |
+|---|---|
+| Encapsulamiento | propiedades y métodos `private` en `FormularioRegistro`, `RepositorioUsuarios`, `DB` |
+| Singleton y `static` | `DB::instancia('app')` (una conexión por cuenta); `SanitizarEntrada` (métodos estáticos) |
+| Interfaz | `HasheadorInterface` |
+| Clase abstracta y herencia | `HasheadorBase` -> `HasheadorArgon2` y `HasheadorBcrypt`; `Validador` -> `ValidadorNombre`, `ValidadorUsuario`, etc. |
+| Polimorfismo | `FormularioRegistro` llama `->validar()` a todos los validadores sin saber de cuál tipo es cada uno; cualquier hasheador se usa con `generar()` y `validar()` |
+| Composición e inyección de dependencias | `RepositorioUsuarios` recibe un `DB`; `Autenticador2FA` envuelve la librería de Google |
+| Fábrica estática | `HasheadorBase::predeterminado()` |
+
+## Metadatos
+
+Todas las páginas llevan en el `<head>`: `charset`, `viewport`, `author`, `description`, `keywords`, `robots` (noindex, es un sistema privado), `theme-color` y etiquetas Open Graph (`og:title`, `og:description`, etc.). Se generan en `cabecera()` de `inicio.php`.
 
 ## Límites conocidos
 

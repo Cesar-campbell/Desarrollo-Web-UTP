@@ -11,8 +11,11 @@ require_once __DIR__ . '/Utilidades/CSRFProtection.php';
 require_once __DIR__ . '/Modelo/conexion.php';
 require_once __DIR__ . '/Modelo/RepositorioUsuarios.php';
 require_once __DIR__ . '/Clases/SanitizarEntrada.php';
+require_once __DIR__ . '/Clases/Validadores.php';
 require_once __DIR__ . '/Clases/FormularioRegistro.php';
-require_once __DIR__ . '/Clases/HasheadorPassword.php';
+require_once __DIR__ . '/Clases/HasheadorBase.php';
+require_once __DIR__ . '/Clases/HasheadorArgon2.php';
+require_once __DIR__ . '/Clases/HasheadorBcrypt.php';
 require_once __DIR__ . '/Clases/Autenticador2FA.php';
 
 // Escapa texto para mostrarlo en HTML
@@ -93,15 +96,28 @@ function exigirAcceso(): array
 }
 
 // Cabecera y pie HTML compartidos
-function cabecera(string $titulo, string $clase = ''): void
+function cabecera(string $titulo, string $clase = '', string $descripcion = 'Registro e inicio de sesión con verificación en dos pasos mediante Google Authenticator.'): void
 {
+    $tituloCompleto = $titulo . ' · ' . APP_NOMBRE;
     ?><!DOCTYPE html>
 <html lang="es">
 <head>
+    <!-- Metadatos del documento -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Cesar Campbell">
+    <meta name="description" content="<?= e($descripcion) ?>">
+    <meta name="keywords" content="2FA, autenticación de dos factores, Google Authenticator, PHP, MariaDB, login">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#5B2D90">
+    <!-- Open Graph: cómo se ve el enlace al compartirlo -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_PA">
+    <meta property="og:site_name" content="<?= e(APP_NOMBRE) ?>">
+    <meta property="og:title" content="<?= e($tituloCompleto) ?>">
+    <meta property="og:description" content="<?= e($descripcion) ?>">
     <?= CSRFProtection::metaTag() ?>
-    <title><?= e($titulo) ?> · <?= e(APP_NOMBRE) ?></title>
+    <title><?= e($tituloCompleto) ?></title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%235B2D90%27/%3E%3Crect x=%278%27 y=%278%27 width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%23FB542B%27/%3E%3C/svg%3E">
     <link rel="stylesheet" href="../extras/brave-style.css">
     <link rel="stylesheet" href="css/estilo.css">
