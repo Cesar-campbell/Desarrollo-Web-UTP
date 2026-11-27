@@ -1,6 +1,6 @@
 # LAB_CRUD_JSON — CRUD con Fetch + PHP OOP + MySQL
 
-Laboratorio de Desarrollo Web (UTP). Guardar, modificar, buscar y eliminar productos desde un formulario dinámico: el navegador envía `FormData` con `fetch` a un controlador PHP que responde solo JSON.
+Laboratorio de Desarrollo Web (UTP). Guardar, modificar, buscar y eliminar productos desde un formulario dinámico: el navegador envía `FormData` con `fetch` a un controlador PHP que responde solo JSON. Interfaz con Bootstrap 5 y el estilo Brave compartido (`../extras/brave-style.css`).
 
 ## Estructura
 
@@ -11,15 +11,18 @@ LAB_CRUD_JSON/
 │   ├── conexion.php      Clase DB (singleton, PDO): query, insertSeguro, updateSeguro, deleteSeguro
 │   └── Productos.php     Clase Producto: validar(), guardar(), editar(), buscar(), obtener(), eliminar()
 ├── registrar.php         Controlador: switch ($_POST['Accion']) -> Guardar | Modificar | Buscar | Eliminar
-├── index.html            Formulario y tabla (Bootstrap 5)
+├── index.html            Formulario y tabla (Bootstrap 5 + estilo Brave)
+├── css/estilo.css        Estilos propios del laboratorio
 └── script.js             Eventos, FormData, fetch, switch en JS y alertas SweetAlert2
 ```
 
 ## Instalación
 
-1. Importa la base con un administrador: `sudo mariadb < database.sql` (o pega `database.sql` en phpMyAdmin). Crea la base, la tabla y la cuenta `crud_app`, que solo puede operar sobre `productos`.
+1. Importa la base con un administrador de **MariaDB**: `sudo mariadb < database.sql` (o abre `database.sql` en DBeaver y ejecútalo como script). Crea la base, la tabla y la cuenta `crud_app`, que solo puede operar sobre `productos`.
 2. Si cambias la contraseña de `crud_app`, actualízala en las constantes de [`Modelo/conexion.php`](Modelo/conexion.php).
 3. Abre `http://localhost/Desarrollo-Web-UTP/LAB_CRUD_JSON/index.html`.
+
+El formulario envía `Accion` (Guardar, Modificar, Buscar, Eliminar), `Codigo`, `Producto`, `Precio`, `Cantidad` e `idp` (id del producto), los mismos campos que usa la profesora en su prueba con Postman. Se puede probar `registrar.php` directo con POST `form-data`.
 
 ## Respuesta JSON
 
@@ -48,7 +51,7 @@ Todas las respuestas de `registrar.php` tienen la misma forma:
 | Criterio | Dónde |
 |---|---|
 | Guardar, editar y buscar | `index.html` + `script.js` + `registrar.php` |
-| Bootstrap | `index.html` (grid, formulario, tabla, botones) |
+| Bootstrap y alertas | `index.html` (grid, formulario, tabla, botones, alerta de errores) |
 | Lógica centralizada con switch | `registrar.php` |
 | Switch en JavaScript | `script.js` (`modoFormulario`, `procesarRespuesta`, clics de la tabla) |
 | Clase DB | `Modelo/conexion.php` |
@@ -56,4 +59,4 @@ Todas las respuestas de `registrar.php` tienen la misma forma:
 | Validaciones y errores | `Producto::validar()` y `validarCliente()` |
 | JSON success/message/errors | `registrar.php` |
 | SweetAlert2 | `script.js` |
-| Reto extra | Acción `Eliminar` con confirmación |
+| Reto extra | Acción `Eliminar` con confirmación y paginación de la tabla (6 por página) |

@@ -13,17 +13,20 @@ if (!$usuario) {
 $aviso = tomarAviso();
 cabecera('Panel', 'pantalla-panel');
 ?>
-<main class="panel">
-    <header class="panel-cab">
-        <div>
-            <p class="etiqueta-seccion">Sesión verificada</p>
-            <h1>Hola, <?= e($usuario['Nombre']) ?>.</h1>
-        </div>
+<header class="barra">
+    <div class="barra-in">
+        <h1><?= e(APP_NOMBRE) ?></h1>
         <form method="post" action="logout.php">
             <?= CSRFProtection::campoHidden() ?>
             <button type="submit" class="boton boton-claro">Cerrar sesión</button>
         </form>
-    </header>
+    </div>
+</header>
+<main class="panel">
+    <div class="panel-titulo">
+        <p class="etiqueta-seccion">Sesión verificada</p>
+        <h2>Hola, <?= e($usuario['Nombre']) ?>.</h2>
+    </div>
 
     <?php mostrarAviso($aviso); ?>
 
@@ -47,8 +50,9 @@ cabecera('Panel', 'pantalla-panel');
         <section class="bloque">
             <h2>Cuentas de base de datos</h2>
             <p>Mira qué puede hacer cada cuenta que usa el sistema.</p>
-            <a class="boton boton-claro" href="privilegios.php">Ver privilegios</a>
+            <a class="boton" href="privilegios.php">Ver privilegios</a>
         </section>
     </div>
 </main>
+<footer>Desarrollo Web · UTP</footer>
 <?php pie();

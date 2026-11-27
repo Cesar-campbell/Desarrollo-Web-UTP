@@ -5,6 +5,7 @@ ini_set('session.use_strict_mode', '1');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict']);
 session_start();
 
+require_once __DIR__ . '/vendor/autoload.php';   // Composer: sonata-project/google-authenticator
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/Utilidades/CSRFProtection.php';
 require_once __DIR__ . '/Modelo/conexion.php';
@@ -12,7 +13,7 @@ require_once __DIR__ . '/Modelo/RepositorioUsuarios.php';
 require_once __DIR__ . '/Clases/SanitizarEntrada.php';
 require_once __DIR__ . '/Clases/FormularioRegistro.php';
 require_once __DIR__ . '/Clases/HasheadorPassword.php';
-require_once __DIR__ . '/Clases/TOTP.php';
+require_once __DIR__ . '/Clases/Autenticador2FA.php';
 
 // Escapa texto para mostrarlo en HTML
 function e(?string $texto): string
@@ -101,6 +102,8 @@ function cabecera(string $titulo, string $clase = ''): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= CSRFProtection::metaTag() ?>
     <title><?= e($titulo) ?> · <?= e(APP_NOMBRE) ?></title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%235B2D90%27/%3E%3Crect x=%278%27 y=%278%27 width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%23FB542B%27/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../extras/brave-style.css">
     <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body class="<?= e($clase) ?>">
@@ -161,7 +164,7 @@ function procesarCodigo(RepositorioUsuarios $repo, array $usuario): string
     }
 
     $codigo = SanitizarEntrada::codigo((string) ($_POST['codigo'] ?? ''));
-    if ((new TOTP())->validar((string) $usuario['secret_2fa'], $codigo)) {
+    if ((new Autenticador2FA())->verificar((string) $usuario['secret_2fa'], $codigo)) {
         $repo->registrarIntento($nombre, ipCliente(), 'codigo_ok');
         if (!$usuario['Confirmado2fa']) {
             $repo->confirmar2fa((int) $usuario['id']);

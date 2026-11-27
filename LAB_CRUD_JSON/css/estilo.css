@@ -1,0 +1,84 @@
+/* css/estilo.css - Interfaz de LAB_CRUD_JSON: Bootstrap + estilo Brave (../extras/brave-style.css).
+   Paleta: naranja #FB542B, morado #5B2D90, oscuro #212529. */
+
+:root { --sombra: 0 2px 10px rgba(0, 0, 0, .08); }
+
+body { background: var(--brave-gray); }
+h1, h2, p { margin-top: 0; }
+
+/* Cabecera: barra oscura de Brave con degradado morado y línea naranja */
+header.cabecera {
+    padding: 0;
+    background: linear-gradient(100deg, var(--brave-dark) 0%, #2b1646 60%, var(--brave-purple) 130%);
+    border-bottom: 4px solid var(--brave-orange);
+}
+.cabecera-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.cabecera h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; }
+.cabecera p { margin: .3rem 0 0; color: #d9cff0; }
+.resumen {
+    min-width: 96px;
+    padding: .55rem 1rem;
+    text-align: center;
+    line-height: 1.1;
+    color: #fff;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 10px;
+}
+.resumen span { display: block; font-size: 1.9rem; font-weight: 800; color: var(--brave-orange-light); }
+.resumen small { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #cfc4ea; }
+
+/* Tarjetas: contenedor Brave (borde naranja arriba, sombra suave) */
+.tarjeta {
+    background: #fff;
+    border-top: 5px solid var(--brave-orange);
+    border-radius: 8px;
+    box-shadow: var(--sombra);
+    padding: 1.5rem;
+    transition: box-shadow .2s, border-color .2s;
+}
+.tarjeta:hover { box-shadow: 0 10px 26px rgba(91, 45, 144, .14); }
+.tarjeta.editando { border-top-color: var(--brave-purple); box-shadow: 0 10px 26px rgba(91, 45, 144, .22); }
+.tarjeta h2 { color: var(--brave-purple); }
+
+.form-label { margin-bottom: .25rem; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brave-purple); }
+.form-control { padding: .55rem .75rem; border-color: #ccc; border-radius: 6px; }
+.form-control:focus { border-color: var(--brave-orange); box-shadow: 0 0 0 .25rem rgba(251, 84, 43, .18); }
+
+/* Botones */
+.btn { margin: 0; border-radius: 6px; font-weight: 700; transition: transform .12s, box-shadow .12s, background-color .15s, color .15s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: none; }
+.btn-brave { color: #fff; background: var(--brave-orange); border: 2px solid var(--brave-orange); }
+.btn-brave:hover, .btn-brave:focus { color: #fff; background: var(--brave-purple); border-color: var(--brave-purple); box-shadow: 0 6px 16px rgba(91, 45, 144, .3); }
+.btn-outline-brave { color: var(--brave-purple); background: transparent; border: 2px solid var(--brave-purple); }
+.btn-outline-brave:hover, .btn-outline-brave:focus { color: #fff; background: var(--brave-purple); border-color: var(--brave-purple); }
+.btn-peligro { color: #c8321f; background: transparent; border: 2px solid #e9b4ab; }
+.btn-peligro:hover { color: #fff; background: #c8321f; border-color: #c8321f; }
+.btn-sm { padding: .2rem .65rem; font-size: .8rem; }
+
+/* Tabla */
+.tarjeta-tabla { padding: 1.25rem 1.25rem 1rem; }
+.table { --bs-table-bg: transparent; }
+.table thead th { padding: .7rem .75rem; color: #fff; background: var(--brave-dark); border: 0; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.table thead th:first-child { border-top-left-radius: 6px; }
+.table thead th:last-child { border-top-right-radius: 6px; }
+.table tbody td { padding: .7rem .75rem; border-color: #eee; }
+.table tbody tr { transition: background .15s; }
+.table tbody tr:hover { background: #fff1ec; }
+.table tbody tr.nueva { animation: aparece 1.2s ease; }
+@keyframes aparece { from { background: rgba(251, 84, 43, .35); } to { background: transparent; } }
+.codigo { font-weight: 800; color: var(--brave-purple); }
+
+/* Etiquetas de existencias */
+.pildora { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.pildora-agotado { color: #fff; background: var(--brave-dark); }
+.pildora-pocas { color: var(--brave-orange); background: rgba(251, 84, 43, .12); }
+
+/* Paginación y alertas */
+.pagination { --bs-pagination-color: var(--brave-purple); --bs-pagination-hover-color: #fff; --bs-pagination-hover-bg: var(--brave-purple); --bs-pagination-hover-border-color: var(--brave-purple); --bs-pagination-active-bg: var(--brave-orange); --bs-pagination-active-border-color: var(--brave-orange); --bs-pagination-focus-box-shadow: 0 0 0 .2rem rgba(251, 84, 43, .25); }
+.alert { border-left-width: 4px; font-weight: 600; font-size: .9rem; }
+.invalid-feedback { font-weight: 600; }
+
+@media (max-width: 575px) { .resumen { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

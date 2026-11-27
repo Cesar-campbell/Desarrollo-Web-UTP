@@ -49,10 +49,10 @@ cabecera('Entrar', 'pantalla-acceso');
 
     <section class="formulario-lado">
         <form class="tarjeta tarjeta-angosta" method="post" action="login.php" novalidate>
-            <header class="tarjeta-cab">
+            <div class="tarjeta-cab">
                 <p class="etiqueta-seccion">Paso 1 de 2</p>
                 <h2>Entrar</h2>
-            </header>
+            </div>
 
             <?php mostrarAviso($aviso); ?>
             <?php if ($error) mostrarAviso(['tipo' => 'error', 'texto' => $error]); ?>

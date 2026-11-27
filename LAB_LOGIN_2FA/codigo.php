@@ -28,10 +28,10 @@ cabecera('Verificación', 'pantalla-acceso');
 
     <section class="formulario-lado">
         <form class="tarjeta tarjeta-angosta" method="post" action="codigo.php" novalidate>
-            <header class="tarjeta-cab">
+            <div class="tarjeta-cab">
                 <p class="etiqueta-seccion">Paso 2 de 2</p>
                 <h2>Tu código</h2>
-            </header>
+            </div>
 
             <?php mostrarAviso($aviso); ?>
             <?php if ($error) mostrarAviso(['tipo' => 'error', 'texto' => $error . " Intentos restantes: $restantes."]); ?>

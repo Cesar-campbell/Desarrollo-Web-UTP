@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$uri = (new TOTP())->uri($usuario['secret_2fa'], $usuario['Correo'], APP_NOMBRE);
+$uri = (new Autenticador2FA())->uriOtpauth($usuario['Correo'], $usuario['secret_2fa'], APP_NOMBRE);
 $aviso = tomarAviso();
 cabecera('Activar segundo paso', 'pantalla-acceso');
 ?>
@@ -29,10 +29,10 @@ cabecera('Activar segundo paso', 'pantalla-acceso');
 
     <section class="formulario-lado">
         <div class="tarjeta">
-            <header class="tarjeta-cab">
+            <div class="tarjeta-cab">
                 <p class="etiqueta-seccion">Paso 2 de 2</p>
                 <h2>Vincula tu teléfono</h2>
-            </header>
+            </div>
 
             <?php mostrarAviso($aviso); ?>
             <?php if ($error) mostrarAviso(['tipo' => 'error', 'texto' => $error]); ?>

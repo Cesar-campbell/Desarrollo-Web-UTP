@@ -1,21 +1,22 @@
 # LAB_LOGIN_2FA — Registro y login con autenticación de dos factores
 
-Parcial práctico de Desarrollo Web (UTP). Registro de usuarios con contraseña hasheada, código QR para vincular **Google Authenticator** y login en dos fases: contraseña, y luego el código de 6 dígitos del teléfono.
+Parcial práctico de Desarrollo Web (UTP). Registro de usuarios con contraseña hasheada, código QR para vincular **Google Authenticator** y login en dos fases: contraseña, y luego el código de 6 dígitos del teléfono. Interfaz con el estilo Brave compartido (`../extras/brave-style.css`: naranja, morado y oscuro).
 
 ## Instalación
 
-1. Crea la base, las tablas y las cuentas de MySQL con un administrador: `sudo mariadb < database.sql` (o pega `database.sql` en phpMyAdmin).
+1. Crea la base, las tablas y las cuentas con un administrador de **MariaDB**: `sudo mariadb < database.sql` (o abre `database.sql` en DBeaver y ejecútalo como script).
 2. Si cambias las contraseñas de `login_app` / `login_lectura`, actualízalas en [`config.php`](config.php).
 3. Abre `http://localhost/Desarrollo-Web-UTP/LAB_LOGIN_2FA/` y crea una cuenta.
 4. Escanea el QR con Google Authenticator (u otra app de códigos) y escribe el primer código.
 
-No hay dependencias de Composer: el código TOTP está en `Clases/TOTP.php` y el QR se dibuja en el navegador con `js/qrcode.js` (qrcode-generator, MIT). Así el secreto nunca viaja a un servicio externo.
+La librería de la guía, `sonata-project/google-authenticator`, ya está instalada con Composer y la carpeta `vendor/` viene incluida: no hace falta `composer install`. Genera el secreto y valida el código (`generateSecret()`, `checkCode()`, `GoogleQrUrl`). El QR se dibuja en el navegador con `js/qrcode.js` (qrcode-generator, MIT) a partir de la dirección `otpauth://`, así el secreto no se manda a `api.qrserver.com` como en el ejemplo de la guía.
 
 ## Estructura
 
 ```
 LAB_LOGIN_2FA/
 ├── database.sql              BD, 2 tablas y cuentas de MySQL con privilegios mínimos
+├── composer.json             Dependencia: sonata-project/google-authenticator (vendor/ incluido)
 ├── config.php                Ajustes (cuentas de BD, intentos permitidos)
 ├── inicio.php                Arranque común: sesión, clases, manejo de las dos sesiones
 ├── registro.php              Formulario de registro
@@ -34,7 +35,7 @@ LAB_LOGIN_2FA/
 │   ├── SanitizarEntrada.php      Métodos estáticos de sanitización
 │   ├── HasheadorInterface.php    Interfaz para generar y validar el hash
 │   ├── HasheadorPassword.php     Implementación con Argon2id (o bcrypt)
-│   └── TOTP.php                  Código de 6 dígitos (RFC 6238) y dirección otpauth://
+│   └── Autenticador2FA.php       Envuelve la librería de la guía: secreto, dirección otpauth://, validar código
 ├── Utilidades/CSRFProtection.php Tokens anti-CSRF (la clase entregada por la profesora)
 ├── css/estilo.css
 └── js/                       registro.js, ver-clave.js, codigo.js, qr.js, qrcode.js
@@ -47,7 +48,7 @@ LAB_LOGIN_2FA/
 3. **Login:** usuario y contraseña correctos abren la **sesión 1** (`$_SESSION['fase1']`, vence en 5 min) y se pide el código. Aún no se puede entrar al panel.
 4. **Código:** si es válido se destruye la sesión 1 y se crea la **sesión 2** (`$_SESSION['acceso']`) con un id de sesión nuevo. Solo esa sesión abre el panel.
 
-Los códigos se aceptan con ±30 s de tolerancia por desfase de reloj; 5 intentos por sesión y bloqueo de 15 min tras 5 fallos del usuario (se registran en `intentos_login`).
+Los códigos se aceptan con ±30 s de tolerancia por desfase de reloj (`checkCode`); 5 intentos por sesión y bloqueo de 15 min tras 5 fallos del usuario (se registran en `intentos_login`).
 
 ## Base de datos
 
@@ -73,16 +74,17 @@ Comando para ver los privilegios: `SHOW GRANTS FOR 'login_app'@'localhost';` (la
 | Formulario de registro con validaciones | `registro.php`, `js/registro.js` |
 | Usuario y correo no duplicados (frontend) | `js/registro.js` + `verificar.php` |
 | Clase del formulario, métodos con una responsabilidad | `Clases/FormularioRegistro.php` |
-| Sanitización, métodos estáticos (7) | `Clases/SanitizarEntrada.php` |
-| Código QR | `activar.php`, `js/qr.js` |
+| Sanitización, métodos estáticos (8) | `Clases/SanitizarEntrada.php` |
+| Código QR (Google Authenticator) | `activar.php`, `js/qr.js`, `Clases/Autenticador2FA.php` |
 | Login y código antes de entrar | `login.php`, `codigo.php` |
 | Otra sesión que confirma la fase del código | `inicio.php` (`iniciarFase1`, `completarAcceso`) |
 | Interfaz para generar y validar el hash (POO) | `HasheadorInterface`, `HasheadorPassword` |
 | Token anti-CSRF | `Utilidades/CSRFProtection.php` en todos los formularios y en `verificar.php` |
 | Tablas que registran datos | `usuarios`, `intentos_login` |
-| CSS y valor agregado | `css/estilo.css` (medidor de fuerza, validación en vivo, ver contraseña) |
+| CSS y valor agregado | `css/estilo.css` sobre `extras/brave-style.css` (medidor de fuerza, validación en vivo, ver contraseña, QR animado) |
 
 ## Límites conocidos
 
 - `secret_2fa` se guarda tal cual (la app necesita leerlo para verificar códigos). En producción iría cifrado con una clave fuera de la base.
 - Un código válido se puede reutilizar dentro de su ventana de 30 s.
+- `sonata-project/google-authenticator` figura como abandonado en Packagist; funciona, pero es la librería que pide la guía.

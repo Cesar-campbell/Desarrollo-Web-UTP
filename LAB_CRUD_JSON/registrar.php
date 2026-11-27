@@ -45,7 +45,7 @@ try {
 
         case 'Modificar':
             if ($producto->id <= 0) {
-                responder(false, 'Falta el producto a modificar.', $accion, ['id' => 'Id inválido.']);
+                responder(false, 'Falta el producto a modificar.', $accion, ['idp' => 'Id inválido.']);
             }
             if (!$producto->validar(false)) {
                 responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores);
@@ -64,7 +64,7 @@ try {
             break;
 
         case 'Eliminar':
-            if (!Producto::eliminar((int) ($_POST['id'] ?? 0))) {
+            if (!Producto::eliminar((int) ($_POST['idp'] ?? 0))) {
                 responder(false, 'El producto no existe.', $accion);
             }
             responder(true, 'Producto eliminado correctamente.', $accion);

@@ -44,6 +44,12 @@ final class SanitizarEntrada
         return preg_replace('/[^A-Z2-7]/', '', strtoupper($valor)) ?? '';
     }
 
+    // Comprueba que el secreto sea base32 válido (expresión de la rúbrica)
+    public static function secretoValido(string $valor): bool
+    {
+        return preg_match('/^[A-Z2-7=]+$/', $valor) === 1;
+    }
+
     // Código de verificación: solo dígitos, máximo 6
     public static function codigo(string $valor): string
     {

@@ -14,7 +14,10 @@ if ($enviado) {
         $repo = new RepositorioUsuarios(DB::instancia('app'));
         if ($form->validar($repo)) {
             $hasheador = new HasheadorPassword();
-            $secreto   = SanitizarEntrada::secreto((new TOTP())->generarSecreto());
+            $secreto   = SanitizarEntrada::secreto((new Autenticador2FA())->generarSecreto());
+            if (!SanitizarEntrada::secretoValido($secreto)) {
+                throw new RuntimeException('Secreto 2FA inválido');
+            }
             $id = $repo->crear($form->datos(), $hasheador->generar($form->clave()), $secreto);
 
             CSRFProtection::regenerarToken();
@@ -22,9 +25,9 @@ if ($enviado) {
             avisar('ok', 'Cuenta creada. Escanea el código QR para activar tu segundo paso.');
             redirigir('activar.php');
         }
-    } catch (PDOException $e) {
+    } catch (PDOException | RuntimeException $e) {
         // 23000 = valor duplicado: otra persona se registró con lo mismo justo antes
-        if ($e->getCode() === '23000') {
+        if ($e instanceof PDOException && $e->getCode() === '23000') {
             $form->agregarError('usuario', 'Ese usuario o correo ya está registrado.');
         } else {
             error_log('LAB_LOGIN_2FA registro: ' . $e->getMessage());
@@ -41,10 +44,10 @@ cabecera('Crear cuenta', 'pantalla-acceso');
 
     <section class="formulario-lado">
         <form id="formRegistro" class="tarjeta" method="post" action="registro.php" novalidate>
-            <header class="tarjeta-cab">
+            <div class="tarjeta-cab">
                 <p class="etiqueta-seccion">Paso 1 de 2</p>
                 <h2>Crear cuenta</h2>
-            </header>
+            </div>
 
             <?php if ($form->error('general')) mostrarAviso(['tipo' => 'error', 'texto' => $form->error('general')]); ?>
             <?= CSRFProtection::campoHidden() ?>

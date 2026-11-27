@@ -17,7 +17,7 @@ class Producto
     // Carga y limpia los datos que llegan de $_POST
     public function __construct(array $datos = [])
     {
-        $this->id       = (int) ($datos['id'] ?? 0);
+        $this->id       = (int) ($datos['idp'] ?? 0);
         $this->codigo   = trim((string) ($datos['Codigo'] ?? ''));
         $this->producto = trim((string) ($datos['Producto'] ?? ''));
         $this->precio   = trim((string) ($datos['Precio'] ?? ''));

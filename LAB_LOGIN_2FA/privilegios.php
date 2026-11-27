@@ -28,14 +28,17 @@ foreach (DB_CUENTAS as $rol => $datos) {
 
 cabecera('Privilegios', 'pantalla-panel');
 ?>
+<header class="barra">
+    <div class="barra-in">
+        <h1><?= e(APP_NOMBRE) ?></h1>
+        <a class="boton boton-claro" href="dashboard.php">← Volver al panel</a>
+    </div>
+</header>
 <main class="panel">
-    <header class="panel-cab">
-        <div>
-            <p class="etiqueta-seccion">Base de datos</p>
-            <h1>Privilegios mínimos</h1>
-        </div>
-        <a class="boton boton-claro" href="dashboard.php">← Volver</a>
-    </header>
+    <div class="panel-titulo">
+        <p class="etiqueta-seccion">Base de datos</p>
+        <h2>Privilegios mínimos</h2>
+    </div>
 
     <section class="bloque">
         <h2>Comando para ver los privilegios</h2>
@@ -57,4 +60,5 @@ SHOW GRANTS FOR 'login_app'@'localhost';</pre>
         <?php endforeach; ?>
     </div>
 </main>
+<footer>Desarrollo Web · UTP</footer>
 <?php pie();
