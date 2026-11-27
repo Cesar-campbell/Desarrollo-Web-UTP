@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventario de productos</title>
+    <!-- Bootstrap 5 (diseño y botones) y SweetAlert2 (alertas) por CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --tinta: #1c1a17; --papel: #f1ece2; --acento: #d9480f; --acento-osc: #a93608; --linea: #1c1a17; }
+        body { background: var(--papel); color: var(--tinta); font-family: 'Segoe UI', system-ui, sans-serif; }
+        .marca { font-weight: 800; letter-spacing: -.03em; line-height: .95; font-size: clamp(2.2rem, 5vw, 3.6rem); }
+        .marca span { color: var(--acento); }
+        /* Panel del formulario: borde grueso y sombra dura (estilo brutalista) */
+        .panel { background: #fffdf8; border: 3px solid var(--linea); box-shadow: 8px 8px 0 var(--linea); padding: 1.6rem; }
+        .panel.editando { box-shadow: 8px 8px 0 var(--acento); border-color: var(--acento); }
+        .form-control { border: 2px solid var(--linea); border-radius: 0; background: #fff; }
+        .form-control:focus { border-color: var(--acento); box-shadow: 4px 4px 0 var(--acento); }
+        .form-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+        .btn { border-radius: 0; border: 2px solid var(--linea); font-weight: 700; transition: transform .12s, box-shadow .12s; }
+        .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--linea); }
+        .btn:active { transform: none; box-shadow: none; }
+        .btn-acento { background: var(--acento); color: #fff; }
+        .btn-acento:hover { background: var(--acento-osc); color: #fff; }
+        .btn-claro { background: #fff; color: var(--tinta); }
+        .btn-sm { padding: .2rem .6rem; font-size: .8rem; }
+        .tabla-wrap { border: 3px solid var(--linea); background: #fffdf8; }
+        table { margin: 0; }
+        thead th { background: var(--tinta); color: var(--papel); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; border: 0; }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: #ffe9db; }
+        tbody tr.nueva { animation: aparece .6s ease; }
+        @keyframes aparece { from { background: var(--acento); } to { background: transparent; } }
+        .agotado { display: inline-block; background: var(--tinta); color: var(--papel); font-size: .65rem; font-weight: 700; padding: .1rem .4rem; text-transform: uppercase; letter-spacing: .06em; }
+        .invalid-feedback { font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <header class="mb-5">
+        <h1 class="marca mb-0">Inventario<br><span>de productos</span></h1>
+    </header>
+
+    <div class="row g-5">
+        <!-- Columna angosta: formulario -->
+        <div class="col-lg-4">
+            <form id="formProducto" class="panel" novalidate>
+                <h2 class="h5 fw-bold mb-4" id="tituloForm">Nuevo producto</h2>
+                <input type="hidden" name="id" id="id" value="0">
+
+                <div class="mb-3">
+                    <label class="form-label" for="Codigo">Código</label>
+                    <input class="form-control" type="text" name="Codigo" id="Codigo" maxlength="20" required>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="Producto">Producto</label>
+                    <input class="form-control" type="text" name="Producto" id="Producto" maxlength="100" required>
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label" for="Precio">Precio</label>
+                        <input class="form-control" type="number" step="0.01" min="0" name="Precio" id="Precio" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label" for="Cantidad">Cantidad</label>
+                        <!-- min="1" al registrar; script.js lo baja a 0 al modificar (producto agotado) -->
+                        <input class="form-control" type="number" step="1" min="1" name="Cantidad" id="Cantidad" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-2">
+                    <button type="submit" class="btn btn-acento flex-grow-1" id="btnGuardar">Registrar</button>
+                    <button type="button" class="btn btn-claro d-none" id="btnCancelar">Cancelar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Columna ancha: búsqueda y tabla -->
+        <div class="col-lg-8">
+            <div class="d-flex gap-2 mb-3">
+                <input class="form-control" type="search" id="txtBuscar" placeholder="Buscar por código o nombre">
+                <button class="btn btn-claro" id="btnBuscar" type="button">Buscar</button>
+            </div>
+            <div class="tabla-wrap table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Código</th><th>Producto</th><th class="text-end">Precio</th><th class="text-end">Cant.</th><th class="text-end">Acciones</th></tr>
+                    </thead>
+                    <tbody id="tbodyProductos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="script.js"></script>
+</body>
+</html>
