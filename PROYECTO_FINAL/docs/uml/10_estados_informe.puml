@@ -1,0 +1,12 @@
+@startuml
+!include _estilo.iuml
+[*] --> Solicitado : operador solicita
+Solicitado --> Rechazado : gerente rechaza
+Rechazado --> [*]
+Solicitado --> Autorizado : gerente firma
+state Autorizado {
+  [*] --> Confiable
+  Confiable --> NoConfiable : cambia un dato,\nla firma o el archivo
+  NoConfiable --> Confiable : los datos vuelven a\ncoincidir con lo firmado
+}
+@enduml

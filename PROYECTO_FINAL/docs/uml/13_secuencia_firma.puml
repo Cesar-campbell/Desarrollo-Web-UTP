@@ -1,0 +1,30 @@
+@startuml
+!include _estilo.iuml
+actor "Gerente\nFinanciero" as G
+participant "CierreControlador" as C
+participant "ServicioCierre" as S
+participant "InformeFinanciero\n(x3)" as I
+participant "FirmaRSA\n(ServicioCriptografico)" as F
+participant "GeneradorPDF\n(TCPDF)" as P
+participant "Auditoria" as A
+database MariaDB as DB
+G -> C : autorizar(cierre, clave de firma)
+C -> S : autorizar()
+S -> S : ¿rol gerente y certificado vigente?
+S -> F : probar clave de firma
+S -> DB : BEGIN; bloquear cierre
+S -> I : documento(desde, hasta)
+S -> S : ¿igual al resumen solicitado?
+loop por cada informe
+  S -> F : proteger(JSON)
+  F --> S : firma
+  S -> P : firmado(documento)
+  P --> S : PDF/A con firma digital
+  S -> DB : INSERT informes (firma, PDF, sello)
+  S -> A : AUTHORIZE
+end
+S -> DB : cierre = autorizado
+S -> A : AUTHORIZE
+S -> DB : COMMIT
+S --> G : informes confiables
+@enduml

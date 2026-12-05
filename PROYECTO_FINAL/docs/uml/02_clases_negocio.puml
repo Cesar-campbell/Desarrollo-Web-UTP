@@ -1,0 +1,94 @@
+@startuml
+!include _estilo.iuml
+hide circle
+skinparam classAttributeIconSize 0
+class Usuario {
+  nombre, apellido
+  usuario, correo
+  claveHash
+  activo
+  --
+  crear()
+  modificar()
+  cambiarEstado()
+  eliminar() : solo sin actividad
+}
+class Rol {
+  clave, nombre
+  activo
+  --
+  guardar(permisos)
+}
+class Permiso {
+  clave
+  modulo
+}
+class Cuenta {
+  codigo, nombre
+  clase : 1..7
+  naturaleza
+  aceptaMovimientos
+  creadaEn
+  --
+  guardar()
+  eliminar() : solo sin movimientos
+}
+class Transaccion {
+  fecha, descripcion
+  referencia
+  estado
+  --
+  registrar()
+  corregir()
+  anular(motivo)
+}
+class LineaAsiento {
+  debe
+  haber
+  glosa
+}
+class Cierre {
+  periodoInicio, periodoFin
+  estado
+  resumen
+  --
+  solicitar()
+  autorizar(claveFirma)
+  rechazar(motivo)
+}
+class Informe {
+  tipo : diario|resultados|balance
+  datos, firma
+  pdf, sello
+  --
+  verificar()
+}
+class Certificado {
+  certificadoX509
+  llavePrivadaCifrada
+  huella
+  validoHasta
+}
+class RegistroAuditoria {
+  tabla, idRegistro
+  accion
+  fechaHora, ip
+  valoresAntes, valoresDespues
+  hashAnterior, sello
+}
+
+Usuario "0..*" -- "1..*" Rol : tiene >
+Rol "0..*" -- "1..*" Permiso : concede >
+Usuario "1" -- "0..*" Cuenta : registra >
+Cuenta "0..1" o-- "0..*" Cuenta : agrupa >
+Usuario "1" -- "0..*" Transaccion : registra >
+Transaccion "1" *-- "2..*" LineaAsiento : se compone de >
+LineaAsiento "0..*" --> "1" Cuenta : afecta >
+Usuario "1" -- "0..*" Cierre : solicita >
+Usuario "0..1" -- "0..*" Cierre : resuelve >
+Cierre "1" *-- "0 | 3" Informe : produce >
+Certificado "1" -- "0..*" Informe : firma >
+Usuario "1" -- "0..*" Certificado : posee >
+Cierre ..> Transaccion : resume
+Usuario "1" -- "0..*" RegistroAuditoria : origina >
+@enduml

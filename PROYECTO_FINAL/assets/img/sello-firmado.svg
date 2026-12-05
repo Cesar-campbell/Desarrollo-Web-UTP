@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#5B2D90" stroke-width="6"/>
+<circle cx="60" cy="60" r="44" fill="none" stroke="#FB542B" stroke-width="3"/>
+<path d="M42 47 L55 60 L79 34" fill="none" stroke="#FB542B" stroke-width="8"/>
+<text x="60" y="82" font-family="helvetica" font-size="16" font-weight="bold" text-anchor="middle" fill="#5B2D90">FIRMADO</text>
+<text x="60" y="94" font-family="helvetica" font-size="8" text-anchor="middle" fill="#5B2D90">DIGITALMENTE</text>
+</svg>

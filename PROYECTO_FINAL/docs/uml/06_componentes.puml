@@ -1,0 +1,38 @@
+@startuml
+!include _estilo.iuml
+actor Usuario
+node "Navegador" {
+  [Páginas HTML + CSS] as HTML
+  [JavaScript (fetch / JSON)] as JS
+}
+node "Servidor web Apache + PHP" {
+  [Controlador frontal\nindex.php] as FRONT
+  [Enrutador\n(sesión, CSRF, permisos)] as ROUTER
+  [Controladores] as CTRL
+  [Vistas] as VIEW
+  [Servicios\n(acceso, informes, cierre)] as SERV
+  [Modelos] as MOD
+  [Seguridad\n(contrato criptográfico)] as SEG
+  [Control de errores] as ERR
+  [TCPDF] as TCPDF
+  [OpenSSL] as SSL
+  [Google Authenticator] as GA
+}
+database "MariaDB\nbalanza_db" as DB
+Usuario --> HTML
+HTML --> FRONT : HTTP
+JS --> FRONT : fetch
+FRONT --> ROUTER
+ROUTER --> CTRL
+CTRL --> SERV
+CTRL --> MOD
+CTRL --> VIEW
+VIEW --> HTML
+SERV --> MOD
+SERV --> TCPDF
+SERV --> SEG
+SEG --> SSL
+SEG --> GA
+MOD --> DB : PDO\n(cuentas con privilegios mínimos)
+FRONT ..> ERR
+@enduml

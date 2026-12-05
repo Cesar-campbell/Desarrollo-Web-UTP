@@ -1,0 +1,38 @@
+!pragma layout smetana
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontColor #212529
+skinparam ArrowColor #5B2D90
+skinparam roundCorner 8
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #212529
+  HeaderBackgroundColor #F1F1F1
+}
+skinparam usecase {
+  BackgroundColor #FFF3EE
+  BorderColor #FB542B
+}
+skinparam actorBorderColor #5B2D90
+skinparam actorBackgroundColor #F4EEFC
+skinparam rectangleBorderColor #212529
+skinparam componentBackgroundColor #FDFDFD
+skinparam componentBorderColor #5B2D90
+skinparam packageBorderColor #212529
+skinparam activity {
+  BackgroundColor #FDFDFD
+  BorderColor #5B2D90
+  DiamondBackgroundColor #FFF3EE
+  DiamondBorderColor #FB542B
+}
+skinparam state {
+  BackgroundColor #FDFDFD
+  BorderColor #5B2D90
+}
+skinparam sequence {
+  LifeLineBorderColor #5B2D90
+  ParticipantBackgroundColor #F1F1F1
+  ParticipantBorderColor #212529
+  GroupBorderColor #FB542B
+}

@@ -1,0 +1,17 @@
+@startuml
+!include _estilo.iuml
+[*] --> Registrada : registrar
+Registrada --> Registrada : corregir\n(queda versión en bitácora)
+Registrada --> EnRevision : se solicita cierre\ndel período
+EnRevision --> Registrada : cierre rechazado
+EnRevision --> Cerrada : cierre autorizado
+Cerrada --> Cerrada : corregir con confirmación\n(invalida la firma)
+Registrada --> Anulada : anular (motivo)
+Cerrada --> Anulada : anular con confirmación\n(invalida la firma)
+Anulada --> [*]
+note right of Anulada
+  Nunca se elimina:
+  permanece en el diario
+  y no suma en los saldos
+end note
+@enduml

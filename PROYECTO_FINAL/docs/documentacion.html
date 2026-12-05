@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Documentación del Sistema Financiero Balanza</title>
+<style>
+@font-face { font-family: Inter; src: url('../assets/fonts/Inter-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: Inter; src: url('../assets/fonts/Inter-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: InterD; src: url('../assets/fonts/InterDisplay-ExtraBold.ttf'); }
+body { font: 10.2pt/1.5 Inter, sans-serif; color: #3F3F3F; margin: 0; }
+h1, h2, h3, h4 { font-family: InterD, Inter, sans-serif; color: #212529; line-height: 1.2; break-after: avoid; }
+h1 { font-size: 19pt; border-bottom: 3px solid #FB542B; padding-bottom: 5px; break-before: page; }
+h2 { font-size: 13.5pt; color: #5B2D90; margin-top: 1.4em; }
+h3 { font-size: 11.5pt; }
+h4 { font-size: 10pt; margin: 1.1em 0 .3em; }
+table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: .5em 0 1em; }
+th, td { border: 1px solid #cfcbd8; padding: 4px 7px; text-align: left; vertical-align: top; }
+thead th { background: #212529; color: #fff; }
+tr { break-inside: avoid; }
+.cu { break-inside: avoid; }
+.cu th { background: #5B2D90; color: #fff; }
+.cu td:first-child { background: #F1F1F1; font-weight: 700; }
+.cu ol { margin: 0; padding-left: 16px; }
+.dic { font-size: 8pt; table-layout: fixed; }
+.dic td { overflow-wrap: anywhere; }
+figure { margin: 1em 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 200mm; }
+figure.pantalla img { border: 1.5px solid #212529; border-radius: 6px; max-height: 105mm; }
+figcaption { font-size: 8.5pt; color: #6c6c74; margin-top: 4px; }
+pre { background: #F1F1F1; border-left: 4px solid #FB542B; padding: 8px 10px; font-size: 7.2pt; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+code { font-size: .92em; }
+a { color: #5B2D90; }
+.portada { text-align: center; font-family: 'Liberation Serif', 'Times New Roman', serif; color: #000; height: 238mm; display: flex; flex-direction: column; justify-content: space-between; }
+.portada .cab { display: grid; grid-template-columns: 32mm 1fr 32mm; align-items: center; font-weight: 700; }
+.portada .cab img { width: 30mm; }
+.portada .cab p { margin: 3px 0; }
+.portada h2 { font-family: inherit; color: #000; font-size: 19pt; margin: 0; }
+.portada p { margin: 5px 0; }
+.indice li { margin: 3px 0; }
+</style></head><body>
+
+<section class="portada">
+  <div class="cab"><img src="img/l-000.png" alt="UTP">
+    <div><p>UNIVERSIDAD TECNOLÓGICA DE PANAMÁ</p><p>FACULTAD DE INGENIERÍA EN SISTEMAS COMPUTACIONALES</p><p>DEPARTAMENTO DE INGENIERÍA DE SOFTWARE</p><p>DESARROLLO WEB · II SEMESTRE 2026</p></div>
+    <img src="img/l-001.png" alt="FISC"></div>
+  <div><p><b>Proyecto asignado como Examen Semestral</b></p><h2>Sistema Financiero «Balanza»</h2><p>Documentación del sistema con UML</p></div>
+  <div><p><b>Participantes</b></p><p>Cesar Campbell · 8-1041-2239</p><p>______________________________</p><p>______________________________</p></div>
+  <div><p><b>Grupo:</b> 1S3122 &nbsp;·&nbsp; <b>Código de materia:</b> 1269</p><p><b>Docente:</b> Ing. Irina Fong</p><p><b>Fecha:</b> diciembre de 2026</p>
+  <p><b>Repositorio:</b> <a href="https://github.com/Cesar-campbell/Desarrollo-Web-UTP/tree/main/PROYECTO_FINAL">github.com/Cesar-campbell/Desarrollo-Web-UTP/tree/main/PROYECTO_FINAL</a></p></div>
+</section>
+
+<h1>Contenido</h1>
+<ol class="indice">
+<li>Requisitos del sistema: instalación, funcionales y no funcionales</li>
+<li>Modelado funcional: casos de uso</li>
+<li>Modelo estructural: clases y componentes</li>
+<li>Modelo dinámico: actividad, estados y secuencia</li>
+<li>Diseño y persistencia de la base de datos</li>
+<li>Pantallas principales y pruebas</li>
+</ol>
+<h2>Propósito y alcance</h2>
+<p>Balanza es un sistema web de contabilidad que registra transacciones y cuentas, calcula el Estado de Resultados y el Balance General, deja constancia de cada operación en una bitácora de auditoría y permite que el Gerente Financiero autorice los informes con firma digital. Si un dato cambia después de la firma, el informe lo muestra como no confiable.</p>
+
+<h1>1. Requisitos del sistema</h1>
+<h2>1.1 Requisitos de hardware</h2>
+<table class=""><thead><tr><th>Componente</th><th>Mínimo (servidor)</th><th>Recomendado</th><th>Cliente</th></tr></thead><tbody><tr><td>Procesador</td><td>2 núcleos x86-64</td><td>4 núcleos</td><td>Cualquiera de los últimos 8 años</td></tr><tr><td>Memoria</td><td>2 GB</td><td>4 GB o más</td><td>4 GB</td></tr><tr><td>Disco</td><td>1 GB libre</td><td>10 GB (crecen PDF y bitácora)</td><td>—</td></tr><tr><td>Red</td><td>100 Mbps / local</td><td>1 Gbps</td><td>Conexión al servidor</td></tr><tr><td>Pantalla</td><td>—</td><td>—</td><td>Desde 360 px (móvil) hasta escritorio</td></tr></tbody></table>
+<h2>1.2 Requisitos de software</h2>
+<table class=""><thead><tr><th>Software</th><th>Versión</th><th>Uso</th></tr></thead><tbody><tr><td>Linux o Windows (XAMPP)</td><td>Probado en Nobara/Fedora</td><td>Sistema operativo</td></tr><tr><td>Apache HTTP Server</td><td>2.4</td><td>Servidor web</td></tr><tr><td>PHP</td><td>8.2 o superior (probado 8.5)</td><td>Extensiones: pdo_mysql, openssl, mbstring, curl</td></tr><tr><td>MariaDB / MySQL</td><td>MariaDB 10.6+ (probado 11.8)</td><td>Base de datos</td></tr><tr><td>Composer</td><td>2.x</td><td>Dependencias</td></tr><tr><td>tecnickcom/tcpdf</td><td>6.11</td><td>Informes PDF/A firmados</td></tr><tr><td>sonata-project/google-authenticator</td><td>2.3</td><td>Segundo paso de acceso</td></tr><tr><td>Navegador</td><td>Brave, Chrome, Firefox o Edge actuales</td><td>Cliente</td></tr></tbody></table>
+<h2>1.3 Pasos generales para la instalación</h2>
+<ol>
+<li>Clonar el repositorio dentro de la carpeta pública del servidor (<code>/var/www/html</code> o <code>htdocs</code>).</li>
+<li>En <code>PROYECTO_FINAL/</code> ejecutar <code>composer install</code>.</li>
+<li>Crear la base y las cuentas: <code>sudo mariadb &lt; database/database.sql</code> (o importarlo en phpMyAdmin con un usuario administrador).</li>
+<li>Si se cambian las contraseñas de las cuentas o la clave del sello, actualizar <code>config/config.php</code>.</li>
+<li>Abrir <code>http://localhost/Desarrollo-Web-UTP/PROYECTO_FINAL/</code> e ingresar con un usuario de demostración (ver README).</li>
+<li>Como Gerente Financiero, crear el certificado de firma en «Mi cuenta».</li>
+</ol>
+<h2>1.4 Requisitos funcionales</h2>
+<p>La numeración sigue la hoja «Requisitos del Sistema».</p>
+<table class=""><col style="width:11%"><col style="width:74%"><col style="width:15%"><thead><tr><th>Código</th><th>Requisito</th><th>Caso de uso</th></tr></thead><tbody><tr><td>RF01</td><td>Inicio de sesión con usuario y contraseña, bloqueo por intentos y segundo paso opcional.</td><td>CU03, CU04</td></tr><tr><td>RF02</td><td>Altas, actualizaciones y consultas de usuarios administrativos; con actividad no se eliminan, se desactivan.</td><td>CU05</td></tr><tr><td>RF03</td><td>Diario general: registrar, consultar, corregir y anular; se guarda quién registra. No se eliminan.</td><td>CU08, CU09</td></tr><tr><td>RF04</td><td>Catálogo de cuentas (crear, consultar, modificar, eliminar sin movimientos) con usuario y fecha de registro.</td><td>CU07</td></tr><tr><td>RF05</td><td>Roles con permisos por módulo; un usuario puede tener varios.</td><td>CU06</td></tr><tr><td>RF06</td><td>Cierre autorizado por el Gerente Financiero con firma de los tres informes e imagen que delata alteraciones.</td><td>CU11, CU12</td></tr><tr><td>RF08</td><td>Informes PDF/A generados con TCPDF y firmados digitalmente con OpenSSL.</td><td>CU12, CU13</td></tr><tr><td>RF09a</td><td>Estado de Resultados por período (clases 4, 5, 6 y 7).</td><td>CU10</td></tr><tr><td>RF09b</td><td>Balance General a una fecha (clases 1, 2 y 3) que cumple Activo = Pasivo + Patrimonio.</td><td>CU10</td></tr><tr><td>RF10</td><td>Conexión a la base de datos mediante una clase (PDO).</td><td>—</td></tr><tr><td>RF11/14</td><td>Clases para sanitizar y validar datos.</td><td>—</td></tr><tr><td>RF12a</td><td>Bitácora de auditoría independiente: quién, cuándo, qué, desde qué IP y datos antes/después.</td><td>CU14</td></tr><tr><td>RF12b</td><td>Página pública sobre la importancia del sistema, sus bondades y su valor estratégico.</td><td>CU01</td></tr><tr><td>RF13</td><td>Control de errores centralizado.</td><td>—</td></tr><tr><td>RF15</td><td>Contrato (interfaz) común para hash de contraseñas, firma digital y sellos.</td><td>—</td></tr></tbody></table>
+<h2>1.5 Requisitos no funcionales</h2>
+<table class=""><col style="width:11%"><col style="width:18%"><col style="width:71%"><thead><tr><th>Código</th><th>Categoría</th><th>Requisito</th></tr></thead><tbody><tr><td>RNF01</td><td>Seguridad</td><td>Contraseñas con Argon2id; consultas preparadas; escape de salida; token anti-CSRF en todo POST; cabeceras de seguridad (CSP).</td></tr><tr><td>RNF02</td><td>Seguridad</td><td>La aplicación usa cuentas de MariaDB con privilegios mínimos; nunca root.</td></tr><tr><td>RNF03</td><td>Integridad</td><td>Importes en DECIMAL y cálculo en centavos; operaciones compuestas dentro de transacciones.</td></tr><tr><td>RNF04</td><td>Trazabilidad</td><td>La bitácora no admite UPDATE ni DELETE y está encadenada con HMAC.</td></tr><tr><td>RNF05</td><td>Usabilidad</td><td>Interfaz con la paleta Brave, adaptable a móvil, mensajes en español y confirmaciones antes de acciones delicadas.</td></tr><tr><td>RNF06</td><td>Mantenibilidad</td><td>Arquitectura MVC, programación orientada a objetos y contratos (interfaces).</td></tr><tr><td>RNF07</td><td>Portabilidad</td><td>PHP y MariaDB estándar; sin funciones propias de un sistema operativo.</td></tr></tbody></table>
+<h2>1.6 Requisitos de rendimiento</h2>
+<ul><li>Páginas de consulta en menos de 2 segundos con hasta 10 000 asientos en una red local.</li>
+<li>Firma de los tres informes de un mes en menos de 10 segundos.</li>
+<li>Listados paginados (10 o 15 filas) para que el tiempo no crezca con el volumen.</li>
+<li>Índices por fecha, usuario y registro en las tablas de mayor crecimiento.</li>
+<li>Estos valores son metas de diseño; no se realizaron pruebas de carga.</li></ul>
+<h2>1.7 Requisitos lógicos de la base de datos</h2>
+<ul><li>Cada asiento tiene dos o más líneas y la suma del debe es igual a la del haber.</li>
+<li>Cada línea lleva importe en el debe o en el haber, nunca en ambos (restricción CHECK).</li>
+<li>Código de cuenta, usuario y correo son únicos.</li>
+<li>Transacciones e informes no se eliminan (disparadores); los usuarios con actividad no se eliminan (llaves foráneas y regla de negocio).</li>
+<li>La bitácora es independiente de las tablas que audita.</li></ul>
+<h2>1.8 Restricciones de diseño</h2>
+<ul><li>PHP sin framework, con patrón MVC y controlador frontal; PDO para el acceso a datos.</li>
+<li>TCPDF y OpenSSL para los informes y la firma digital, según el enunciado.</li>
+<li>El certificado es autofirmado: los lectores de PDF muestran la firma como válida pero de un emisor no reconocido. En producción se usaría un certificado de una autoridad certificadora.</li>
+<li>La clave de firma no se almacena; si se pierde se emite otro certificado.</li></ul>
+<h2>1.9 Atributos del sistema</h2>
+<table class=""><col style="width:22%"><col style="width:78%"><thead><tr><th>Atributo</th><th>Cómo se logra</th></tr></thead><tbody><tr><td>Confiabilidad</td><td>Transacciones de base de datos y control de errores con referencia en el registro del servidor.</td></tr><tr><td>Disponibilidad</td><td>Sin estado en disco: informes y llaves viven en la base, por lo que basta respaldarla junto con config.php.</td></tr><tr><td>Seguridad</td><td>Autenticación, autorización por permisos, segregación de funciones, firma digital y auditoría.</td></tr><tr><td>Mantenibilidad</td><td>Una responsabilidad por clase; algoritmos intercambiables desde una sola fábrica.</td></tr><tr><td>Portabilidad</td><td>Apache o cualquier servidor con PHP 8.2+.</td></tr></tbody></table>
+
+<h1>2. Modelado funcional</h1>
+<h2>2.1 Diagrama de casos de uso</h2>
+<figure class=""><img src="img/01_casos_de_uso.svg" alt="Figura 1. Casos de uso y actores"><figcaption>Figura 1. Casos de uso y actores</figcaption></figure>
+<h2>2.2 Descripción textual</h2>
+<table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU01 · Consultar página pública</th></tr>
+<tr><td>Actores</td><td>Visitante</td></tr><tr><td>Precondiciones</td><td>Ninguna.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Abre el sistema.</li><li>Lee la importancia, las bondades y el valor estratégico.</li><li>Puede ir a ingresar o a verificar un informe.</li></ol></td></tr><tr><td>Flujos alternos</td><td>—</td></tr>
+<tr><td>Postcondiciones</td><td>No cambia datos.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU02 · Verificar un informe</th></tr>
+<tr><td>Actores</td><td>Visitante (banco, socio, auditor)</td></tr><tr><td>Precondiciones</td><td>Tener el código QR o el PDF.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Escanea el código o sube el PDF.</li><li>El sistema comprueba firma, registro, archivo y datos.</li><li>Muestra la imagen «Confiable» o «No confiable».</li></ol></td></tr><tr><td>Flujos alternos</td><td>Archivo desconocido o modificado: «Documento no reconocido».</td></tr>
+<tr><td>Postcondiciones</td><td>No cambia datos.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU03 · Iniciar sesión</th></tr>
+<tr><td>Actores</td><td>Todo usuario</td></tr><tr><td>Precondiciones</td><td>Cuenta activa.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Escribe usuario y contraseña.</li><li>El sistema valida contra el hash.</li><li>Registra el ingreso y abre el panel.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Credenciales incorrectas: mensaje genérico. 5 fallos: bloqueo de 15 minutos. Clave temporal: obliga a cambiarla.</td></tr>
+<tr><td>Postcondiciones</td><td>Sesión iniciada; LOGIN en la bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU04 · Confirmar código (segundo paso)</th></tr>
+<tr><td>Actores</td><td>Usuario con verificación en dos pasos</td></tr><tr><td>Precondiciones</td><td>Contraseña correcta.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>El sistema pide el código.</li><li>Escribe los 6 dígitos de Google Authenticator.</li><li>Se crea la sesión de acceso.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Código incorrecto: reintenta. Pasan 5 minutos: vuelve al inicio.</td></tr>
+<tr><td>Postcondiciones</td><td>Acceso concedido.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU05 · Gestionar usuarios</th></tr>
+<tr><td>Actores</td><td>Administrador</td></tr><tr><td>Precondiciones</td><td>Permisos de usuarios.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Consulta y filtra usuarios.</li><li>Da de alta con datos, contraseña temporal y roles.</li><li>Actualiza, activa o desactiva.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Usuario o correo repetido: error. Eliminar solo si no tiene registros ni actividad. No puede desactivarse a sí mismo ni dejar el sistema sin administrador.</td></tr>
+<tr><td>Postcondiciones</td><td>Cambios en la bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU06 · Gestionar roles y permisos</th></tr>
+<tr><td>Actores</td><td>Administrador</td></tr><tr><td>Precondiciones</td><td>Permiso de gestionar roles.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Consulta la matriz.</li><li>Crea o modifica un rol marcando permisos.</li><li>Guarda.</li></ol></td></tr><tr><td>Flujos alternos</td><td>La facultad de firmar solo admite el rol Gerente Financiero; el rol Administrador no se modifica.</td></tr>
+<tr><td>Postcondiciones</td><td>El alcance cambia de inmediato.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU07 · Gestionar catálogo de cuentas</th></tr>
+<tr><td>Actores</td><td>Contador, Administrador</td></tr><tr><td>Precondiciones</td><td>Permisos de cuentas.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Consulta el catálogo.</li><li>Crea o edita una cuenta en la ventana emergente.</li><li>El sistema guarda quién y cuándo.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Código repetido o sin cuenta de grupo: error. Con movimientos no se elimina, se desactiva.</td></tr>
+<tr><td>Postcondiciones</td><td>Catálogo actualizado; bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU08 · Registrar transacción</th></tr>
+<tr><td>Actores</td><td>Operador, Contador</td></tr><tr><td>Precondiciones</td><td>Cuentas de movimiento activas.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Escribe fecha, descripción y líneas.</li><li>El sistema comprueba la partida doble.</li><li>Guarda con el usuario que registra.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Descuadre, cuenta de grupo, fecha futura o de período cerrado: error.</td></tr>
+<tr><td>Postcondiciones</td><td>Asiento registrado; INSERT en la bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU09 · Corregir o anular transacción</th></tr>
+<tr><td>Actores</td><td>Contador, Administrador</td></tr><tr><td>Precondiciones</td><td>Asiento no anulado y sin cierre en revisión.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Abre el asiento.</li><li>Corrige las líneas o anula indicando motivo.</li><li>La versión anterior queda en la bitácora.</li></ol></td></tr><tr><td>Flujos alternos</td><td>En un período firmado exige aceptar que la firma dejará de ser confiable. Nunca se elimina.</td></tr>
+<tr><td>Postcondiciones</td><td>Asiento corregido o anulado.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU10 · Consultar informes</th></tr>
+<tr><td>Actores</td><td>Usuarios con permiso</td></tr><tr><td>Precondiciones</td><td>Sesión iniciada.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Elige Estado de Resultados, Balance General o Diario.</li><li>Indica el período o la fecha.</li><li>El sistema calcula en el momento.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Rango no válido: error.</td></tr>
+<tr><td>Postcondiciones</td><td>No cambia datos.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU11 · Solicitar cierre de período</th></tr>
+<tr><td>Actores</td><td>Operador, Contador</td></tr><tr><td>Precondiciones</td><td>Hay transacciones y el balance cuadra.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Indica el período.</li><li>El sistema genera el resumen de los tres informes.</li><li>Queda en revisión y se bloquean cambios.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Ya existe una solicitud que se superpone: error.</td></tr>
+<tr><td>Postcondiciones</td><td>Solicitud pendiente; REQUEST en la bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU12 · Autorizar y firmar informes</th></tr>
+<tr><td>Actores</td><td>Gerente Financiero</td></tr><tr><td>Precondiciones</td><td>Solicitud pendiente y certificado vigente.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Revisa el resumen.</li><li>Escribe su clave de firma y confirma.</li><li>El sistema firma los tres informes y genera los PDF/A.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Clave incorrecta o datos cambiados: no firma. Puede rechazar con motivo.</td></tr>
+<tr><td>Postcondiciones</td><td>Informes firmados; AUTHORIZE en la bitácora.</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU13 · Emitir certificado de firma</th></tr>
+<tr><td>Actores</td><td>Gerente Financiero</td></tr><tr><td>Precondiciones</td><td>Sesión iniciada.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>En «Mi cuenta» confirma su contraseña.</li><li>Define una clave de firma.</li><li>El sistema crea llaves RSA y certificado.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Clave débil o igual a la contraseña: error.</td></tr>
+<tr><td>Postcondiciones</td><td>Certificado vigente (la llave se guarda cifrada).</td></tr></table><table class="cu"><col style="width:24%"><col><tr><th colspan="2">CU14 · Consultar auditoría</th></tr>
+<tr><td>Actores</td><td>Auditor, Gerente, Administrador</td></tr><tr><td>Precondiciones</td><td>Permiso de auditoría.</td></tr>
+<tr><td>Flujo principal</td><td><ol><li>Filtra por módulo, acción, usuario o fecha.</li><li>Revisa el antes y el después.</li><li>Comprueba la integridad de la cadena.</li></ol></td></tr><tr><td>Flujos alternos</td><td>Si la bitácora fue manipulada, indica el registro.</td></tr>
+<tr><td>Postcondiciones</td><td>No cambia datos.</td></tr></table>
+
+<h1>3. Modelo estructural</h1>
+<h2>3.1 Diagrama de clases del negocio</h2>
+<figure class=""><img src="img/02_clases_negocio.svg" alt="Figura 2. Clases del negocio con sus relaciones y multiplicidades"><figcaption>Figura 2. Clases del negocio con sus relaciones y multiplicidades</figcaption></figure>
+<h3>Relaciones entre las clases</h3>
+<table class=""><col style="width:27%"><col style="width:18%"><col style="width:17%"><col style="width:38%"><thead><tr><th>Relación</th><th>Tipo</th><th>Multiplicidad</th><th>Significado</th></tr></thead><tbody><tr><td>Usuario – Rol</td><td>Asociación</td><td>muchos a muchos</td><td>Un usuario tiene uno o más roles.</td></tr><tr><td>Rol – Permiso</td><td>Asociación</td><td>muchos a muchos</td><td>El rol define el alcance.</td></tr><tr><td>Cuenta – Cuenta</td><td>Agregación</td><td>0..1 a muchos</td><td>Una cuenta de grupo reúne subcuentas.</td></tr><tr><td>Transacción – LíneaAsiento</td><td>Composición</td><td>1 a 2..*</td><td>Las líneas no existen sin su asiento.</td></tr><tr><td>LíneaAsiento – Cuenta</td><td>Asociación dirigida</td><td>muchos a 1</td><td>Cada línea afecta una cuenta.</td></tr><tr><td>Usuario – Transacción / Cuenta</td><td>Asociación</td><td>1 a muchos</td><td>Queda quién registra.</td></tr><tr><td>Usuario – Cierre</td><td>Asociación</td><td>1 a muchos</td><td>Uno solicita y otro resuelve.</td></tr><tr><td>Cierre – Informe</td><td>Composición</td><td>1 a 0 o 3</td><td>Solo un cierre autorizado produce los tres informes.</td></tr><tr><td>Certificado – Informe</td><td>Asociación</td><td>1 a muchos</td><td>Con qué llave se firmó.</td></tr><tr><td>Usuario – RegistroAuditoría</td><td>Asociación</td><td>1 a muchos</td><td>Quién realizó cada acción.</td></tr></tbody></table>
+<h2>3.2 Contrato criptográfico (programación por interfaces)</h2>
+<figure class=""><img src="img/03_clases_contratos.svg" alt="Figura 3. Una interfaz para hash de contraseñas, firma digital y sellos"><figcaption>Figura 3. Una interfaz para hash de contraseñas, firma digital y sellos</figcaption></figure>
+<p><b>Programación por interfaces.</b> <code>ServicioCriptografico</code> define <code>proteger()</code> y <code>verificar()</code>. Lo cumplen los hasheadores de contraseñas, la firma RSA de los informes y el sello HMAC de la bitácora y de los registros firmados. La lógica de negocio los pide a <code>FabricaCriptografica</code>, de modo que cambiar de algoritmo no modifica la arquitectura.</p>
+<h2>3.3 Clases de la arquitectura MVC</h2>
+<figure class=""><img src="img/04_clases_modelos.svg" alt="Figura 4. Modelos: heredan de una clase base que usa la conexión PDO"><figcaption>Figura 4. Modelos: heredan de una clase base que usa la conexión PDO</figcaption></figure>
+<figure class=""><img src="img/05_clases_servicios.svg" alt="Figura 5. Controladores, servicios e informes"><figcaption>Figura 5. Controladores, servicios e informes</figcaption></figure>
+<h2>3.4 Diagrama de componentes</h2>
+<figure class=""><img src="img/06_componentes.svg" alt="Figura 6. Componentes y sus dependencias"><figcaption>Figura 6. Componentes y sus dependencias</figcaption></figure>
+
+<h1>4. Modelo dinámico</h1>
+<h2>4.1 Diagramas de actividad</h2>
+<figure class=""><img src="img/07_actividad_asiento.svg" alt="Figura 7. Registrar una transacción"><figcaption>Figura 7. Registrar una transacción</figcaption></figure>
+<figure class=""><img src="img/08_actividad_cierre.svg" alt="Figura 8. Cierre, autorización y firma"><figcaption>Figura 8. Cierre, autorización y firma</figcaption></figure>
+<h2>4.2 Diagramas de estado</h2>
+<figure class=""><img src="img/09_estados_transaccion.svg" alt="Figura 9. Estados de una transacción"><figcaption>Figura 9. Estados de una transacción</figcaption></figure>
+<figure class=""><img src="img/10_estados_informe.svg" alt="Figura 10. Estados de un cierre y de la confiabilidad de sus informes"><figcaption>Figura 10. Estados de un cierre y de la confiabilidad de sus informes</figcaption></figure>
+<figure class=""><img src="img/11_estados_usuario.svg" alt="Figura 11. Estados de una cuenta de usuario"><figcaption>Figura 11. Estados de una cuenta de usuario</figcaption></figure>
+<h2>4.3 Diagramas de secuencia</h2>
+<figure class=""><img src="img/12_secuencia_acceso.svg" alt="Figura 12. Inicio de sesión"><figcaption>Figura 12. Inicio de sesión</figcaption></figure>
+<figure class=""><img src="img/13_secuencia_firma.svg" alt="Figura 13. Autorización y firma de los informes"><figcaption>Figura 13. Autorización y firma de los informes</figcaption></figure>
+<figure class=""><img src="img/14_secuencia_verificacion.svg" alt="Figura 14. Verificación de un informe"><figcaption>Figura 14. Verificación de un informe</figcaption></figure>
+
+<h1>5. Diseño y persistencia de la base de datos</h1>
+<h2>5.1 Diagrama entidad-relación</h2>
+<figure class=""><img src="img/15_entidad_relacion.svg" alt="Figura 15. Modelo entidad-relación de balanza_db"><figcaption>Figura 15. Modelo entidad-relación de balanza_db</figcaption></figure>
+<h2>5.2 Diccionario de datos</h2>
+<h4><code>usuarios</code> — Usuarios administrativos del sistema.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>nombre</code></td><td>varchar(50)</td><td>No</td><td></td><td>Nombre</td></tr><tr><td><code>apellido</code></td><td>varchar(50)</td><td>No</td><td></td><td>Apellido</td></tr><tr><td><code>usuario</code></td><td>varchar(20)</td><td>No</td><td>Única</td><td>Nombre de usuario</td></tr><tr><td><code>correo</code></td><td>varchar(100)</td><td>No</td><td>Única</td><td>Correo electrónico</td></tr><tr><td><code>clave_hash</code></td><td>varchar(255)</td><td>No</td><td></td><td>Hash de la contraseña (Argon2id)</td></tr><tr><td><code>activo</code></td><td>tinyint(1)</td><td>No</td><td></td><td>1 activo, 0 desactivado</td></tr><tr><td><code>debe_cambiar_clave</code></td><td>tinyint(1)</td><td>No</td><td></td><td>Obliga a cambiar la contraseña temporal</td></tr><tr><td><code>secreto_2fa</code></td><td>varchar(64)</td><td>Sí</td><td></td><td>Secreto TOTP del segundo paso</td></tr><tr><td><code>dosfa_activo</code></td><td>tinyint(1)</td><td>No</td><td></td><td>Segundo paso activado</td></tr><tr><td><code>creado_por</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → usuarios.id</td><td>Usuario que creó el registro</td></tr><tr><td><code>creado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de creación</td></tr><tr><td><code>actualizado_en</code></td><td>datetime</td><td>Sí</td><td></td><td>Fecha y hora del último cambio</td></tr><tr><td><code>ultimo_acceso</code></td><td>datetime</td><td>Sí</td><td></td><td>Último ingreso</td></tr></tbody></table><h4><code>roles</code> — Roles que agrupan permisos.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>clave</code></td><td>varchar(30)</td><td>No</td><td>Única</td><td>Clave interna</td></tr><tr><td><code>nombre</code></td><td>varchar(50)</td><td>No</td><td></td><td>Nombre</td></tr><tr><td><code>descripcion</code></td><td>varchar(200)</td><td>No</td><td></td><td>Descripción</td></tr><tr><td><code>es_sistema</code></td><td>tinyint(1)</td><td>No</td><td></td><td>Rol base del sistema</td></tr><tr><td><code>activo</code></td><td>tinyint(1)</td><td>No</td><td></td><td>1 activo, 0 desactivado</td></tr></tbody></table><h4><code>permisos</code> — Acciones controladas, agrupadas por módulo.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>clave</code></td><td>varchar(40)</td><td>No</td><td>Única</td><td>Clave interna</td></tr><tr><td><code>modulo</code></td><td>varchar(40)</td><td>No</td><td></td><td>Módulo al que pertenece</td></tr><tr><td><code>descripcion</code></td><td>varchar(100)</td><td>No</td><td></td><td>Descripción</td></tr></tbody></table><h4><code>rol_permiso</code> — Alcance de cada rol (muchos a muchos).</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>rol_id</code></td><td>int(10) unsigned</td><td>No</td><td>PK, FK → roles.id</td><td>Rol</td></tr><tr><td><code>permiso_id</code></td><td>int(10) unsigned</td><td>No</td><td>PK, FK → permisos.id</td><td>Permiso</td></tr></tbody></table><h4><code>usuario_rol</code> — Roles asignados a cada usuario (muchos a muchos).</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>usuario_id</code></td><td>int(10) unsigned</td><td>No</td><td>PK, FK → usuarios.id</td><td>Usuario relacionado / que registra</td></tr><tr><td><code>rol_id</code></td><td>int(10) unsigned</td><td>No</td><td>PK, FK → roles.id</td><td>Rol</td></tr></tbody></table><h4><code>intentos_login</code> — Intentos de acceso; sirve para bloquear fuerza bruta.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>usuario</code></td><td>varchar(20)</td><td>No</td><td></td><td>Nombre de usuario</td></tr><tr><td><code>ip</code></td><td>varchar(45)</td><td>No</td><td></td><td>Dirección IP</td></tr><tr><td><code>resultado</code></td><td>enum(…)</td><td>No</td><td></td><td>Resultado del intento</td></tr><tr><td><code>creado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de creación</td></tr></tbody></table><h4><code>cuentas</code> — Catálogo de cuentas jerárquico (clases 1 a 7).</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>codigo</code></td><td>varchar(15)</td><td>No</td><td>Única</td><td>Código jerárquico de la cuenta</td></tr><tr><td><code>nombre</code></td><td>varchar(80)</td><td>No</td><td></td><td>Nombre</td></tr><tr><td><code>clase</code></td><td>tinyint(3) unsigned</td><td>No</td><td></td><td>Clase contable 1 a 7</td></tr><tr><td><code>naturaleza</code></td><td>enum(&#x27;deudora&#x27;,&#x27;acreedora&#x27;)</td><td>No</td><td></td><td>Deudora o acreedora</td></tr><tr><td><code>padre_id</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → cuentas.id</td><td>Cuenta de grupo superior</td></tr><tr><td><code>acepta_movimientos</code></td><td>tinyint(1)</td><td>No</td><td></td><td>1 de movimiento, 0 de grupo</td></tr><tr><td><code>activa</code></td><td>tinyint(1)</td><td>No</td><td></td><td>Cuenta activa</td></tr><tr><td><code>creado_por</code></td><td>int(10) unsigned</td><td>No</td><td>FK → usuarios.id</td><td>Usuario que creó el registro</td></tr><tr><td><code>creado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de creación</td></tr><tr><td><code>actualizado_por</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → usuarios.id</td><td>Usuario del último cambio</td></tr><tr><td><code>actualizado_en</code></td><td>datetime</td><td>Sí</td><td></td><td>Fecha y hora del último cambio</td></tr></tbody></table><h4><code>transacciones</code> — Cabecera de los asientos del diario general.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>fecha</code></td><td>date</td><td>No</td><td></td><td>Fecha contable</td></tr><tr><td><code>descripcion</code></td><td>varchar(200)</td><td>No</td><td></td><td>Descripción</td></tr><tr><td><code>referencia</code></td><td>varchar(40)</td><td>No</td><td></td><td>Documento de respaldo</td></tr><tr><td><code>estado</code></td><td>enum(&#x27;registrada&#x27;,&#x27;anulada&#x27;)</td><td>No</td><td></td><td>Estado del registro</td></tr><tr><td><code>usuario_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → usuarios.id</td><td>Usuario relacionado / que registra</td></tr><tr><td><code>creado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de creación</td></tr><tr><td><code>actualizado_por</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → usuarios.id</td><td>Usuario del último cambio</td></tr><tr><td><code>actualizado_en</code></td><td>datetime</td><td>Sí</td><td></td><td>Fecha y hora del último cambio</td></tr><tr><td><code>anulada_por</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → usuarios.id</td><td>Usuario que anuló</td></tr><tr><td><code>anulada_en</code></td><td>datetime</td><td>Sí</td><td></td><td>Fecha de anulación</td></tr><tr><td><code>motivo_anulacion</code></td><td>varchar(200)</td><td>Sí</td><td></td><td>Motivo de la anulación</td></tr></tbody></table><h4><code>transaccion_detalle</code> — Líneas de cada asiento (partida doble).</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>transaccion_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → transacciones.id</td><td>Asiento al que pertenece</td></tr><tr><td><code>cuenta_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → cuentas.id</td><td>Cuenta afectada</td></tr><tr><td><code>glosa</code></td><td>varchar(120)</td><td>No</td><td></td><td>Detalle de la línea</td></tr><tr><td><code>debe</code></td><td>decimal(15,2)</td><td>No</td><td></td><td>Importe al debe</td></tr><tr><td><code>haber</code></td><td>decimal(15,2)</td><td>No</td><td></td><td>Importe al haber</td></tr></tbody></table><h4><code>certificados</code> — Certificados X.509 del Gerente Financiero.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>usuario_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → usuarios.id</td><td>Usuario relacionado / que registra</td></tr><tr><td><code>certificado</code></td><td>text</td><td>No</td><td></td><td>Certificado X.509 (PEM)</td></tr><tr><td><code>llave_privada</code></td><td>text</td><td>No</td><td></td><td>Llave privada RSA cifrada con la clave de firma</td></tr><tr><td><code>huella</code></td><td>char(64)</td><td>No</td><td></td><td>Huella SHA-256 del certificado</td></tr><tr><td><code>valido_desde</code></td><td>datetime</td><td>No</td><td></td><td>Inicio de vigencia</td></tr><tr><td><code>valido_hasta</code></td><td>datetime</td><td>No</td><td></td><td>Fin de vigencia</td></tr><tr><td><code>activo</code></td><td>tinyint(1)</td><td>No</td><td></td><td>1 activo, 0 desactivado</td></tr><tr><td><code>creado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de creación</td></tr></tbody></table><h4><code>cierres</code> — Solicitudes de cierre de período y su resolución.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>periodo_inicio</code></td><td>date</td><td>No</td><td></td><td>Inicio del período</td></tr><tr><td><code>periodo_fin</code></td><td>date</td><td>No</td><td></td><td>Fin del período</td></tr><tr><td><code>estado</code></td><td>enum(&#x27;solicitado&#x27;,&#x27;autorizado&#x27;,&#x27;rechazado&#x27;)</td><td>No</td><td></td><td>Estado del registro</td></tr><tr><td><code>resumen_json</code></td><td>longtext</td><td>No</td><td></td><td>Resumen presentado para revisión</td></tr><tr><td><code>hash_resumen</code></td><td>char(64)</td><td>No</td><td></td><td>SHA-256 del resumen</td></tr><tr><td><code>solicitado_por</code></td><td>int(10) unsigned</td><td>No</td><td>FK → usuarios.id</td><td>Quién solicitó</td></tr><tr><td><code>solicitado_en</code></td><td>datetime</td><td>No</td><td></td><td>Cuándo solicitó</td></tr><tr><td><code>resuelto_por</code></td><td>int(10) unsigned</td><td>Sí</td><td>FK → usuarios.id</td><td>Quién autorizó o rechazó</td></tr><tr><td><code>resuelto_en</code></td><td>datetime</td><td>Sí</td><td></td><td>Cuándo se resolvió</td></tr><tr><td><code>observacion</code></td><td>varchar(200)</td><td>Sí</td><td></td><td>Comentario del gerente</td></tr></tbody></table><h4><code>informes</code> — Informes firmados (uno por tipo y cierre).</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>int(10) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>cierre_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → cierres.id</td><td>Cierre al que pertenece</td></tr><tr><td><code>tipo</code></td><td>enum(&#x27;diario&#x27;,&#x27;resultados&#x27;,&#x27;balance&#x27;)</td><td>No</td><td></td><td>diario, resultados o balance</td></tr><tr><td><code>codigo_verificacion</code></td><td>char(24)</td><td>No</td><td>Única</td><td>Código aleatorio para la verificación pública</td></tr><tr><td><code>datos_json</code></td><td>longtext</td><td>No</td><td></td><td>Contenido exacto que se firmó</td></tr><tr><td><code>hash_datos</code></td><td>char(64)</td><td>No</td><td></td><td>SHA-256 del contenido firmado</td></tr><tr><td><code>algoritmo</code></td><td>varchar(30)</td><td>No</td><td></td><td>Algoritmo de firma</td></tr><tr><td><code>firma</code></td><td>text</td><td>No</td><td></td><td>Firma digital en base64</td></tr><tr><td><code>certificado_id</code></td><td>int(10) unsigned</td><td>No</td><td>FK → certificados.id</td><td>Certificado usado</td></tr><tr><td><code>pdf</code></td><td>mediumblob</td><td>No</td><td></td><td>PDF/A firmado</td></tr><tr><td><code>hash_pdf</code></td><td>char(64)</td><td>No</td><td></td><td>SHA-256 del PDF</td></tr><tr><td><code>sello</code></td><td>char(64)</td><td>No</td><td></td><td>HMAC que protege el registro</td></tr><tr><td><code>firmado_en</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora de la firma</td></tr></tbody></table><h4><code>audit_logs</code> — Bitácora de auditoría independiente y encadenada.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>bigint(20) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>table_name</code></td><td>varchar(40)</td><td>No</td><td></td><td>Tabla afectada</td></tr><tr><td><code>record_id</code></td><td>bigint(20) unsigned</td><td>No</td><td></td><td>ID del registro afectado</td></tr><tr><td><code>action</code></td><td>enum(…)</td><td>No</td><td></td><td>INSERT, UPDATE, DELETE, AUTHORIZE, REQUEST, LOGIN…</td></tr><tr><td><code>user_id</code></td><td>int(10) unsigned</td><td>No</td><td></td><td>ID de quien actuó</td></tr><tr><td><code>user_name</code></td><td>varchar(20)</td><td>No</td><td></td><td>Usuario de quien actuó</td></tr><tr><td><code>created_at</code></td><td>datetime</td><td>No</td><td></td><td>Fecha y hora exacta</td></tr><tr><td><code>ip_address</code></td><td>varchar(45)</td><td>No</td><td></td><td>Dirección IP</td></tr><tr><td><code>old_values</code></td><td>longtext</td><td>Sí</td><td></td><td>Estado anterior (JSON)</td></tr><tr><td><code>new_values</code></td><td>longtext</td><td>Sí</td><td></td><td>Estado posterior (JSON)</td></tr><tr><td><code>hash_anterior</code></td><td>char(64)</td><td>No</td><td></td><td>Sello del registro previo</td></tr><tr><td><code>sello</code></td><td>char(64)</td><td>No</td><td></td><td>HMAC que protege el registro</td></tr></tbody></table><h4><code>audit_cadena</code> — Sello del último registro de la bitácora.</h4><table class="dic"><col style="width:21%"><col style="width:20%"><col style="width:7%"><col style="width:17%"><col style="width:35%"><thead><tr><th>Campo</th><th>Tipo</th><th>Nulo</th><th>Clave</th><th>Descripción</th></tr></thead><tbody><tr><td><code>id</code></td><td>tinyint(3) unsigned</td><td>No</td><td>PK</td><td>Identificador único</td></tr><tr><td><code>ultimo_sello</code></td><td>char(64)</td><td>No</td><td></td><td>Sello más reciente</td></tr></tbody></table>
+<h2>5.3 Cuentas con privilegios mínimos</h2>
+<table class=""><col style="width:22%"><col style="width:38%"><col style="width:40%"><thead><tr><th>Cuenta</th><th>Puede</th><th>No puede</th></tr></thead><tbody><tr><td><code>balanza_app</code></td><td>Leer y escribir lo que cada módulo necesita.</td><td>Borrar transacciones o informes, modificar o borrar la bitácora, crear o alterar tablas.</td></tr><tr><td><code>balanza_lectura</code></td><td>Leer id, usuario y correo de usuarios; id y código de cuentas.</td><td>Ver contraseñas, secretos o importes; escribir.</td></tr></tbody></table>
+<h2>5.4 Script de la base de datos</h2>
+<pre>-- =====================================================================
+--  Sistema Financiero &quot;Balanza&quot; - Proyecto final de Desarrollo Web (UTP)
+--  Ejecutar con un usuario administrador de MariaDB / MySQL:
+--      sudo mariadb &lt; database/database.sql
+--  Se puede volver a ejecutar: BORRA y crea de nuevo la base balanza_db.
+-- =====================================================================
+
+DROP DATABASE IF EXISTS balanza_db;
+CREATE DATABASE balanza_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE balanza_db;
+
+-- ---------------------------------------------------------------------
+--  Seguridad: usuarios, roles y permisos
+-- ---------------------------------------------------------------------
+CREATE TABLE usuarios (
+    id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre             VARCHAR(50)  NOT NULL,
+    apellido           VARCHAR(50)  NOT NULL,
+    usuario            VARCHAR(20)  NOT NULL UNIQUE,
+    correo             VARCHAR(100) NOT NULL UNIQUE,
+    clave_hash         VARCHAR(255) NOT NULL,
+    activo             TINYINT(1)   NOT NULL DEFAULT 1,
+    debe_cambiar_clave TINYINT(1)   NOT NULL DEFAULT 0,
+    secreto_2fa        VARCHAR(64)  NULL,
+    dosfa_activo       TINYINT(1)   NOT NULL DEFAULT 0,
+    creado_por         INT UNSIGNED NULL,
+    creado_en          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en     DATETIME     NULL,
+    ultimo_acceso      DATETIME     NULL,
+    CONSTRAINT fk_usuario_creador FOREIGN KEY (creado_por) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE roles (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    clave       VARCHAR(30)  NOT NULL UNIQUE,
+    nombre      VARCHAR(50)  NOT NULL,
+    descripcion VARCHAR(200) NOT NULL,
+    es_sistema  TINYINT(1)   NOT NULL DEFAULT 0,
+    activo      TINYINT(1)   NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE permisos (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    clave       VARCHAR(40)  NOT NULL UNIQUE,
+    modulo      VARCHAR(40)  NOT NULL,
+    descripcion VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE rol_permiso (
+    rol_id     INT UNSIGNED NOT NULL,
+    permiso_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (rol_id, permiso_id),
+    CONSTRAINT fk_rp_rol     FOREIGN KEY (rol_id)     REFERENCES roles(id)    ON DELETE CASCADE,
+    CONSTRAINT fk_rp_permiso FOREIGN KEY (permiso_id) REFERENCES permisos(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE usuario_rol (
+    usuario_id INT UNSIGNED NOT NULL,
+    rol_id     INT UNSIGNED NOT NULL,
+    PRIMARY KEY (usuario_id, rol_id),
+    CONSTRAINT fk_ur_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    CONSTRAINT fk_ur_rol     FOREIGN KEY (rol_id)     REFERENCES roles(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE intentos_login (
+    id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario   VARCHAR(20) NOT NULL,
+    ip        VARCHAR(45) NOT NULL,
+    resultado ENUM(&#x27;clave_ok&#x27;,&#x27;clave_fallo&#x27;,&#x27;codigo_ok&#x27;,&#x27;codigo_fallo&#x27;,&#x27;bloqueado&#x27;) NOT NULL,
+    creado_en DATETIME    NOT NULL,
+    INDEX idx_intentos (usuario, creado_en)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+--  Contabilidad: catálogo de cuentas y diario general
+-- ---------------------------------------------------------------------
+CREATE TABLE cuentas (
+    id                 INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    codigo             VARCHAR(15)  NOT NULL UNIQUE,
+    nombre             VARCHAR(80)  NOT NULL,
+    clase              TINYINT UNSIGNED NOT NULL,
+    naturaleza         ENUM(&#x27;deudora&#x27;,&#x27;acreedora&#x27;) NOT NULL,
+    padre_id           INT UNSIGNED NULL,
+    acepta_movimientos TINYINT(1)   NOT NULL DEFAULT 1,
+    activa             TINYINT(1)   NOT NULL DEFAULT 1,
+    creado_por         INT UNSIGNED NOT NULL,
+    creado_en          DATETIME     NOT NULL,
+    actualizado_por    INT UNSIGNED NULL,
+    actualizado_en     DATETIME     NULL,
+    CONSTRAINT chk_clase CHECK (clase BETWEEN 1 AND 7),
+    CONSTRAINT fk_cuenta_padre    FOREIGN KEY (padre_id)        REFERENCES cuentas(id),
+    CONSTRAINT fk_cuenta_creador  FOREIGN KEY (creado_por)      REFERENCES usuarios(id),
+    CONSTRAINT fk_cuenta_editor   FOREIGN KEY (actualizado_por) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE transacciones (
+    id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    fecha            DATE         NOT NULL,
+    descripcion      VARCHAR(200) NOT NULL,
+    referencia       VARCHAR(40)  NOT NULL DEFAULT &#x27;&#x27;,
+    estado           ENUM(&#x27;registrada&#x27;,&#x27;anulada&#x27;) NOT NULL DEFAULT &#x27;registrada&#x27;,
+    usuario_id       INT UNSIGNED NOT NULL,
+    creado_en        DATETIME     NOT NULL,
+    actualizado_por  INT UNSIGNED NULL,
+    actualizado_en   DATETIME     NULL,
+    anulada_por      INT UNSIGNED NULL,
+    anulada_en       DATETIME     NULL,
+    motivo_anulacion VARCHAR(200) NULL,
+    INDEX idx_tx_fecha (fecha),
+    CONSTRAINT fk_tx_usuario FOREIGN KEY (usuario_id)      REFERENCES usuarios(id),
+    CONSTRAINT fk_tx_editor  FOREIGN KEY (actualizado_por) REFERENCES usuarios(id),
+    CONSTRAINT fk_tx_anula   FOREIGN KEY (anulada_por)     REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE transaccion_detalle (
+    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    transaccion_id INT UNSIGNED  NOT NULL,
+    cuenta_id      INT UNSIGNED  NOT NULL,
+    glosa          VARCHAR(120)  NOT NULL DEFAULT &#x27;&#x27;,
+    debe           DECIMAL(15,2) NOT NULL DEFAULT 0,
+    haber          DECIMAL(15,2) NOT NULL DEFAULT 0,
+    CONSTRAINT chk_importes CHECK (debe &gt;= 0 AND haber &gt;= 0 AND (debe = 0) &lt;&gt; (haber = 0)),
+    CONSTRAINT fk_det_tx     FOREIGN KEY (transaccion_id) REFERENCES transacciones(id),
+    CONSTRAINT fk_det_cuenta FOREIGN KEY (cuenta_id)      REFERENCES cuentas(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+--  Cierre, firma digital e informes
+-- ---------------------------------------------------------------------
+CREATE TABLE certificados (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id    INT UNSIGNED NOT NULL,
+    certificado   TEXT         NOT NULL,
+    llave_privada TEXT         NOT NULL,
+    huella        CHAR(64)     NOT NULL,
+    valido_desde  DATETIME     NOT NULL,
+    valido_hasta  DATETIME     NOT NULL,
+    activo        TINYINT(1)   NOT NULL DEFAULT 1,
+    creado_en     DATETIME     NOT NULL,
+    CONSTRAINT fk_cert_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE cierres (
+    id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    periodo_inicio DATE         NOT NULL,
+    periodo_fin    DATE         NOT NULL,
+    estado         ENUM(&#x27;solicitado&#x27;,&#x27;autorizado&#x27;,&#x27;rechazado&#x27;) NOT NULL DEFAULT &#x27;solicitado&#x27;,
+    resumen_json   LONGTEXT     NOT NULL,
+    hash_resumen   CHAR(64)     NOT NULL,
+    solicitado_por INT UNSIGNED NOT NULL,
+    solicitado_en  DATETIME     NOT NULL,
+    resuelto_por   INT UNSIGNED NULL,
+    resuelto_en    DATETIME     NULL,
+    observacion    VARCHAR(200) NULL,
+    CONSTRAINT chk_periodo CHECK (periodo_inicio &lt;= periodo_fin),
+    CONSTRAINT fk_cierre_solicita FOREIGN KEY (solicitado_por) REFERENCES usuarios(id),
+    CONSTRAINT fk_cierre_resuelve FOREIGN KEY (resuelto_por)   REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE informes (
+    id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    cierre_id           INT UNSIGNED NOT NULL,
+    tipo                ENUM(&#x27;diario&#x27;,&#x27;resultados&#x27;,&#x27;balance&#x27;) NOT NULL,
+    codigo_verificacion CHAR(24)     NOT NULL UNIQUE,
+    datos_json          LONGTEXT     NOT NULL,
+    hash_datos          CHAR(64)     NOT NULL,
+    algoritmo           VARCHAR(30)  NOT NULL,
+    firma               TEXT         NOT NULL,
+    certificado_id      INT UNSIGNED NOT NULL,
+    pdf                 MEDIUMBLOB   NOT NULL,
+    hash_pdf            CHAR(64)     NOT NULL,
+    sello               CHAR(64)     NOT NULL,
+    firmado_en          DATETIME     NOT NULL,
+    UNIQUE KEY uq_informe (cierre_id, tipo),
+    INDEX idx_hash_pdf (hash_pdf),
+    CONSTRAINT fk_inf_cierre FOREIGN KEY (cierre_id)      REFERENCES cierres(id),
+    CONSTRAINT fk_inf_cert   FOREIGN KEY (certificado_id) REFERENCES certificados(id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+--  Trazabilidad (Audit Trail): tabla independiente y encadenada
+--  Sin llaves foráneas a propósito: el historial no depende de otras filas.
+-- ---------------------------------------------------------------------
+CREATE TABLE audit_logs (
+    id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    table_name    VARCHAR(40)  NOT NULL,
+    record_id     BIGINT UNSIGNED NOT NULL,
+    action        ENUM(&#x27;INSERT&#x27;,&#x27;UPDATE&#x27;,&#x27;DELETE&#x27;,&#x27;AUTHORIZE&#x27;,&#x27;REQUEST&#x27;,&#x27;LOGIN&#x27;,&#x27;LOGIN_FAIL&#x27;,&#x27;LOGOUT&#x27;) NOT NULL,
+    user_id       INT UNSIGNED NOT NULL,
+    user_name     VARCHAR(20)  NOT NULL,
+    created_at    DATETIME     NOT NULL,
+    ip_address    VARCHAR(45)  NOT NULL,
+    old_values    LONGTEXT     NULL,
+    new_values    LONGTEXT     NULL,
+    hash_anterior CHAR(64)     NOT NULL,
+    sello         CHAR(64)     NOT NULL,
+    INDEX idx_audit_registro (table_name, record_id),
+    INDEX idx_audit_usuario (user_id),
+    INDEX idx_audit_fecha (created_at)
+) ENGINE=InnoDB;
+
+-- Una sola fila: el sello del último registro (detecta si se recorta la bitácora)
+CREATE TABLE audit_cadena (
+    id           TINYINT UNSIGNED PRIMARY KEY,
+    ultimo_sello CHAR(64) NOT NULL
+) ENGINE=InnoDB;
+INSERT INTO audit_cadena VALUES (1, REPEAT(&#x27;0&#x27;, 64));
+
+-- ---------------------------------------------------------------------
+--  Disparadores: reglas que se cumplen aunque alguien entre por fuera
+-- ---------------------------------------------------------------------
+DELIMITER //
+CREATE TRIGGER audit_logs_sin_cambios BEFORE UPDATE ON audit_logs FOR EACH ROW
+    SIGNAL SQLSTATE &#x27;45000&#x27; SET MESSAGE_TEXT = &#x27;La bitacora de auditoria no se modifica&#x27;//
+CREATE TRIGGER audit_logs_sin_borrado BEFORE DELETE ON audit_logs FOR EACH ROW
+    SIGNAL SQLSTATE &#x27;45000&#x27; SET MESSAGE_TEXT = &#x27;La bitacora de auditoria no se borra&#x27;//
+CREATE TRIGGER transacciones_sin_borrado BEFORE DELETE ON transacciones FOR EACH ROW
+    SIGNAL SQLSTATE &#x27;45000&#x27; SET MESSAGE_TEXT = &#x27;Las transacciones no se eliminan: se anulan&#x27;//
+CREATE TRIGGER informes_sin_borrado BEFORE DELETE ON informes FOR EACH ROW
+    SIGNAL SQLSTATE &#x27;45000&#x27; SET MESSAGE_TEXT = &#x27;Los informes firmados no se borran&#x27;//
+DELIMITER ;
+
+-- =====================================================================
+--  Datos iniciales
+-- =====================================================================
+
+-- Usuarios de demostración (las claves están en el README; guardadas solo como hash Argon2id)
+INSERT INTO usuarios (id, nombre, apellido, usuario, correo, clave_hash, creado_por, creado_en) VALUES
+ (1,&#x27;Ana&#x27;,&#x27;Ríos&#x27;,      &#x27;admin&#x27;,    &#x27;admin@balanza.test&#x27;,    &#x27;$argon2id$v=19$m=65536,t=4,p=1$deqwYRNJp4GaL9ZJBdNerw$9YSkZhKE0wGNIzrPM/yVbrDQ2GsJYCyFhGe/Aw5UTro&#x27;, NULL, &#x27;2026-09-01 08:00:00&#x27;),
+ (2,&#x27;Gabriel&#x27;,&#x27;Moreno&#x27;,&#x27;gerente&#x27;,  &#x27;gerente@balanza.test&#x27;,  &#x27;$argon2id$v=19$m=65536,t=4,p=1$JT8ZIWU1cOF1SuI18u15aw$7WCk3KXkoxpOqmbF5KiWMDo3tG6chqJFxN0rHtjy0nI&#x27;, 1, &#x27;2026-09-01 08:05:00&#x27;),
+ (3,&#x27;Carla&#x27;,&#x27;Núñez&#x27;,   &#x27;contador&#x27;, &#x27;contador@balanza.test&#x27;, &#x27;$argon2id$v=19$m=65536,t=4,p=1$1+BbJxNVmsHr8zT33moPJA$eO+TwcrrPCU0CCJF+3C8lc80oJsv6f40YTTlgMr1/8s&#x27;, 1, &#x27;2026-09-01 08:10:00&#x27;),
+ (4,&#x27;Omar&#x27;,&#x27;Pinzón&#x27;,   &#x27;operador&#x27;, &#x27;operador@balanza.test&#x27;, &#x27;$argon2id$v=19$m=65536,t=4,p=1$D4xQ2593KeyamKWcKaHsZg$8X4tynKgZlg2cXrBxz9s7umv2b6Bp8mPrbzMU7RNI44&#x27;, 1, &#x27;2026-09-01 08:15:00&#x27;),
+ (5,&#x27;Lucía&#x27;,&#x27;Vega&#x27;,    &#x27;auditor&#x27;,  &#x27;auditor@balanza.test&#x27;,  &#x27;$argon2id$v=19$m=65536,t=4,p=1$x+Ry8ysHpfQUXVHoCGmouQ$65gb8TiT3U2m2Nag7tLEj8KJNzuSbt5QmVKvXrPbS8Q&#x27;, 1, &#x27;2026-09-01 08:20:00&#x27;);
+
+INSERT INTO roles (id, clave, nombre, descripcion, es_sistema) VALUES
+ (1,&#x27;administrador&#x27;,&#x27;Administrador&#x27;,     &#x27;Control total de la configuración y los módulos (no firma informes).&#x27;, 1),
+ (2,&#x27;gerente&#x27;,      &#x27;Gerente Financiero&#x27;,&#x27;Revisa, autoriza y firma digitalmente los informes financieros.&#x27;, 1),
+ (3,&#x27;contador&#x27;,     &#x27;Contador&#x27;,          &#x27;Lleva el catálogo de cuentas y el diario; solicita cierres.&#x27;, 1),
+ (4,&#x27;operador&#x27;,     &#x27;Operador&#x27;,          &#x27;Registra transacciones y marca el período como listo para cierre.&#x27;, 1),
+ (5,&#x27;auditor&#x27;,      &#x27;Auditor&#x27;,           &#x27;Consulta todo, incluida la bitácora, sin modificar nada.&#x27;, 1);
+
+INSERT INTO permisos (id, clave, modulo, descripcion) VALUES
+ (1, &#x27;usuarios.ver&#x27;,          &#x27;Usuarios&#x27;,            &#x27;Consultar usuarios&#x27;),
+ (2, &#x27;usuarios.crear&#x27;,        &#x27;Usuarios&#x27;,            &#x27;Dar de alta usuarios&#x27;),
+ (3, &#x27;usuarios.editar&#x27;,       &#x27;Usuarios&#x27;,            &#x27;Actualizar, activar y desactivar usuarios&#x27;),
+ (4, &#x27;roles.ver&#x27;,             &#x27;Roles&#x27;,               &#x27;Consultar roles y permisos&#x27;),
+ (5, &#x27;roles.gestionar&#x27;,       &#x27;Roles&#x27;,               &#x27;Crear y modificar roles&#x27;),
+ (6, &#x27;cuentas.ver&#x27;,           &#x27;Catálogo de cuentas&#x27;, &#x27;Consultar el catálogo&#x27;),
+ (7, &#x27;cuentas.crear&#x27;,         &#x27;Catálogo de cuentas&#x27;, &#x27;Crear cuentas&#x27;),
+ (8, &#x27;cuentas.editar&#x27;,        &#x27;Catálogo de cuentas&#x27;, &#x27;Modificar y desactivar cuentas&#x27;),
+ (9, &#x27;cuentas.eliminar&#x27;,      &#x27;Catálogo de cuentas&#x27;, &#x27;Eliminar cuentas sin movimientos&#x27;),
+ (10,&#x27;transacciones.ver&#x27;,     &#x27;Diario general&#x27;,      &#x27;Consultar transacciones&#x27;),
+ (11,&#x27;transacciones.crear&#x27;,   &#x27;Diario general&#x27;,      &#x27;Registrar transacciones&#x27;),
+ (12,&#x27;transacciones.editar&#x27;,  &#x27;Diario general&#x27;,      &#x27;Corregir transacciones&#x27;),
+ (13,&#x27;transacciones.anular&#x27;,  &#x27;Diario general&#x27;,      &#x27;Anular transacciones&#x27;),
+ (14,&#x27;informes.ver&#x27;,          &#x27;Informes&#x27;,            &#x27;Consultar los informes financieros&#x27;),
+ (15,&#x27;cierres.ver&#x27;,           &#x27;Cierres y firmas&#x27;,    &#x27;Consultar cierres e informes firmados&#x27;),
+ (16,&#x27;cierres.solicitar&#x27;,     &#x27;Cierres y firmas&#x27;,    &#x27;Marcar un período como listo para cierre&#x27;),
+ (17,&#x27;cierres.autorizar&#x27;,     &#x27;Cierres y firmas&#x27;,    &#x27;Autorizar y firmar (solo Gerente Financiero)&#x27;),
+ (18,&#x27;auditoria.ver&#x27;,         &#x27;Auditoría&#x27;,           &#x27;Consultar la bitácora de auditoría&#x27;);
+
+-- Administrador: todo menos firmar
+INSERT INTO rol_permiso (rol_id, permiso_id) SELECT 1, id FROM permisos WHERE clave &lt;&gt; &#x27;cierres.autorizar&#x27;;
+-- Gerente Financiero
+INSERT INTO rol_permiso (rol_id, permiso_id) SELECT 2, id FROM permisos
+ WHERE clave IN (&#x27;cuentas.ver&#x27;,&#x27;transacciones.ver&#x27;,&#x27;informes.ver&#x27;,&#x27;cierres.ver&#x27;,&#x27;cierres.autorizar&#x27;,&#x27;auditoria.ver&#x27;);
+-- Contador
+INSERT INTO rol_permiso (rol_id, permiso_id) SELECT 3, id FROM permisos
+ WHERE clave IN (&#x27;cuentas.ver&#x27;,&#x27;cuentas.crear&#x27;,&#x27;cuentas.editar&#x27;,&#x27;cuentas.eliminar&#x27;,&#x27;transacciones.ver&#x27;,&#x27;transacciones.crear&#x27;,
+                 &#x27;transacciones.editar&#x27;,&#x27;transacciones.anular&#x27;,&#x27;informes.ver&#x27;,&#x27;cierres.ver&#x27;,&#x27;cierres.solicitar&#x27;);
+-- Operador
+INSERT INTO rol_permiso (rol_id, permiso_id) SELECT 4, id FROM permisos
+ WHERE clave IN (&#x27;cuentas.ver&#x27;,&#x27;transacciones.ver&#x27;,&#x27;transacciones.crear&#x27;,&#x27;informes.ver&#x27;,&#x27;cierres.ver&#x27;,&#x27;cierres.solicitar&#x27;);
+-- Auditor
+INSERT INTO rol_permiso (rol_id, permiso_id) SELECT 5, id FROM permisos
+ WHERE clave IN (&#x27;usuarios.ver&#x27;,&#x27;roles.ver&#x27;,&#x27;cuentas.ver&#x27;,&#x27;transacciones.ver&#x27;,&#x27;informes.ver&#x27;,&#x27;cierres.ver&#x27;,&#x27;auditoria.ver&#x27;);
+
+INSERT INTO usuario_rol (usuario_id, rol_id) VALUES (1,1),(2,2),(3,3),(4,4),(5,5);
+
+-- Catálogo de cuentas (clases 1 a 7). Las cuentas de grupo no reciben movimientos.
+INSERT INTO cuentas (id, codigo, nombre, clase, naturaleza, padre_id, acepta_movimientos, creado_por, creado_en) VALUES
+ (1, &#x27;1&#x27;,      &#x27;Activo&#x27;,                      1,&#x27;deudora&#x27;,  NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (2, &#x27;1.1&#x27;,    &#x27;Activo corriente&#x27;,            1,&#x27;deudora&#x27;,  1,   0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (3, &#x27;1.1.01&#x27;, &#x27;Caja&#x27;,                        1,&#x27;deudora&#x27;,  2,   1,3,&#x27;2026-09-02 09:05:00&#x27;),
+ (4, &#x27;1.1.02&#x27;, &#x27;Banco&#x27;,                       1,&#x27;deudora&#x27;,  2,   1,3,&#x27;2026-09-02 09:05:00&#x27;),
+ (5, &#x27;1.1.03&#x27;, &#x27;Cuentas por cobrar&#x27;,          1,&#x27;deudora&#x27;,  2,   1,3,&#x27;2026-09-02 09:06:00&#x27;),
+ (6, &#x27;1.1.04&#x27;, &#x27;Inventario de mercancía&#x27;,     1,&#x27;deudora&#x27;,  2,   1,3,&#x27;2026-09-02 09:06:00&#x27;),
+ (7, &#x27;1.2&#x27;,    &#x27;Activo no corriente&#x27;,         1,&#x27;deudora&#x27;,  1,   0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (8, &#x27;1.2.01&#x27;, &#x27;Mobiliario y equipo&#x27;,         1,&#x27;deudora&#x27;,  7,   1,3,&#x27;2026-09-02 09:07:00&#x27;),
+ (9, &#x27;1.2.02&#x27;, &#x27;Equipo de cómputo&#x27;,           1,&#x27;deudora&#x27;,  7,   1,3,&#x27;2026-09-02 09:07:00&#x27;),
+ (10,&#x27;1.2.03&#x27;, &#x27;Depreciación acumulada&#x27;,      1,&#x27;acreedora&#x27;,7,   1,3,&#x27;2026-09-02 09:08:00&#x27;),
+ (11,&#x27;2&#x27;,      &#x27;Pasivo&#x27;,                      2,&#x27;acreedora&#x27;,NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (12,&#x27;2.1&#x27;,    &#x27;Pasivo corriente&#x27;,            2,&#x27;acreedora&#x27;,11,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (13,&#x27;2.1.01&#x27;, &#x27;Cuentas por pagar&#x27;,           2,&#x27;acreedora&#x27;,12,  1,3,&#x27;2026-09-02 09:10:00&#x27;),
+ (14,&#x27;2.1.02&#x27;, &#x27;ITBMS por pagar&#x27;,             2,&#x27;acreedora&#x27;,12,  1,3,&#x27;2026-09-02 09:10:00&#x27;),
+ (15,&#x27;2.2&#x27;,    &#x27;Pasivo no corriente&#x27;,         2,&#x27;acreedora&#x27;,11,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (16,&#x27;2.2.01&#x27;, &#x27;Préstamo bancario&#x27;,           2,&#x27;acreedora&#x27;,15,  1,3,&#x27;2026-09-02 09:11:00&#x27;),
+ (17,&#x27;3&#x27;,      &#x27;Patrimonio&#x27;,                  3,&#x27;acreedora&#x27;,NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (18,&#x27;3.1&#x27;,    &#x27;Capital&#x27;,                     3,&#x27;acreedora&#x27;,17,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (19,&#x27;3.1.01&#x27;, &#x27;Capital social&#x27;,              3,&#x27;acreedora&#x27;,18,  1,3,&#x27;2026-09-02 09:12:00&#x27;),
+ (20,&#x27;3.2&#x27;,    &#x27;Resultados acumulados&#x27;,       3,&#x27;acreedora&#x27;,17,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (21,&#x27;3.2.01&#x27;, &#x27;Utilidades retenidas&#x27;,        3,&#x27;acreedora&#x27;,20,  1,3,&#x27;2026-09-02 09:12:00&#x27;),
+ (22,&#x27;4&#x27;,      &#x27;Ingresos&#x27;,                    4,&#x27;acreedora&#x27;,NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (23,&#x27;4.1&#x27;,    &#x27;Ingresos de operación&#x27;,       4,&#x27;acreedora&#x27;,22,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (24,&#x27;4.1.01&#x27;, &#x27;Ventas&#x27;,                      4,&#x27;acreedora&#x27;,23,  1,3,&#x27;2026-09-02 09:14:00&#x27;),
+ (25,&#x27;4.1.02&#x27;, &#x27;Ingresos por servicios&#x27;,      4,&#x27;acreedora&#x27;,23,  1,3,&#x27;2026-09-02 09:14:00&#x27;),
+ (26,&#x27;5&#x27;,      &#x27;Costos&#x27;,                      5,&#x27;deudora&#x27;,  NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (27,&#x27;5.1&#x27;,    &#x27;Costo de operación&#x27;,          5,&#x27;deudora&#x27;,  26,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (28,&#x27;5.1.01&#x27;, &#x27;Costo de ventas&#x27;,             5,&#x27;deudora&#x27;,  27,  1,3,&#x27;2026-09-02 09:15:00&#x27;),
+ (29,&#x27;6&#x27;,      &#x27;Gastos&#x27;,                      6,&#x27;deudora&#x27;,  NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (30,&#x27;6.1&#x27;,    &#x27;Gastos de administración&#x27;,    6,&#x27;deudora&#x27;,  29,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (31,&#x27;6.1.01&#x27;, &#x27;Salarios&#x27;,                    6,&#x27;deudora&#x27;,  30,  1,3,&#x27;2026-09-02 09:16:00&#x27;),
+ (32,&#x27;6.1.02&#x27;, &#x27;Alquiler&#x27;,                    6,&#x27;deudora&#x27;,  30,  1,3,&#x27;2026-09-02 09:16:00&#x27;),
+ (33,&#x27;6.1.03&#x27;, &#x27;Servicios públicos&#x27;,          6,&#x27;deudora&#x27;,  30,  1,3,&#x27;2026-09-02 09:16:00&#x27;),
+ (34,&#x27;6.1.04&#x27;, &#x27;Depreciación&#x27;,                6,&#x27;deudora&#x27;,  30,  1,3,&#x27;2026-09-02 09:17:00&#x27;),
+ (35,&#x27;7&#x27;,      &#x27;Otros ingresos y gastos&#x27;,     7,&#x27;deudora&#x27;,  NULL,0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (36,&#x27;7.1&#x27;,    &#x27;Resultado financiero&#x27;,        7,&#x27;deudora&#x27;,  35,  0,1,&#x27;2026-09-02 09:00:00&#x27;),
+ (37,&#x27;7.1.01&#x27;, &#x27;Ingresos por intereses&#x27;,      7,&#x27;acreedora&#x27;,36,  1,3,&#x27;2026-09-02 09:18:00&#x27;),
+ (38,&#x27;7.1.02&#x27;, &#x27;Gastos bancarios&#x27;,            7,&#x27;deudora&#x27;,  36,  1,3,&#x27;2026-09-02 09:18:00&#x27;);
+
+-- Diario de ejemplo: octubre y noviembre de 2026 (todos los asientos cuadran)
+INSERT INTO transacciones (id, fecha, descripcion, referencia, usuario_id, creado_en) VALUES
+ (1, &#x27;2026-10-01&#x27;,&#x27;Aporte inicial de capital de los socios&#x27;,    &#x27;AP-001&#x27;,   3,&#x27;2026-10-01 09:00:00&#x27;),
+ (2, &#x27;2026-10-02&#x27;,&#x27;Préstamo bancario a cinco años&#x27;,             &#x27;PR-7781&#x27;,  3,&#x27;2026-10-02 10:20:00&#x27;),
+ (3, &#x27;2026-10-03&#x27;,&#x27;Compra de mobiliario y computadoras&#x27;,        &#x27;FC-1042&#x27;,  4,&#x27;2026-10-03 11:05:00&#x27;),
+ (4, &#x27;2026-10-05&#x27;,&#x27;Compra de mercancía al crédito&#x27;,             &#x27;FC-0310&#x27;,  4,&#x27;2026-10-05 15:40:00&#x27;),
+ (5, &#x27;2026-10-12&#x27;,&#x27;Venta de mercancía al contado (con ITBMS)&#x27;,  &#x27;FV-0001&#x27;,  4,&#x27;2026-10-12 12:15:00&#x27;),
+ (6, &#x27;2026-10-12&#x27;,&#x27;Costo de la venta FV-0001&#x27;,                  &#x27;FV-0001&#x27;,  4,&#x27;2026-10-12 12:20:00&#x27;),
+ (7, &#x27;2026-10-20&#x27;,&#x27;Servicio de instalación al crédito&#x27;,         &#x27;FV-0002&#x27;,  4,&#x27;2026-10-20 16:00:00&#x27;),
+ (8, &#x27;2026-10-28&#x27;,&#x27;Pago de alquiler del local&#x27;,                 &#x27;CK-0101&#x27;,  3,&#x27;2026-10-28 09:30:00&#x27;),
+ (9, &#x27;2026-10-30&#x27;,&#x27;Pago de planilla de octubre&#x27;,                &#x27;PL-10&#x27;,    3,&#x27;2026-10-30 17:10:00&#x27;),
+ (10,&#x27;2026-10-31&#x27;,&#x27;Depreciación mensual de activos&#x27;,            &#x27;AJ-10&#x27;,    3,&#x27;2026-10-31 18:00:00&#x27;),
+ (11,&#x27;2026-11-04&#x27;,&#x27;Cobro al cliente de la factura FV-0002&#x27;,     &#x27;RC-0007&#x27;,  4,&#x27;2026-11-04 10:00:00&#x27;),
+ (12,&#x27;2026-11-09&#x27;,&#x27;Venta de mercancía al contado (con ITBMS)&#x27;,  &#x27;FV-0003&#x27;,  4,&#x27;2026-11-09 14:45:00&#x27;),
+ (13,&#x27;2026-11-09&#x27;,&#x27;Costo de la venta FV-0003&#x27;,                  &#x27;FV-0003&#x27;,  4,&#x27;2026-11-09 14:50:00&#x27;),
+ (14,&#x27;2026-11-15&#x27;,&#x27;Pago de luz, agua e internet&#x27;,               &#x27;SP-1115&#x27;,  4,&#x27;2026-11-15 08:55:00&#x27;),
+ (15,&#x27;2026-11-18&#x27;,&#x27;Abono a proveedores&#x27;,                        &#x27;CK-0102&#x27;,  3,&#x27;2026-11-18 11:30:00&#x27;),
+ (16,&#x27;2026-11-27&#x27;,&#x27;Intereses ganados y comisiones del banco&#x27;,   &#x27;EC-11&#x27;,    3,&#x27;2026-11-27 16:25:00&#x27;),
+ (17,&#x27;2026-11-28&#x27;,&#x27;Pago de alquiler del local&#x27;,                 &#x27;CK-0103&#x27;,  3,&#x27;2026-11-28 09:15:00&#x27;),
+ (18,&#x27;2026-11-30&#x27;,&#x27;Pago de planilla de noviembre&#x27;,              &#x27;PL-11&#x27;,    3,&#x27;2026-11-30 17:00:00&#x27;),
+ (19,&#x27;2026-11-30&#x27;,&#x27;Depreciación mensual de activos&#x27;,            &#x27;AJ-11&#x27;,    3,&#x27;2026-11-30 18:00:00&#x27;);
+
+INSERT INTO transaccion_detalle (transaccion_id, cuenta_id, debe, haber) VALUES
+ (1,4,50000,0),(1,19,0,50000),
+ (2,4,20000,0),(2,16,0,20000),
+ (3,8,4500,0),(3,9,6300,0),(3,4,0,10800),
+ (4,6,18000,0),(4,13,0,18000),
+ (5,3,10700,0),(5,24,0,10000),(5,14,0,700),
+ (6,28,6000,0),(6,6,0,6000),
+ (7,5,3200,0),(7,25,0,3200),
+ (8,32,1500,0),(8,4,0,1500),
+ (9,31,4800,0),(9,4,0,4800),
+ (10,34,180,0),(10,10,0,180),
+ (11,4,3200,0),(11,5,0,3200),
+ (12,3,19795,0),(12,24,0,18500),(12,14,0,1295),
+ (13,28,7400,0),(13,6,0,7400),
+ (14,33,465.35,0),(14,4,0,465.35),
+ (15,13,7000,0),(15,4,0,7000),
+ (16,4,95.20,0),(16,38,32.50,0),(16,37,0,95.20),(16,4,0,32.50),
+ (17,32,1500,0),(17,4,0,1500),
+ (18,31,4800,0),(18,4,0,4800),
+ (19,34,180,0),(19,10,0,180);
+
+-- =====================================================================
+--  Cuentas de MariaDB con privilegios mínimos (la aplicación nunca usa root)
+-- =====================================================================
+DROP USER IF EXISTS &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+DROP USER IF EXISTS &#x27;balanza_lectura&#x27;@&#x27;localhost&#x27;;
+CREATE USER &#x27;balanza_app&#x27;@&#x27;localhost&#x27;     IDENTIFIED BY &#x27;Bal4nza#App2026&#x27;;
+CREATE USER &#x27;balanza_lectura&#x27;@&#x27;localhost&#x27; IDENTIFIED BY &#x27;Bal4nza#Lee2026&#x27;;
+
+-- balanza_app: opera el sistema. No puede crear ni alterar tablas.
+GRANT SELECT, INSERT, UPDATE, DELETE ON balanza_db.usuarios            TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- DELETE solo sin actividad (lo protegen las llaves foráneas)
+GRANT SELECT, INSERT, UPDATE         ON balanza_db.roles               TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT                         ON balanza_db.permisos            TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT, DELETE         ON balanza_db.rol_permiso         TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT, DELETE         ON balanza_db.usuario_rol         TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT                 ON balanza_db.intentos_login      TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT, UPDATE, DELETE ON balanza_db.cuentas             TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- DELETE solo cuentas sin movimientos
+GRANT SELECT, INSERT, UPDATE         ON balanza_db.transacciones       TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- sin DELETE: se anulan
+GRANT SELECT, INSERT, DELETE         ON balanza_db.transaccion_detalle TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- al corregir se reescriben las líneas
+GRANT SELECT, INSERT                 ON balanza_db.certificados        TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT UPDATE (activo)                ON balanza_db.certificados        TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT, UPDATE         ON balanza_db.cierres             TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT, INSERT                 ON balanza_db.informes            TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- inmutables
+GRANT SELECT, INSERT                 ON balanza_db.audit_logs          TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;; -- inmutable
+GRANT SELECT, UPDATE                 ON balanza_db.audit_cadena        TO &#x27;balanza_app&#x27;@&#x27;localhost&#x27;;
+
+-- balanza_lectura: solo para comprobar duplicados desde el formulario (no ve claves ni secretos)
+GRANT SELECT (id, usuario, correo) ON balanza_db.usuarios TO &#x27;balanza_lectura&#x27;@&#x27;localhost&#x27;;
+GRANT SELECT (id, codigo)          ON balanza_db.cuentas  TO &#x27;balanza_lectura&#x27;@&#x27;localhost&#x27;;
+
+FLUSH PRIVILEGES;
+</pre>
+
+<h1>6. Pantallas principales y pruebas</h1>
+<figure class="pantalla"><img src="capturas/publica.png" alt="Página pública"><figcaption>Página pública</figcaption></figure>
+<figure class="pantalla"><img src="capturas/acceso.png" alt="Inicio de sesión"><figcaption>Inicio de sesión</figcaption></figure>
+<figure class="pantalla"><img src="capturas/panel.png" alt="Panel"><figcaption>Panel</figcaption></figure>
+<figure class="pantalla"><img src="capturas/catalogo.png" alt="Catálogo de cuentas: alta en ventana emergente"><figcaption>Catálogo de cuentas: alta en ventana emergente</figcaption></figure>
+<figure class="pantalla"><img src="capturas/asiento.png" alt="Registro de un asiento con comprobación en vivo"><figcaption>Registro de un asiento con comprobación en vivo</figcaption></figure>
+<figure class="pantalla"><img src="capturas/balance.png" alt="Balance General y ecuación contable"><figcaption>Balance General y ecuación contable</figcaption></figure>
+<figure class="pantalla"><img src="capturas/confiable.png" alt="Cierre autorizado y firmado: informes confiables"><figcaption>Cierre autorizado y firmado: informes confiables</figcaption></figure>
+<figure class="pantalla"><img src="capturas/pdf.png" alt="Informe PDF/A firmado digitalmente"><figcaption>Informe PDF/A firmado digitalmente</figcaption></figure>
+<figure class="pantalla"><img src="capturas/no_confiable.png" alt="Tras alterar un dato: imagen de informe no confiable"><figcaption>Tras alterar un dato: imagen de informe no confiable</figcaption></figure>
+<figure class="pantalla"><img src="capturas/auditoria.png" alt="Bitácora de auditoría"><figcaption>Bitácora de auditoría</figcaption></figure>
+<h2>6.1 Pruebas realizadas</h2>
+<table class=""><col style="width:74%"><col style="width:26%"><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody><tr><td>Prueba de punta a punta por HTTP (<code>pruebas/prueba_completa.php</code>): acceso, roles, usuarios, catálogo, diario, informes, cierre, firma, alteración, 2FA, auditoría y privilegios.</td><td>105 de 105 correctas</td></tr><tr><td>Validación de la firma digital de los PDF con <code>pdfsig</code>.</td><td>Firma válida en los tres informes (emisor autofirmado)</td></tr><tr><td>Validación PDF/A-1b con veraPDF de los tres informes firmados y de la copia marcada.</td><td>Aprobados</td></tr><tr><td>Recorrido en navegador Chromium (formularios, fetch, confirmaciones, móvil).</td><td>Sin errores de consola</td></tr></tbody></table>
+</body></html>

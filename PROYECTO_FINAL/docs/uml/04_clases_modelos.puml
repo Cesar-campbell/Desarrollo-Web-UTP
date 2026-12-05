@@ -1,0 +1,24 @@
+@startuml
+!include _estilo.iuml
+hide empty members
+class Conexion <<singleton, PDO>> {
+  +instancia(cuenta)
+  +ejecutar(sql, params)
+  +transaccion(trabajo)
+}
+abstract class Modelo {
+  +buscar(id)
+  +exigir(id)
+  #paginar()
+}
+Modelo o--> Conexion : usa
+Modelo <|-- Usuario
+Modelo <|-- Rol
+Modelo <|-- Cuenta
+Modelo <|-- Transaccion
+Modelo <|-- Cierre
+Modelo <|-- Informe
+Modelo <|-- Certificado
+Modelo <|-- IntentoLogin
+Modelo <|-- Auditoria
+@enduml

@@ -1,0 +1,128 @@
+@startuml
+!include _estilo.iuml
+hide circle
+entity usuarios {
+  * id <<PK>>
+  --
+  nombre, apellido
+  usuario <<U>>
+  correo <<U>>
+  clave_hash
+  activo
+  secreto_2fa
+  creado_por <<FK>>
+}
+entity roles {
+  * id <<PK>>
+  --
+  clave <<U>>
+  nombre
+  activo
+}
+entity permisos {
+  * id <<PK>>
+  --
+  clave <<U>>
+  modulo
+}
+entity usuario_rol {
+  * usuario_id <<PK,FK>>
+  * rol_id <<PK,FK>>
+}
+entity rol_permiso {
+  * rol_id <<PK,FK>>
+  * permiso_id <<PK,FK>>
+}
+entity cuentas {
+  * id <<PK>>
+  --
+  codigo <<U>>
+  nombre, clase, naturaleza
+  padre_id <<FK>>
+  creado_por <<FK>>
+  creado_en
+  actualizado_por <<FK>>
+}
+entity transacciones {
+  * id <<PK>>
+  --
+  fecha, descripcion, referencia
+  estado
+  usuario_id <<FK>>
+  actualizado_por <<FK>>
+  anulada_por <<FK>>
+  motivo_anulacion
+}
+entity transaccion_detalle {
+  * id <<PK>>
+  --
+  transaccion_id <<FK>>
+  cuenta_id <<FK>>
+  debe, haber
+}
+entity cierres {
+  * id <<PK>>
+  --
+  periodo_inicio, periodo_fin
+  estado
+  resumen_json, hash_resumen
+  solicitado_por <<FK>>
+  resuelto_por <<FK>>
+}
+entity informes {
+  * id <<PK>>
+  --
+  cierre_id <<FK>>
+  tipo
+  datos_json, hash_datos
+  firma
+  certificado_id <<FK>>
+  pdf, hash_pdf, sello
+  codigo_verificacion <<U>>
+}
+entity certificados {
+  * id <<PK>>
+  --
+  usuario_id <<FK>>
+  certificado
+  llave_privada (cifrada)
+  huella
+}
+entity audit_logs {
+  * id <<PK>>
+  --
+  table_name, record_id
+  action
+  user_id, user_name
+  created_at, ip_address
+  old_values, new_values
+  hash_anterior, sello
+}
+entity audit_cadena {
+  * id <<PK>>
+  --
+  ultimo_sello
+}
+entity intentos_login {
+  * id <<PK>>
+  --
+  usuario, ip
+  resultado, creado_en
+}
+usuarios ||--o{ usuario_rol
+roles ||--o{ usuario_rol
+roles ||--o{ rol_permiso
+permisos ||--o{ rol_permiso
+usuarios |o--o{ usuarios
+usuarios ||--o{ cuentas
+cuentas |o--o{ cuentas
+usuarios ||--o{ transacciones
+transacciones ||--|{ transaccion_detalle
+cuentas ||--o{ transaccion_detalle
+usuarios ||--o{ cierres
+cierres ||--o{ informes
+certificados ||--o{ informes
+usuarios ||--o{ certificados
+audit_cadena ||..|| audit_logs : último sello
+note bottom of audit_logs : Independiente (sin llaves foráneas):\nuser_id apunta lógicamente a usuarios
+@enduml

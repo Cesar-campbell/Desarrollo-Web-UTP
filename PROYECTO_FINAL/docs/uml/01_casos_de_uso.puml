@@ -1,0 +1,58 @@
+@startuml
+!include _estilo.iuml
+left to right direction
+actor Visitante as V
+actor "Usuario del sistema" as U
+actor Operador as O
+actor Contador as C
+actor "Gerente Financiero" as G
+actor Administrador as A
+actor Auditor as D
+O -up-|> U
+C -up-|> U
+G -up-|> U
+A -up-|> U
+D -up-|> U
+rectangle "Sistema Financiero Balanza" {
+  usecase "CU01 Consultar página pública" as UC01
+  usecase "CU02 Verificar un informe" as UC02
+  usecase "CU03 Iniciar sesión" as UC03
+  usecase "CU04 Confirmar código\n(segundo paso)" as UC04
+  usecase "CU05 Gestionar usuarios\n(alta, actualización, consulta)" as UC05
+  usecase "CU06 Gestionar roles y permisos" as UC06
+  usecase "CU07 Gestionar catálogo de cuentas" as UC07
+  usecase "CU08 Registrar transacción" as UC08
+  usecase "CU09 Corregir o anular\ntransacción" as UC09
+  usecase "CU10 Consultar informes" as UC10
+  usecase "CU11 Solicitar cierre\nde período" as UC11
+  usecase "CU12 Autorizar y firmar\ninformes" as UC12
+  usecase "CU13 Emitir certificado\nde firma" as UC13
+  usecase "CU14 Consultar auditoría y\ncomprobar integridad" as UC14
+  usecase "Registrar en bitácora" as UCA
+}
+V --> UC01
+V --> UC02
+U --> UC03
+UC04 .> UC03 : <<extend>>
+A --> UC05
+A --> UC06
+A --> UC07
+C --> UC07
+C --> UC08
+C --> UC09
+C --> UC10
+C --> UC11
+O --> UC08
+O --> UC11
+G --> UC10
+G --> UC12
+G --> UC13
+G --> UC14
+D --> UC10
+D --> UC14
+UC05 ..> UCA : <<include>>
+UC07 ..> UCA : <<include>>
+UC08 ..> UCA : <<include>>
+UC09 ..> UCA : <<include>>
+UC12 ..> UCA : <<include>>
+@enduml

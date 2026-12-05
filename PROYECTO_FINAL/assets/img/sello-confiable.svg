@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150">
+<rect x="4" y="4" width="292" height="142" rx="14" fill="#eefaf2" stroke="#147a41" stroke-width="7"/>
+<rect x="15" y="15" width="270" height="120" rx="8" fill="none" stroke="#147a41" stroke-width="2"/>
+<path d="M128 48 L143 63 L174 31" fill="none" stroke="#147a41" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="102" font-family="helvetica" font-size="29" font-weight="bold" text-anchor="middle" fill="#147a41">CONFIABLE</text>
+<text x="150" y="124" font-family="helvetica" font-size="13" text-anchor="middle" fill="#147a41">Firma y datos verificados</text>
+</svg>

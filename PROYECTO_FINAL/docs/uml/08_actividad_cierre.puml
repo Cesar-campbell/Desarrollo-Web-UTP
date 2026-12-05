@@ -1,0 +1,31 @@
+@startuml
+!include _estilo.iuml
+|Operador / Contador|
+start
+:Marcar período como listo;
+|Sistema|
+:Armar resumen JSON de los 3 informes;
+if (¿Balance cuadra?) then (no)
+  :Rechazar solicitud;
+  stop
+endif
+:Guardar solicitud y registrar REQUEST;
+:Bloquear cambios en el período;
+|Gerente Financiero|
+:Revisar resumen;
+if (¿Aprueba?) then (no)
+  :Rechazar con motivo;
+  stop
+else (sí)
+  :Escribir clave de firma;
+endif
+|Sistema|
+if (¿Datos iguales a la solicitud\ny clave correcta?) then (no)
+  :Informar y no firmar;
+  stop
+endif
+:Por cada informe: firmar JSON (RSA),\ngenerar PDF/A firmado (TCPDF) y sellar;
+:Guardar firmas y registrar AUTHORIZE;
+:Mostrar sello «Confiable»;
+stop
+@enduml

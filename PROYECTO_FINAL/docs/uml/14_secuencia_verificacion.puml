@@ -1,0 +1,23 @@
+@startuml
+!include _estilo.iuml
+actor "Banco / Auditor" as V
+participant "PublicoControlador" as C
+participant "ServicioCierre" as S
+participant "InformeFinanciero" as I
+participant "ServicioCriptografico" as K
+database MariaDB as DB
+V -> C : escanea QR o sube el PDF
+C -> DB : buscar por código o huella del archivo
+C -> S : verificar(informe)
+S -> K : FirmaRSA.verificar(datos, firma)
+S -> K : SelloHMAC.verificar(registro, sello)
+S -> S : comparar huella del PDF
+S -> I : documento actual
+I -> DB : leer contabilidad
+S -> S : ¿actual = firmado?
+alt todo coincide
+  S --> V : imagen «CONFIABLE»
+else algo cambió
+  S --> V : imagen «NO CONFIABLE»
+end
+@enduml

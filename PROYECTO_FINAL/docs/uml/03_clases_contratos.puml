@@ -1,0 +1,42 @@
+@startuml
+!include _estilo.iuml
+hide empty members
+skinparam classAttributeIconSize 0
+interface ServicioCriptografico <<contrato>> {
+  +algoritmo() : string
+  +proteger(datos) : string
+  +verificar(datos, prueba) : bool
+}
+abstract class HasheadorBase {
+  +necesitaActualizar(hash) : bool
+  {abstract} #identificador() : string
+}
+class HasheadorArgon2id
+class HasheadorBcrypt
+class FirmaRSA {
+  OpenSSL RSA + SHA-256
+}
+class SelloHMAC {
+  HMAC-SHA256
+}
+class FabricaCriptografica <<fábrica>> {
+  +hasheador()
+  +sello()
+  +firmante(cert, llave, clave)
+  +verificadorFirma(cert)
+}
+ServicioCriptografico <|.. HasheadorBase
+HasheadorBase <|-- HasheadorArgon2id
+HasheadorBase <|-- HasheadorBcrypt
+ServicioCriptografico <|.. FirmaRSA
+ServicioCriptografico <|.. SelloHMAC
+FabricaCriptografica ..> ServicioCriptografico : entrega
+class ServicioAcceso
+class "Usuario (modelo)" as U
+class "Auditoria (modelo)" as A
+class ServicioCierre
+ServicioAcceso ..> FabricaCriptografica : hash de claves
+U ..> FabricaCriptografica : hash de claves
+A ..> FabricaCriptografica : sello de la bitácora
+ServicioCierre ..> FabricaCriptografica : firma de informes
+@enduml

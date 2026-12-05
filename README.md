@@ -17,6 +17,7 @@ Desarrollo-Web-UTP/
 ├── LAB_6_OPENSSL/      Laboratorio 6: firma digital y cifrado con OpenSSL y Sodium
 ├── LAB_CRUD_JSON/      Laboratorio: CRUD con Fetch API, PHP OOP y MySQL
 ├── LAB_LOGIN_2FA/      Parcial práctico: registro y login con 2FA (Google Authenticator)
+├── PROYECTO_FINAL/     Examen semestral: Sistema Financiero "Balanza"
 ├── practicas/          Ejercicios sueltos de PHP
 └── extras/             Estilo Brave compartido por los laboratorios
 ```
@@ -55,6 +56,9 @@ Guardar, modificar, buscar y eliminar productos desde un formulario dinámico. `
 
 ### [LAB_LOGIN_2FA](LAB_LOGIN_2FA/) — Registro y login con 2FA
 Registro con validación y sanitización, contraseña hasheada (interfaz `HasheadorInterface`), código QR para vincular Google Authenticator, login en dos fases con dos sesiones, tokens anti-CSRF, cuentas de MySQL con privilegios mínimos y bitácora de intentos. Ver su [README](LAB_LOGIN_2FA/README.md).
+
+### [PROYECTO_FINAL](PROYECTO_FINAL/) — Sistema Financiero «Balanza» (examen semestral)
+Contabilidad en PHP con MVC y MariaDB: usuarios y roles, catálogo de cuentas, diario general, Estado de Resultados, Balance General, bitácora de auditoría, cierre con firma digital (OpenSSL + TCPDF, PDF/A) que delata alteraciones y página pública. Incluye documentación UML, video y base de datos. Ver su [README](PROYECTO_FINAL/README.md).
 
 ## Prácticas — [practicas/](practicas/)
 - [`For.php`](practicas/For.php) — Bucle `for`.

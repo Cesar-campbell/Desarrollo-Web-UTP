@@ -1,0 +1,5 @@
+# Se aplica si el servidor permite .htaccess (AllowOverride All)
+Options -Indexes
+<FilesMatch "\.(sql|md|json|lock)$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,44 @@
+@startuml
+!include _estilo.iuml
+hide empty members
+left to right direction
+abstract class Controlador {
+  #vista()
+  #redirigir()
+  #json()
+}
+class CierreControlador
+class InformeControlador
+class AccesoControlador
+Controlador <|-- CierreControlador
+Controlador <|-- InformeControlador
+Controlador <|-- AccesoControlador
+note bottom of Controlador : También: Publico, Panel, Usuario,\nRol, Cuenta, Transaccion,\nAuditoria y Perfil
+class ServicioCierre {
+  +solicitar()
+  +autorizar()
+  +verificar()
+}
+class ServicioAcceso
+abstract class InformeFinanciero {
+  +documento(desde, hasta)
+  +cambios(firmado, actual)
+  {abstract} +datos(desde, hasta)
+}
+class InformeDiario
+class InformeResultados
+class InformeBalance
+class GeneradorPDF
+class DocumentoFinanciero
+class TCPDF <<librería>>
+InformeFinanciero <|-- InformeDiario
+InformeFinanciero <|-- InformeResultados
+InformeFinanciero <|-- InformeBalance
+TCPDF <|-- DocumentoFinanciero
+CierreControlador --> ServicioCierre
+InformeControlador --> InformeFinanciero
+AccesoControlador --> ServicioAcceso
+ServicioCierre --> InformeFinanciero
+ServicioCierre --> GeneradorPDF
+GeneradorPDF ..> DocumentoFinanciero
+@enduml

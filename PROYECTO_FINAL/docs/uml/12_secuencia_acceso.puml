@@ -1,0 +1,28 @@
+@startuml
+!include _estilo.iuml
+actor Usuario
+participant "AccesoControlador" as C
+participant "ServicioAcceso" as S
+participant "Usuario\n(modelo)" as M
+participant "ServicioCriptografico\n(Argon2id)" as H
+database MariaDB as DB
+Usuario -> C : usuario y contraseña (+ token CSRF)
+C -> C : sanitizar
+C -> S : ingresar()
+S -> DB : ¿bloqueado por intentos?
+S -> M : porUsuario()
+M -> DB : SELECT preparado
+S -> H : verificar(clave, hash)
+alt credenciales incorrectas o inactivo
+  S -> DB : intento fallido + LOGIN_FAIL
+  S --> Usuario : «Usuario o contraseña incorrectos»
+else tiene segundo paso
+  S --> Usuario : pedir código (fase 1)
+  Usuario -> C : código de 6 dígitos
+  C -> S : confirmarCodigo()
+  S -> S : validar TOTP
+end
+S -> DB : LOGIN en audit_logs
+S -> S : nueva sesión (nuevo id)
+S --> Usuario : panel
+@enduml

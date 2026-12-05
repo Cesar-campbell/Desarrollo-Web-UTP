@@ -1,0 +1,11 @@
+@startuml
+!include _estilo.iuml
+[*] --> ClaveTemporal : alta por administrador
+ClaveTemporal --> Activo : cambia su contraseña
+Activo --> ClaveTemporal : restablecimiento
+Activo --> Bloqueado : 5 intentos fallidos
+Bloqueado --> Activo : pasan 15 minutos
+Activo --> Inactivo : desactivar
+Inactivo --> Activo : activar
+ClaveTemporal --> [*] : eliminar\n(solo sin actividad)
+@enduml

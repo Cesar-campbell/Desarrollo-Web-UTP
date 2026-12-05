@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150">
+<rect x="4" y="4" width="292" height="142" rx="14" fill="#fff3ee" stroke="#b8420f" stroke-width="7"/>
+<rect x="15" y="15" width="270" height="120" rx="8" fill="none" stroke="#b8420f" stroke-width="2"/>
+<path d="M150 30 L150 48 L164 58" fill="none" stroke="#b8420f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="150" y="102" font-family="helvetica" font-size="29" font-weight="bold" text-anchor="middle" fill="#b8420f">PENDIENTE</text>
+<text x="150" y="124" font-family="helvetica" font-size="13" text-anchor="middle" fill="#b8420f">Aún sin firma de autorización</text>
+</svg>

@@ -1,0 +1,28 @@
+@startuml
+!include _estilo.iuml
+start
+:El usuario abre «Nuevo asiento»;
+:Escribe fecha, descripción y líneas;
+:El navegador muestra si cuadra;
+:Envía el formulario;
+if (¿Token CSRF y permiso válidos?) then (no)
+  :Rechazar (403 / 419);
+  stop
+endif
+:Sanitizar y validar datos;
+if (¿Fecha en período cerrado o en revisión?) then (sí)
+  :Mostrar error;
+  stop
+endif
+if (¿Debe = Haber y cuentas de movimiento?) then (no)
+  :Mostrar error y conservar lo escrito;
+  stop
+endif
+:Iniciar transacción de base de datos;
+:Guardar asiento con el usuario que registra;
+:Guardar líneas;
+:Registrar INSERT en audit_logs;
+:Confirmar transacción;
+:Mostrar asiento registrado;
+stop
+@enduml
