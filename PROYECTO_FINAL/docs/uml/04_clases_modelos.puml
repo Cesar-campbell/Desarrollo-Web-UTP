@@ -20,5 +20,6 @@ Modelo <|-- Cierre
 Modelo <|-- Informe
 Modelo <|-- Certificado
 Modelo <|-- IntentoLogin
+Modelo <|-- Presencia
 Modelo <|-- Auditoria
 @enduml

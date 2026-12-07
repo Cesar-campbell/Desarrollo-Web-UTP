@@ -5,6 +5,7 @@ use App\Core\Sesion;
 use App\Excepciones\ReglaNegocio;
 use App\Modelos\Auditoria;
 use App\Modelos\IntentoLogin;
+use App\Modelos\Presencia;
 use App\Modelos\Usuario;
 use App\Seguridad\Autenticador2FA;
 use App\Seguridad\FabricaCriptografica;
@@ -76,6 +77,7 @@ final class ServicioAcceso
     {
         if ($u = Sesion::usuario()) {
             $this->auditoria->registrar('usuarios', (int) $u['id'], 'LOGOUT');
+            (new Presencia())->cerrar((int) $u['id']);
         }
         Sesion::cerrar();
     }

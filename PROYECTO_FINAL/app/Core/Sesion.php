@@ -1,6 +1,7 @@
 <?php
 namespace App\Core;
 
+use App\Modelos\Presencia;
 use App\Modelos\Usuario;
 
 // Manejo de la sesión. Dos fases cuando hay segundo paso:
@@ -16,7 +17,7 @@ final class Sesion
             return;
         }
         ini_set('session.use_strict_mode', '1');
-        session_name('BALANZA');
+        session_name('NEXUM');
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/'), '/') . '/',
@@ -74,6 +75,7 @@ final class Sesion
             return null;
         }
         $_SESSION['acceso']['actividad'] = time();
+        (new Presencia())->marcar((int) $usuario['id']);
         return self::$usuario = $usuario;
     }
 

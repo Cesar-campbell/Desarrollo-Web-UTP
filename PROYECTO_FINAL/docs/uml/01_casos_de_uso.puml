@@ -13,7 +13,7 @@ C -up-|> U
 G -up-|> U
 A -up-|> U
 D -up-|> U
-rectangle "Sistema Financiero Balanza" {
+rectangle "Sistema Financiero NEXUM" {
   usecase "CU01 Consultar página pública" as UC01
   usecase "CU02 Verificar un informe" as UC02
   usecase "CU03 Iniciar sesión" as UC03
@@ -28,6 +28,8 @@ rectangle "Sistema Financiero Balanza" {
   usecase "CU12 Autorizar y firmar\ninformes" as UC12
   usecase "CU13 Emitir certificado\nde firma" as UC13
   usecase "CU14 Consultar auditoría y\ncomprobar integridad" as UC14
+  usecase "CU15 Crear cuenta propia\n(con código QR)" as UC15
+  usecase "CU16 Administrar accesos\n(roles y conexiones)" as UC16
   usecase "Registrar en bitácora" as UCA
 }
 V --> UC01
@@ -50,6 +52,10 @@ G --> UC13
 G --> UC14
 D --> UC10
 D --> UC14
+V --> UC15
+A --> UC16
+UC15 ..> UCA : <<include>>
+UC16 ..> UCA : <<include>>
 UC05 ..> UCA : <<include>>
 UC07 ..> UCA : <<include>>
 UC08 ..> UCA : <<include>>

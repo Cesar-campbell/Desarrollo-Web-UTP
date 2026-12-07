@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 260 260" style="--a:#2EF2E2;--b:#9B6BFF;--f:#07101A"><rect x="-30" y="-30" width="260" height="260" rx="52" fill="#07101A"/>
+  <g fill="none" stroke-width="15" stroke-linejoin="miter">
+   <path d="M57 130H52L30 108V52L52 30H108L130 52V108L108 130H84" stroke="var(--a)"/>
+   <path d="M116 70H92L70 92V148L92 170H148L170 148V92L148 70H144" stroke="var(--b)"/>
+  </g>
+  <path d="M10 10H34M10 10V34M190 190H166M190 190V166" stroke="var(--b)" stroke-width="4" fill="none"/></svg>

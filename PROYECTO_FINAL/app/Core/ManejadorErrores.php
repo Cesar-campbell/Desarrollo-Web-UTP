@@ -20,7 +20,7 @@ final class ManejadorErrores
                 return false;
             }
             if ($nivel === E_DEPRECATED || $nivel === E_USER_DEPRECATED) {
-                error_log("[BALANZA aviso] $mensaje en $archivo:$linea");
+                error_log("[NEXUM aviso] $mensaje en $archivo:$linea");
                 return true;
             }
             throw new \ErrorException($mensaje, 0, $nivel, $archivo, $linea);
@@ -46,7 +46,7 @@ final class ManejadorErrores
         } else {
             $estado     = 500;
             $referencia = strtoupper(bin2hex(random_bytes(4)));
-            error_log(sprintf('[BALANZA %s] %s: %s en %s:%d', $referencia, $error::class,
+            error_log(sprintf('[NEXUM %s] %s: %s en %s:%d', $referencia, $error::class,
                 $error->getMessage(), $error->getFile(), $error->getLine()));
             $mensaje = $error instanceof \PDOException
                 ? 'No fue posible completar la operación con la base de datos.'

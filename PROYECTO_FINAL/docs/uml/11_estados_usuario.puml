@@ -1,6 +1,10 @@
 @startuml
 !include _estilo.iuml
 [*] --> ClaveTemporal : alta por administrador
+[*] --> EnEspera : crea su cuenta\n(con código QR)
+EnEspera --> Activo : se le asigna un rol
+Activo --> EnEspera : se le quitan los roles
+EnEspera --> [*] : rechazar\n(solo sin actividad)
 ClaveTemporal --> Activo : cambia su contraseña
 Activo --> ClaveTemporal : restablecimiento
 Activo --> Bloqueado : 5 intentos fallidos

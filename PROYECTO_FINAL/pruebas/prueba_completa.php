@@ -125,7 +125,7 @@ $adm->enviar('roles.form', 'roles.form', ['nombre' => 'Consulta contable', 'desc
 probar('Alta de un rol nuevo', $adm->tiene('Rol guardado'), $adm->cuerpo);
 
 echo "3. Usuarios administrativos\n";
-$nuevo = ['nombre' => 'Pedro', 'apellido' => 'Sánchez', 'usuario' => 'psanchez', 'correo' => 'pedro@balanza.test', 'clave' => 'Temporal#2026', 'roles' => ['4']];
+$nuevo = ['nombre' => 'Pedro', 'apellido' => 'Sánchez', 'usuario' => 'psanchez', 'correo' => 'pedro@nexum.test', 'clave' => 'Temporal#2026', 'roles' => ['4']];
 $adm->enviar('usuarios.nuevo', 'usuarios.nuevo', $nuevo);
 probar('Alta de usuario', $adm->tiene('Usuario creado'), $adm->cuerpo);
 $idNuevo = (int) $dato("SELECT id FROM usuarios WHERE usuario='psanchez'");
@@ -134,7 +134,7 @@ $adm->enviar('usuarios.nuevo', 'usuarios.nuevo', $nuevo);
 probar('No permite usuario ni correo repetidos', $adm->tiene('Ese usuario ya existe') && $adm->tiene('Ese correo ya está registrado'), $adm->cuerpo);
 $adm->enviar('usuarios.nuevo', 'usuarios.nuevo', ['clave' => 'corta', 'usuario' => 'otro1', 'correo' => 'malo'] + $nuevo);
 probar('Valida clave débil y correo', $adm->tiene('Mínimo 10 caracteres') && $adm->tiene('formato válido'), $adm->cuerpo);
-$adm->enviar("usuarios.editar&id=$idNuevo", "usuarios.editar&id=$idNuevo", ['nombre' => 'Pedro <script>alert(1)</script>', 'apellido' => 'Sánchez', 'correo' => 'pedro2@balanza.test', 'roles' => ['4']]);
+$adm->enviar("usuarios.editar&id=$idNuevo", "usuarios.editar&id=$idNuevo", ['nombre' => 'Pedro <script>alert(1)</script>', 'apellido' => 'Sánchez', 'correo' => 'pedro2@nexum.test', 'roles' => ['4']]);
 probar('Actualización con saneamiento (sin etiquetas)', $adm->tiene('Usuario actualizado') && !str_contains((string) $dato("SELECT nombre FROM usuarios WHERE id=$idNuevo"), '<'), $adm->cuerpo);
 $pedro = entrar($base, 'psanchez', 'Temporal#2026');
 probar('Usuario nuevo debe cambiar la clave', str_contains($pedro->url, 'r=perfil') && str_contains($pedro->ir('diario')->url, 'r=perfil'));
@@ -143,7 +143,7 @@ probar('Con actividad no se elimina', $adm->tiene('no se elimina') && $dato("SEL
 $adm->enviar("usuarios.ver&id=$idNuevo", 'usuarios.estado', ['id' => $idNuevo, 'activo' => '0']);
 probar('Desactivar usuario', $dato("SELECT activo FROM usuarios WHERE id=$idNuevo") == 0, $adm->cuerpo);
 probar('La sesión del desactivado se corta', str_contains($pedro->ir('panel')->url, 'r=acceso'));
-$adm->enviar('usuarios.nuevo', 'usuarios.nuevo', ['usuario' => 'borrable', 'correo' => 'borrable@balanza.test'] + $nuevo);
+$adm->enviar('usuarios.nuevo', 'usuarios.nuevo', ['usuario' => 'borrable', 'correo' => 'borrable@nexum.test'] + $nuevo);
 $idB = (int) $dato("SELECT id FROM usuarios WHERE usuario='borrable'");
 $adm->enviar("usuarios.ver&id=$idB", 'usuarios.eliminar', ['id' => $idB]);
 probar('Sin actividad sí se puede eliminar', $dato("SELECT COUNT(*) FROM usuarios WHERE id=$idB") == 0, $adm->cuerpo);
@@ -278,7 +278,51 @@ probar('Pide el código antes de entrar', str_contains($aud2->url, 'acceso.codig
 $aud2->enviar('acceso.codigo', 'acceso.codigo', ['codigo' => $g->getCode($secreto)]);
 probar('Con el código correcto entra', $aud2->tiene('Hola, Lucía'), $aud2->cuerpo);
 
-echo "10. Auditoría\n";
+echo "10. Crear cuenta y Administración\n";
+// Alta hecha por la propia persona; devuelve el navegador y el secreto del QR
+$registrar = function (string $usuario) use ($base): array {
+    $n = new Navegador($base);
+    $n->enviar('registro', 'registro', ['nombre' => 'Marta', 'apellido' => 'Ruiz', 'usuario' => $usuario,
+        'correo' => "$usuario@nexum.test", 'clave' => 'Equipo#2026Utp', 'repetir' => 'Equipo#2026Utp']);
+    preg_match('/<p class="huella">([A-Z2-7 ]+)<\/p>/', $n->cuerpo, $m);
+    return [$n, str_replace(' ', '', $m[1] ?? '')];
+};
+$visita = new Navegador($base);
+$visita->enviar('registro', 'registro', ['nombre' => 'Marta', 'apellido' => 'Ruiz', 'usuario' => 'admin',
+    'correo' => 'malo', 'clave' => 'corta', 'repetir' => 'otra']);
+probar('El registro valida datos y duplicados', $visita->tiene('Ese usuario ya existe') && $visita->tiene('formato válido') && $visita->tiene('Mínimo 10 caracteres'), $visita->cuerpo);
+[$marta, $secretoM] = $registrar('mruiz');
+probar('El segundo paso muestra el QR', str_contains($marta->url, 'registro.codigo') && $marta->tiene('data-uri="otpauth://') && $secretoM !== '', $marta->cuerpo);
+$marta->enviar('registro.codigo', 'registro.codigo', ['codigo' => '000000']);
+probar('Sin el código correcto no se crea la cuenta', $marta->tiene('El código no es correcto') && !$dato("SELECT id FROM usuarios WHERE usuario='mruiz'"), $marta->cuerpo);
+$marta->enviar('registro.codigo', 'registro.codigo', ['codigo' => $g->getCode($secretoM)]);
+$idM = (int) $dato("SELECT id FROM usuarios WHERE usuario='mruiz'");
+probar('Con el código se crea la cuenta', $idM > 0 && $marta->tiene('Cuenta creada'), $marta->cuerpo);
+probar('Nace con dos pasos, clave Argon2id y sin roles', $dato("SELECT dosfa_activo FROM usuarios WHERE id=$idM") == 1
+    && str_starts_with((string) $dato("SELECT clave_hash FROM usuarios WHERE id=$idM"), '$argon2id$')
+    && $dato("SELECT COUNT(*) FROM usuario_rol WHERE usuario_id=$idM") == 0);
+$marta = entrar($base, 'mruiz', 'Equipo#2026Utp');
+$marta->enviar('acceso.codigo', 'acceso.codigo', ['codigo' => $g->getCode($secretoM)]);
+probar('Sin rol entra pero no ve módulos', $marta->tiene('Falta que te asignen un rol') && $marta->ir('diario')->estado === 403
+    && $marta->ir('administracion')->estado === 403, $marta->cuerpo);
+probar('Operador no entra a Administración (403)', $ope->ir('administracion')->estado === 403);
+$adm->ir('administracion');
+probar('Administración lista la solicitud y la conexión', $adm->tiene('Solicitudes de acceso') && $adm->tiene('mruiz') && $adm->tiene('En línea') && $adm->tiene('127.0.0.1'), $adm->cuerpo);
+$adm->enviar('administracion', 'administracion.roles', ['id' => $idM, 'roles' => ['3']]);
+probar('Asignar un rol da acceso al instante', $adm->tiene('Roles actualizados') && $marta->ir('diario')->estado === 200, $adm->cuerpo);
+$adm->enviar('administracion', 'administracion.roles', ['id' => 1, 'roles' => ['3']]);
+probar('No deja el sistema sin administrador', $adm->tiene('al menos un administrador') && $dato('SELECT COUNT(*) FROM usuario_rol WHERE usuario_id=1 AND rol_id=1') == 1, $adm->cuerpo);
+$marta->enviar('panel', 'salir');
+probar('Al salir deja de figurar en línea', $dato("SELECT abierta FROM presencia WHERE usuario_id=$idM") == 0);
+$adm->enviar('administracion', 'administracion.rechazar', ['id' => $idM]);
+probar('Rechazar una cuenta con actividad solo la desactiva', $dato("SELECT activo FROM usuarios WHERE id=$idM") == 0);
+[$otra, $secretoO] = $registrar('intrusa');
+$otra->enviar('registro.codigo', 'registro.codigo', ['codigo' => $g->getCode($secretoO)]);
+$idO = (int) $dato("SELECT id FROM usuarios WHERE usuario='intrusa'");
+$adm->enviar('administracion', 'administracion.rechazar', ['id' => $idO]);
+probar('Rechazar una solicitud sin actividad la elimina', $idO > 0 && !$dato("SELECT id FROM usuarios WHERE id=$idO"), $adm->cuerpo);
+
+echo "11. Auditoría\n";
 $r = $aud2->json('auditoria.comprobar', []);
 probar('Bitácora íntegra', ($r['integra'] ?? false) === true, json_encode($r));
 probar('Registra IP, usuario y acción', $dato("SELECT COUNT(*) FROM audit_logs WHERE ip_address <> '' AND action IN ('INSERT','UPDATE','DELETE','AUTHORIZE')") > 10);
@@ -295,7 +339,7 @@ $admin->exec('UPDATE audit_logs SET user_name = "otro" WHERE id = 5');
 $r = $aud2->json('auditoria.comprobar', []);
 probar('Si alguien salta el disparador, la cadena lo delata', ($r['integra'] ?? true) === false, json_encode($r));
 
-echo "11. Privilegios mínimos\n";
+echo "12. Privilegios mínimos\n";
 $app = new PDO(preg_replace('/$/', '', $argv[2] ?? 'mysql:host=localhost;dbname=balanza_db'), 'balanza_app', 'Bal4nza#App2026', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 foreach (['DELETE FROM transacciones', 'UPDATE audit_logs SET user_id=0', 'DELETE FROM informes', 'DROP TABLE cuentas'] as $sql) {
     try {

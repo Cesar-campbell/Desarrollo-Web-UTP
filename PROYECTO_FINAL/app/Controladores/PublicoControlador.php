@@ -12,7 +12,7 @@ final class PublicoControlador extends Controlador
 {
     public function inicio(): void
     {
-        $this->vista('publico/inicio', ['titulo' => 'Cada cifra con nombre, fecha y firma'], 'plantillas/publica');
+        $this->vista('publico/inicio', ['titulo' => 'Todo queda enlazado'], 'plantillas/publica');
     }
 
     // Comprobación de un informe por su código (QR) o subiendo el archivo PDF

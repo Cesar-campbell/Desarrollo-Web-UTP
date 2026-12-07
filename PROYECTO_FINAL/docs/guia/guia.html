@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>NEXUM · Guía rápida</title>
+<style>
+/* Guía rápida: hojas A4 apaisadas con la paleta de Brave */
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-SemiBold.ttf'); font-weight: 600; }
+@font-face { font-family: 'Inter'; src: url('../../assets/fonts/Inter-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Inter Display'; src: url('../../assets/fonts/InterDisplay-ExtraBold.ttf'); font-weight: 800; }
+:root { --naranja: #FB542B; --claro: #FF7654; --morado: #5B2D90; --oscuro: #212529; --fondo: #FDFDFD; --gris: #F1F1F1; --texto: #3F3F3F; --bien: #147a41; --mal: #b41414; }
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; color: var(--texto); font-size: 10.5pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { width: 297mm; height: 210mm; padding: 12mm 14mm 11mm; background: var(--gris); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; gap: 6mm; }
+h1, h2, h3, .grande { font-family: 'Inter Display', sans-serif; font-weight: 800; color: var(--oscuro); letter-spacing: -.02em; line-height: 1.05; }
+h2 { font-size: 27pt; }
+h3 { font-size: 12.5pt; }
+header { display: grid; grid-template-columns: auto 1fr; gap: 8mm; align-items: end; border-bottom: .8mm solid var(--oscuro); padding-bottom: 3.5mm; position: relative; }
+header::after { content: ''; position: absolute; left: 0; bottom: -.8mm; width: 34mm; height: .8mm; background: var(--naranja); }
+header p { justify-self: end; text-align: right; max-width: 105mm; font-weight: 500; }
+.num { display: block; font-size: 8pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--morado); margin-bottom: 1.5mm; }
+.pie { position: absolute; right: 14mm; bottom: 4mm; font-size: 7.5pt; color: #8a8a92; }
+figure { background: #fff; border: .45mm solid var(--oscuro); border-radius: 2.5mm; box-shadow: 1.6mm 1.6mm 0 var(--oscuro); overflow: hidden; display: flex; flex-direction: column; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { border-top: .45mm solid var(--oscuro); padding: 2mm 3mm; background: #fff; font-size: 9pt; line-height: 1.3; }
+figcaption b { display: block; font-size: 10.5pt; color: var(--oscuro); }
+.marca-n { box-shadow: 1.6mm 1.6mm 0 var(--naranja); }
+.marca-m { box-shadow: 1.6mm 1.6mm 0 var(--morado); }
+.fila { display: grid; gap: 6mm; align-items: start; }
+.tira { display: flex; gap: 3mm; flex-wrap: wrap; }
+.tira span { background: #fff; border: .4mm solid var(--oscuro); border-radius: 99mm; padding: 1.5mm 4mm; font-weight: 600; font-size: 9pt; }
+.tira span.n { background: var(--naranja); color: #fff; }
+.tira span.m { background: var(--morado); border-color: var(--morado); color: #fff; }
+
+/* Portada */
+.portada { padding: 0; flex-direction: row; gap: 0; background: var(--fondo); }
+.portada .lado { width: 112mm; background: linear-gradient(160deg, var(--morado), #351a57 55%, var(--oscuro)); color: #fff; padding: 16mm 12mm; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.logo { display: flex; align-items: center; gap: 4mm; }
+.logo img:first-child { width: 18mm; }
+.logo img:last-child { height: 9mm; }
+.lado .grande { color: #fff; font-size: 38pt; }
+.lado small { color: var(--claro); letter-spacing: .14em; text-transform: uppercase; font-size: 8pt; font-weight: 700; }
+.barras span { display: block; height: 2.4mm; margin-top: 2.4mm; background: rgba(255,255,255,.18); transform: skewY(-9deg); }
+.barras span:nth-child(2) { background: var(--naranja); width: 74%; }
+.barras span:nth-child(3) { width: 90%; }
+.portada .cont { flex: 1; padding: 20mm 15mm 14mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cont h1 { font-size: 30pt; }
+.cont h1 em { font-style: normal; color: var(--morado); box-shadow: inset 0 -3.5mm 0 rgba(251,84,43,.28); }
+.pilares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+.pilares div { border-top: 1.4mm solid var(--naranja); padding-top: 3mm; }
+.pilares div:nth-child(2) { border-color: var(--morado); margin-top: 6mm; }
+.pilares div:nth-child(3) { border-color: var(--oscuro); margin-top: 12mm; }
+.pilares b { display: block; font-family: 'Inter Display'; font-size: 15pt; color: var(--oscuro); }
+.enlace { background: var(--oscuro); color: #fff; border-radius: 2.5mm; padding: 4mm 5mm; box-shadow: 1.6mm 1.6mm 0 var(--naranja); }
+.enlace a { color: #fff; font-weight: 700; font-size: 12pt; text-decoration: none; }
+.enlace small { display: block; color: #c9c9d1; font-size: 8.5pt; }
+
+/* Flujo */
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.caja { background: #fff; border: .45mm solid var(--oscuro); border-radius: 2.5mm; padding: 4mm 5mm; }
+.caja.problema { border-left: 2.4mm solid var(--mal); }
+.caja.solucion { border-left: 2.4mm solid var(--bien); }
+.flujo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6mm; counter-reset: p; }
+.paso { counter-increment: p; background: #fff; border: .45mm solid var(--oscuro); border-radius: 2.5mm; padding: 4mm; position: relative; min-height: 37mm; box-shadow: 1.6mm 1.6mm 0 var(--oscuro); }
+.paso:nth-child(odd) { margin-bottom: 5mm; }
+.paso:nth-child(even) { margin-top: 5mm; }
+.paso::before { content: counter(p); display: grid; place-items: center; width: 8mm; height: 8mm; border-radius: 2mm; background: var(--naranja); color: #fff; font-weight: 700; margin-bottom: 2.5mm; }
+.paso:not(:last-child)::after { content: '→'; position: absolute; right: -5.3mm; top: 40%; font-weight: 700; color: var(--morado); font-size: 13pt; }
+.paso b { display: block; color: var(--oscuro); font-size: 10.5pt; }
+.paso p { font-size: 8.8pt; line-height: 1.3; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: .45mm solid var(--oscuro); font-size: 9.3pt; }
+th { background: var(--oscuro); color: #fff; text-align: left; padding: 1.8mm 3mm; font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; }
+td { padding: 1.7mm 3mm; border-top: .25mm solid #dcdae0; vertical-align: top; }
+td:first-child { font-weight: 700; color: var(--oscuro); white-space: nowrap; }
+.nota { background: var(--morado); color: #fff; border-radius: 2.5mm; padding: 4mm 5mm; }
+.nota b { color: #fff; }
+.regla { background: #fff; border: .45mm dashed var(--oscuro); border-radius: 2.5mm; padding: 3mm 4mm; font-size: 9.3pt; }
+.regla b { color: var(--oscuro); }
+.pila { display: flex; flex-direction: column; gap: 5mm; }
+.linea { list-style: none; counter-reset: h; }
+.linea li { counter-increment: h; display: grid; grid-template-columns: 8mm 1fr; gap: 3mm; padding: 1.5mm 0; border-top: .25mm solid #d6d4da; font-size: 9.3pt; }
+.linea li::before { content: counter(h, decimal-leading-zero); font-weight: 700; color: var(--naranja); }
+.amplia { gap: 8mm; }
+.amplia table { font-size: 10.6pt; }
+.amplia td { padding: 2.9mm 3.5mm; }
+.amplia .paso { min-height: 48mm; }
+.amplia .paso p { font-size: 10pt; line-height: 1.35; }
+.amplia .caja, .amplia .nota { font-size: 11pt; }
+.amplia .linea li { font-size: 10.4pt; padding: 2.1mm 0; }
+.amplia .regla { font-size: 10pt; }
+.amplia figcaption { font-size: 10pt; padding: 3mm 4mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="hoja portada">
+    <div class="lado">
+        <div class="logo"><img src="../../assets/img/marca.svg" alt=""><img src="../../assets/img/palabra.svg" alt="NEXUM"></div>
+        <div><p class="grande">Todo queda enlazado.</p><div class="barras"><span></span><span></span><span></span></div></div>
+        <small>Guía rápida · Desarrollo Web · UTP · 1S3122</small>
+    </div>
+    <div class="cont">
+        <div>
+            <span class="num">El objetivo</span>
+            <h1>Llevar la contabilidad de una empresa y <em>demostrar que nadie la alteró.</em></h1>
+        </div>
+        <div class="pilares">
+            <div><b>Registra</b>Cada venta, compra y pago, con el nombre de quien lo anotó.</div>
+            <div><b>Informa</b>Calcula solo cuánto se ganó y cuánto tiene la empresa.</div>
+            <div><b>Comprueba</b>El gerente firma. Si algo cambia después, se nota.</div>
+        </div>
+        <div class="enlace"><a href="https://blackwall.tailacc3f5.ts.net:8443/">blackwall.tailacc3f5.ts.net:8443</a>
+            <small>Entra desde cualquier dispositivo. Disponible mientras la laptop del proyecto esté encendida y conectada.</small></div>
+    </div>
+</section>
+
+<!-- 2. Cómo funciona -->
+<section class="hoja amplia">
+    <header><div><span class="num">01 · La idea</span><h2>Cómo funciona</h2></div><p>Un sistema financiero: del dato diario al informe firmado.</p></header>
+    <div class="dos">
+        <div class="caja problema"><h3>El problema</h3>Una hoja de cálculo se puede cambiar sin dejar rastro. Nadie sabe quién ni cuándo.</div>
+        <div class="caja solucion"><h3>La solución</h3>Todo queda guardado con autor, fecha e IP, y los informes se firman digitalmente.</div>
+    </div>
+    <div class="flujo">
+        <div class="paso"><b>Anotar</b><p>El operador registra el movimiento en el diario.</p></div>
+        <div class="paso"><b>Calcular</b><p>El sistema arma los informes al instante.</p></div>
+        <div class="paso"><b>Solicitar cierre</b><p>Se marca el período como listo. Queda bloqueado.</p></div>
+        <div class="paso"><b>Firmar</b><p>El Gerente Financiero revisa y firma con su clave.</p></div>
+        <div class="paso"><b>Verificar</b><p>Cualquiera escanea el QR: «Confiable» o «No confiable».</p></div>
+    </div>
+    <table>
+        <thead><tr><th>Rol</th><th>Qué hace</th><th>Qué no puede</th></tr></thead>
+        <tbody>
+            <tr><td>Administrador</td><td>Cuentas de personas, roles y todos los módulos.</td><td>Firmar informes.</td></tr>
+            <tr><td>Gerente Financiero</td><td>Revisa, autoriza y firma; consulta la auditoría.</td><td>Registrar asientos ni administrar personas.</td></tr>
+            <tr><td>Contador</td><td>Catálogo, diario, informes y solicitud de cierre.</td><td>Firmar ni administrar.</td></tr>
+            <tr><td>Operador</td><td>Registra transacciones y solicita el cierre.</td><td>Corregir, anular, firmar o administrar.</td></tr>
+            <tr><td>Auditor</td><td>Mira todo lo relevante, incluida la bitácora.</td><td>Cambiar nada.</td></tr>
+        </tbody>
+    </table>
+    <span class="pie">2</span>
+</section>
+
+<!-- 3. Entrar -->
+<section class="hoja">
+    <header><div><span class="num">02 · Acceso</span><h2>Entrar con seguridad</h2></div><p>Cada persona crea su propia cuenta y la protege con su teléfono.</p></header>
+    <figure style="width:171mm"><img src="img/publica.png" alt=""><figcaption><b>Página pública</b>Explica por qué importa registrar bien, sus bondades y su valor.</figcaption></figure>
+    <figure class="marca-n" style="position:absolute; right:14mm; top:38mm; width:84mm"><img src="img/registro.png" alt="" style="height:82mm; object-fit:cover; object-position:top"><figcaption><b>① Crear cuenta</b>Datos y contraseña segura.</figcaption></figure>
+    <div class="fila" style="grid-template-columns: 62mm 92mm 1fr; margin-top:-1mm">
+        <figure class="marca-m"><img src="img/qr.png" alt=""><figcaption><b>② Escanear el QR</b>Con Google Authenticator.</figcaption></figure>
+        <figure><img src="img/espera.png" alt=""><figcaption><b>③ Esperar el rol</b>La cuenta nace sin permisos: no ve nada.</figcaption></figure>
+        <div class="nota" style="margin-top:19mm"><b>¿Qué es 2FA?</b><br>Además de la contraseña, un código de 6 dígitos que cambia cada 30 segundos. Si roban la clave, no basta.</div>
+    </div>
+    <span class="pie">3</span>
+</section>
+
+<!-- 4. Administración -->
+<section class="hoja">
+    <header><div><span class="num">03 · Control</span><h2>Administración</h2></div><p>El administrador decide quién entra y qué puede hacer.</p></header>
+    <div class="fila" style="grid-template-columns: 1.15fr 1fr">
+        <figure class="marca-n"><img src="img/admin.png" alt=""><figcaption><b>Solicitudes</b>Marca uno o varios roles → «Dar acceso» (o «Rechazar»). El cambio es inmediato.</figcaption></figure>
+        <div class="pila">
+            <figure><img src="img/conexiones.png" alt="" style="height:62mm; object-fit:cover; object-position:top"><figcaption><b>Conexiones</b>Quién está en línea, desde qué IP y equipo, y los accesos recientes.</figcaption></figure>
+            <figure class="marca-m"><img src="img/permisos.png" alt="" style="height:49mm; object-fit:cover; object-position:top"><figcaption><b>Roles y permisos</b>Se crean roles marcando casillas.</figcaption></figure>
+        </div>
+    </div>
+    <div class="tira"><span class="n">Con actividad no se elimina: se desactiva</span><span>Siempre queda al menos un administrador</span><span class="m">Solo el Gerente puede firmar</span></div>
+    <span class="pie">4</span>
+</section>
+
+<!-- 5. Contabilidad -->
+<section class="hoja">
+    <header><div><span class="num">04 · El día a día</span><h2>Contabilidad</h2></div><p><b>Partida doble:</b> lo que entra en un lado sale de otro. Debe = Haber.</p></header>
+    <div class="fila" style="grid-template-columns: 1fr 1.28fr 62mm">
+        <figure><img src="img/panel.png" alt=""><figcaption><b>Panel</b>La empresa de un vistazo.</figcaption></figure>
+        <figure class="marca-n"><img src="img/asiento.png" alt=""><figcaption><b>Diario general</b>Se anota cada movimiento; avisa en vivo si cuadra. No se borra: se anula.</figcaption></figure>
+        <figure><img src="img/cuenta.png" alt=""><figcaption><b>Catálogo de cuentas</b>La lista de «cajones»: caja, banco, ventas…</figcaption></figure>
+    </div>
+    <div class="fila" style="grid-template-columns: 1fr 1fr 62mm">
+        <figure class="marca-m"><img src="img/resultados.png" alt="" style="height:55mm; object-fit:cover; object-position:top"><figcaption><b>Estado de Resultados</b>Ingresos − costos − gastos = ¿ganamos?</figcaption></figure>
+        <figure><img src="img/balance.png" alt="" style="height:55mm; object-fit:cover; object-position:top"><figcaption><b>Balance General</b>Activo = Pasivo + Patrimonio.</figcaption></figure>
+        <div class="regla"><b>Clases de cuentas</b><br>1 Activo · lo que hay<br>2 Pasivo · lo que se debe<br>3 Patrimonio · lo propio<br>4 Ingresos<br>5 Costos<br>6 Gastos<br>7 Otros</div>
+    </div>
+    <span class="pie">5</span>
+</section>
+
+<!-- 6. Cierre y firma -->
+<section class="hoja">
+    <header><div><span class="num">05 · La confianza</span><h2>Cierre y firma digital</h2></div><p>Lo más importante de la app: un informe firmado se vuelve comprobable.</p></header>
+    <div class="fila" style="grid-template-columns: repeat(3, 1fr)">
+        <figure><img src="img/autorizar.png" alt="" style="height:55mm; object-fit:contain; background:#f1f1f1"><figcaption><b>① El gerente autoriza</b>Revisa y escribe su clave de firma.</figcaption></figure>
+        <figure style="box-shadow:1.6mm 1.6mm 0 var(--bien)"><img src="img/confiable.png" alt="" style="height:55mm; object-fit:cover; object-position:top"><figcaption><b>② Confiable</b>Diario, Resultados y Balance firmados.</figcaption></figure>
+        <figure style="box-shadow:1.6mm 1.6mm 0 var(--mal)"><img src="img/noconfiable.png" alt="" style="height:55mm; object-fit:cover; object-position:top"><figcaption><b>③ No confiable</b>Alguien cambió un dato: dice cuál.</figcaption></figure>
+    </div>
+    <div class="fila" style="grid-template-columns: 78mm 1fr 62mm">
+        <figure class="marca-m"><img src="img/pdf.png" alt="" style="height:64mm; object-fit:cover; object-position:top"><figcaption><b>PDF/A firmado</b>Con sello y código QR.</figcaption></figure>
+        <figure><img src="img/verificar.png" alt="" style="height:64mm; object-fit:contain"><figcaption><b>Verificación pública</b>Sin cuenta: un banco o socio escanea el QR o sube el PDF.</figcaption></figure>
+        <div class="nota"><b>¿Por qué funciona?</b><br>La firma usa una llave privada que solo el gerente abre. Cada consulta recalcula los datos y los compara con lo firmado.</div>
+    </div>
+    <span class="pie">6</span>
+</section>
+
+<!-- 7. Rastro y seguridad -->
+<section class="hoja amplia">
+    <header><div><span class="num">06 · El rastro</span><h2>Auditoría y seguridad</h2></div><p>Quién, cuándo, qué, desde qué IP, antes y después.</p></header>
+    <div class="fila" style="grid-template-columns: 1.35fr 1fr">
+        <figure class="marca-n"><img src="img/auditoria.png" alt=""><figcaption><b>Bitácora de auditoría</b>No se puede editar ni borrar. Cada registro sella al anterior: «Comprobar integridad» delata cambios.</figcaption></figure>
+        <table>
+            <thead><tr><th>Protección</th><th>Para qué sirve</th></tr></thead>
+            <tbody>
+                <tr><td>Argon2id</td><td>Las contraseñas no se guardan legibles.</td></tr>
+                <tr><td>2FA con QR</td><td>Código del teléfono al ingresar.</td></tr>
+                <tr><td>Bloqueo</td><td>5 fallos: 15 minutos fuera.</td></tr>
+                <tr><td>Inactividad</td><td>La sesión se cierra a los 30 minutos.</td></tr>
+                <tr><td>Permisos</td><td>Cada rol ve solo lo suyo.</td></tr>
+                <tr><td>Token CSRF</td><td>Otra web no puede enviar acciones por ti.</td></tr>
+                <tr><td>Consultas preparadas</td><td>Frenan la inyección SQL.</td></tr>
+                <tr><td>Privilegios mínimos</td><td>La app no puede borrar transacciones ni la bitácora.</td></tr>
+                <tr><td>Validar y sanitizar</td><td>Todo dato se limpia y se revisa.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <span class="pie">7</span>
+</section>
+
+<!-- 8. Tecnología y recorrido -->
+<section class="hoja amplia">
+    <header><div><span class="num">07 · Detrás</span><h2>Qué usamos y qué hicimos</h2></div><p>PHP sin framework, ordenado en Modelo, Vista y Controlador.</p></header>
+    <div class="fila" style="grid-template-columns: 1.1fr 1fr">
+        <div class="pila">
+            <table>
+                <thead><tr><th>Usamos</th><th>Para</th></tr></thead>
+                <tbody>
+                    <tr><td>PHP 8 + Apache</td><td>La lógica de la app.</td></tr>
+                    <tr><td>MVC</td><td>Separar datos, pantallas y decisiones.</td></tr>
+                    <tr><td>MariaDB + PDO</td><td>Guardar todo, con una clase de conexión.</td></tr>
+                    <tr><td>HTML, CSS, JavaScript</td><td>Pantallas; fetch y JSON sin recargar.</td></tr>
+                    <tr><td>TCPDF + OpenSSL</td><td>PDF/A y firma digital (RSA + SHA-256).</td></tr>
+                    <tr><td>Google Authenticator</td><td>Segundo paso con QR.</td></tr>
+                    <tr><td>Interfaz, herencia, polimorfismo</td><td>Programación orientada a objetos.</td></tr>
+                    <tr><td>PlantUML</td><td>Diagramas de la documentación.</td></tr>
+                    <tr><td>Tailscale Funnel</td><td>Publicar la app en internet.</td></tr>
+                    <tr><td>Paleta de Brave</td><td>Naranja, morado y oscuro.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pila">
+            <div class="caja">
+                <h3>El recorrido</h3>
+                <ul class="linea" style="margin-top:2mm">
+                    <li>Estudiamos la propuesta y la rúbrica.</li>
+                    <li>Construimos los módulos y la base de datos.</li>
+                    <li>Documentación UML, video y pruebas.</li>
+                    <li>Subimos una primera versión a GitHub.</li>
+                    <li>La publicamos con un enlace para el equipo.</li>
+                    <li>Nuevo nombre y logo: NEXUM.</li>
+                    <li>Crear cuenta con QR y panel de Administración.</li>
+                </ul>
+            </div>
+            <div class="nota"><b>118 de 118 pruebas automáticas correctas</b><br>Acceso, roles, contabilidad, firma, alteración de datos, cuentas nuevas y auditoría.</div>
+            <div class="regla"><b>Para la demostración:</b> registrar un asiento → solicitar cierre → firmar como gerente → verificar con QR → alterar un dato → mostrar «No confiable».</div>
+        </div>
+    </div>
+    <span class="pie">8</span>
+</section>
+
+</body>
+</html>

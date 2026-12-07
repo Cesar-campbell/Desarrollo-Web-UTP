@@ -103,6 +103,12 @@ entity audit_cadena {
   --
   ultimo_sello
 }
+entity presencia {
+  * usuario_id <<PK,FK>>
+  --
+  ip, dispositivo
+  vista_en, abierta
+}
 entity intentos_login {
   * id <<PK>>
   --
@@ -110,6 +116,7 @@ entity intentos_login {
   resultado, creado_en
 }
 usuarios ||--o{ usuario_rol
+usuarios ||--o| presencia
 roles ||--o{ usuario_rol
 roles ||--o{ rol_permiso
 permisos ||--o{ rol_permiso

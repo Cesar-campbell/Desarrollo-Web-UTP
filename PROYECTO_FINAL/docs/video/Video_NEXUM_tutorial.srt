@@ -1,0 +1,135 @@
+1
+00:00:05,350 --> 00:00:12,870
+Hola. En este tutorial vamos a recorrer NEXUM, un sistema financiero con auditoría y firma digital.
+
+2
+00:00:13,120 --> 00:00:19,356
+Está hecho en PHP sin framework, con arquitectura MVC y una base de datos MariaDB.
+
+3
+00:00:19,606 --> 00:00:25,993
+Esta es la página pública: explica el valor del sistema y permite verificar un informe sin iniciar sesión.
+
+4
+00:00:28,083 --> 00:00:30,080
+Entramos con la cuenta del contador.
+
+5
+00:00:30,330 --> 00:00:41,660
+Las contraseñas se guardan con Argon2id, cada formulario lleva un token contra CSRF y, tras cinco intentos fallidos, el acceso se bloquea quince minutos.
+
+6
+00:00:41,910 --> 00:00:46,674
+Las cuentas que crea su propio titular piden además un código de Google Authenticator.
+
+7
+00:00:48,550 --> 00:00:57,322
+El panel resume la situación financiera: activos, pasivos, patrimonio y resultado acumulado, junto con los últimos asientos.
+
+8
+00:00:57,572 --> 00:01:01,203
+El menú solo muestra los módulos que el rol tiene permitidos.
+
+9
+00:01:02,683 --> 00:01:05,784
+En el catálogo de cuentas están las clases 1 a 7.
+
+10
+00:01:06,034 --> 00:01:11,691
+Creamos una cuenta nueva: Caja chica, con el código 1.1.05.
+
+11
+00:01:11,941 --> 00:01:18,150
+Se guarda sin recargar la página, con fetch y JSON, y queda registrado quién la creó y cuándo.
+
+12
+00:01:20,283 --> 00:01:23,849
+Ahora registramos una venta al contado en el Diario General.
+
+13
+00:01:24,099 --> 00:01:28,297
+Si el Debe y el Haber no cuadran, el sistema no guarda el asiento.
+
+14
+00:01:28,547 --> 00:01:36,984
+Agregamos la línea del ITBMS: ahora sí cuadra, y el asiento queda guardado con el nombre de quien lo registró.
+
+15
+00:01:52,083 --> 00:01:58,318
+En Informes, el Estado de Resultados toma las clases 4 a 7 y calcula la utilidad del período.
+
+16
+00:01:58,568 --> 00:02:04,574
+El Balance General usa las clases 1 a 3 y comprueba que el Activo sea igual al Pasivo más el Patrimonio.
+
+17
+00:02:10,283 --> 00:02:14,455
+Con octubre revisado, el contador solicita el cierre del período.
+
+18
+00:02:14,705 --> 00:02:22,464
+El sistema guarda un resumen con su huella SHA-256 y la solicitud queda pendiente de la revisión del Gerente Financiero.
+
+19
+00:02:25,183 --> 00:02:29,116
+Cambiamos al Gerente Financiero, el único rol que puede firmar.
+
+20
+00:02:29,366 --> 00:02:39,762
+Primero crea su certificado: el sistema genera con OpenSSL un par de llaves RSA de 3072 bits y guarda la llave privada cifrada con su clave de firma.
+
+21
+00:02:47,117 --> 00:02:51,936
+Abre la solicitud, revisa el resumen y autoriza escribiendo su clave de firma.
+
+22
+00:02:52,186 --> 00:03:00,454
+Se generan tres informes en PDF/A firmados digitalmente: el Diario General, el Estado de Resultados y el Balance General.
+
+23
+00:03:00,704 --> 00:03:03,715
+El sello confirma que los informes son confiables.
+
+24
+00:03:11,317 --> 00:03:16,360
+Este es uno de los PDF firmados, con su código QR de verificación.
+
+25
+00:03:21,750 --> 00:03:30,256
+¿Y si alguien cambia un dato después de la firma? Lo simulamos modificando un asiento de octubre directamente en la base de datos.
+
+26
+00:03:30,506 --> 00:03:38,050
+Al volver al cierre, los datos ya no coinciden con lo firmado: aparece el sello de no confiable y el sistema indica qué cambió.
+
+27
+00:03:39,983 --> 00:03:46,148
+Cualquier persona puede comprobar un informe sin tener cuenta, con el código QR o subiendo el PDF.
+
+28
+00:03:46,398 --> 00:03:50,770
+Aquí la verificación avisa que el documento ya no coincide con lo autorizado.
+
+29
+00:03:53,117 --> 00:03:58,226
+Ahora entra el auditor: puede consultar casi todo, pero no modificar nada.
+
+30
+00:03:58,476 --> 00:04:04,728
+La bitácora guarda quién hizo cada acción, cuándo, desde qué IP y los valores de antes y después.
+
+31
+00:04:04,978 --> 00:04:11,211
+Los registros están encadenados: al comprobar la integridad, cualquier cambio rompería la cadena.
+
+32
+00:04:12,917 --> 00:04:19,924
+Si el auditor pega el enlace de una pantalla que no le corresponde, el servidor responde: acceso restringido.
+
+33
+00:04:20,817 --> 00:04:28,270
+Por último, el administrador asigna roles a las cuentas nuevas y ve quién está conectado, desde qué IP y con qué equipo.
+
+34
+00:04:36,183 --> 00:04:45,423
+Eso es NEXUM: partida doble, roles con permisos, firma digital y auditoría encadenada. Gracias por ver este tutorial.

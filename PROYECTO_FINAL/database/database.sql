@@ -1,5 +1,5 @@
 -- =====================================================================
---  Sistema Financiero "Balanza" - Proyecto final de Desarrollo Web (UTP)
+--  Sistema Financiero "NEXUM" - Proyecto final de Desarrollo Web (UTP)
 --  Ejecutar con un usuario administrador de MariaDB / MySQL:
 --      sudo mariadb < database/database.sql
 --  Se puede volver a ejecutar: BORRA y crea de nuevo la base balanza_db.
@@ -69,6 +69,16 @@ CREATE TABLE intentos_login (
     resultado ENUM('clave_ok','clave_fallo','codigo_ok','codigo_fallo','bloqueado') NOT NULL,
     creado_en DATETIME    NOT NULL,
     INDEX idx_intentos (usuario, creado_en)
+) ENGINE=InnoDB;
+
+-- Última conexión de cada persona (panel de Administración)
+CREATE TABLE presencia (
+    usuario_id  INT UNSIGNED PRIMARY KEY,
+    ip          VARCHAR(45) NOT NULL,
+    dispositivo VARCHAR(60) NOT NULL,
+    vista_en    DATETIME    NOT NULL,
+    abierta     TINYINT(1)  NOT NULL DEFAULT 1,
+    CONSTRAINT fk_presencia FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -226,11 +236,11 @@ DELIMITER ;
 
 -- Usuarios de demostración (las claves están en el README; guardadas solo como hash Argon2id)
 INSERT INTO usuarios (id, nombre, apellido, usuario, correo, clave_hash, creado_por, creado_en) VALUES
- (1,'Ana','Ríos',      'admin',    'admin@balanza.test',    '$argon2id$v=19$m=65536,t=4,p=1$deqwYRNJp4GaL9ZJBdNerw$9YSkZhKE0wGNIzrPM/yVbrDQ2GsJYCyFhGe/Aw5UTro', NULL, '2026-09-01 08:00:00'),
- (2,'Gabriel','Moreno','gerente',  'gerente@balanza.test',  '$argon2id$v=19$m=65536,t=4,p=1$JT8ZIWU1cOF1SuI18u15aw$7WCk3KXkoxpOqmbF5KiWMDo3tG6chqJFxN0rHtjy0nI', 1, '2026-09-01 08:05:00'),
- (3,'Carla','Núñez',   'contador', 'contador@balanza.test', '$argon2id$v=19$m=65536,t=4,p=1$1+BbJxNVmsHr8zT33moPJA$eO+TwcrrPCU0CCJF+3C8lc80oJsv6f40YTTlgMr1/8s', 1, '2026-09-01 08:10:00'),
- (4,'Omar','Pinzón',   'operador', 'operador@balanza.test', '$argon2id$v=19$m=65536,t=4,p=1$D4xQ2593KeyamKWcKaHsZg$8X4tynKgZlg2cXrBxz9s7umv2b6Bp8mPrbzMU7RNI44', 1, '2026-09-01 08:15:00'),
- (5,'Lucía','Vega',    'auditor',  'auditor@balanza.test',  '$argon2id$v=19$m=65536,t=4,p=1$x+Ry8ysHpfQUXVHoCGmouQ$65gb8TiT3U2m2Nag7tLEj8KJNzuSbt5QmVKvXrPbS8Q', 1, '2026-09-01 08:20:00');
+ (1,'Ana','Ríos',      'admin',    'admin@nexum.test',    '$argon2id$v=19$m=65536,t=4,p=1$deqwYRNJp4GaL9ZJBdNerw$9YSkZhKE0wGNIzrPM/yVbrDQ2GsJYCyFhGe/Aw5UTro', NULL, '2026-09-01 08:00:00'),
+ (2,'Gabriel','Moreno','gerente',  'gerente@nexum.test',  '$argon2id$v=19$m=65536,t=4,p=1$JT8ZIWU1cOF1SuI18u15aw$7WCk3KXkoxpOqmbF5KiWMDo3tG6chqJFxN0rHtjy0nI', 1, '2026-09-01 08:05:00'),
+ (3,'Carla','Núñez',   'contador', 'contador@nexum.test', '$argon2id$v=19$m=65536,t=4,p=1$1+BbJxNVmsHr8zT33moPJA$eO+TwcrrPCU0CCJF+3C8lc80oJsv6f40YTTlgMr1/8s', 1, '2026-09-01 08:10:00'),
+ (4,'Omar','Pinzón',   'operador', 'operador@nexum.test', '$argon2id$v=19$m=65536,t=4,p=1$D4xQ2593KeyamKWcKaHsZg$8X4tynKgZlg2cXrBxz9s7umv2b6Bp8mPrbzMU7RNI44', 1, '2026-09-01 08:15:00'),
+ (5,'Lucía','Vega',    'auditor',  'auditor@nexum.test',  '$argon2id$v=19$m=65536,t=4,p=1$x+Ry8ysHpfQUXVHoCGmouQ$65gb8TiT3U2m2Nag7tLEj8KJNzuSbt5QmVKvXrPbS8Q', 1, '2026-09-01 08:20:00');
 
 INSERT INTO roles (id, clave, nombre, descripcion, es_sistema) VALUES
  (1,'administrador','Administrador',     'Control total de la configuración y los módulos (no firma informes).', 1),
@@ -376,6 +386,7 @@ GRANT SELECT                         ON balanza_db.permisos            TO 'balan
 GRANT SELECT, INSERT, DELETE         ON balanza_db.rol_permiso         TO 'balanza_app'@'localhost';
 GRANT SELECT, INSERT, DELETE         ON balanza_db.usuario_rol         TO 'balanza_app'@'localhost';
 GRANT SELECT, INSERT                 ON balanza_db.intentos_login      TO 'balanza_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE         ON balanza_db.presencia           TO 'balanza_app'@'localhost';
 GRANT SELECT, INSERT, UPDATE, DELETE ON balanza_db.cuentas             TO 'balanza_app'@'localhost'; -- DELETE solo cuentas sin movimientos
 GRANT SELECT, INSERT, UPDATE         ON balanza_db.transacciones       TO 'balanza_app'@'localhost'; -- sin DELETE: se anulan
 GRANT SELECT, INSERT, DELETE         ON balanza_db.transaccion_detalle TO 'balanza_app'@'localhost'; -- al corregir se reescriben las líneas

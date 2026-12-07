@@ -12,6 +12,7 @@ $menu = [
     ['informes',  'Informes',           'informes.ver'],
     ['cierres',   'Cierres y firmas',   'cierres.ver'],
     ['auditoria', 'Auditoría',          'auditoria.ver'],
+    ['administracion', 'Administración', 'usuarios.editar'],
     ['usuarios',  'Usuarios',           'usuarios.ver'],
     ['roles',     'Roles y permisos',   'roles.ver'],
 ];
@@ -24,7 +25,7 @@ $menu = [
 <body class="app">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <aside class="lateral" id="lateral">
-    <a class="marca" href="<?= e(url('panel')) ?>"><img src="assets/img/marca.svg" alt="" width="34" height="34"><?= e(APP_NOMBRE) ?></a>
+    <a class="marca" href="<?= e(url('panel')) ?>"><img src="assets/img/marca.svg" alt="" width="34" height="34"><img src="assets/img/palabra.svg" alt="<?= e(APP_NOMBRE) ?>"></a>
     <p class="lateral-empresa"><?= e(APP_EMPRESA) ?></p>
     <nav aria-label="Módulos">
         <?php $n = 0; foreach ($menu as [$destino, $texto, $permiso]): if ($permiso && !puede($permiso)) continue; ?>
@@ -36,7 +37,7 @@ $menu = [
     <div class="lateral-pie">
         <a class="persona" href="<?= e(url('perfil')) ?>">
             <b><?= e(mb_substr($u['nombre'], 0, 1) . mb_substr($u['apellido'], 0, 1)) ?></b>
-            <span><?= e($u['nombre'] . ' ' . $u['apellido']) ?><small><?= e(implode(', ', $u['roles'])) ?></small></span>
+            <span><?= e($u['nombre'] . ' ' . $u['apellido']) ?><small><?= e(implode(', ', $u['roles']) ?: 'Sin rol') ?></small></span>
         </a>
         <form method="post" action="<?= e(url('salir')) ?>"><?= csrf() ?><button class="salir">Cerrar sesión</button></form>
     </div>

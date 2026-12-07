@@ -9,7 +9,14 @@ return [
     'acceso.codigo' => ['AccesoControlador', 'codigo',   'AMBOS', 'publico'],
     'salir'         => ['AccesoControlador', 'salir',    'POST',  'sesion'],
 
+    'registro'        => ['RegistroControlador', 'datos',  'AMBOS', 'publico'],
+    'registro.codigo' => ['RegistroControlador', 'codigo', 'AMBOS', 'publico'],
+
     'panel' => ['PanelControlador', 'index', 'GET', 'sesion'],
+
+    'administracion'          => ['AdministracionControlador', 'index',    'GET',  'usuarios.editar'],
+    'administracion.roles'    => ['AdministracionControlador', 'roles',    'POST', 'usuarios.editar'],
+    'administracion.rechazar' => ['AdministracionControlador', 'rechazar', 'POST', 'usuarios.editar'],
 
     'usuarios'            => ['UsuarioControlador', 'index',       'GET',   'usuarios.ver'],
     'usuarios.ver'        => ['UsuarioControlador', 'ver',         'GET',   'usuarios.ver'],

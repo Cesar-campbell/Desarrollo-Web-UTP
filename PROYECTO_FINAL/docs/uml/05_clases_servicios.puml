@@ -10,16 +10,22 @@ abstract class Controlador {
 class CierreControlador
 class InformeControlador
 class AccesoControlador
+class RegistroControlador
 Controlador <|-- CierreControlador
 Controlador <|-- InformeControlador
 Controlador <|-- AccesoControlador
-note bottom of Controlador : También: Publico, Panel, Usuario,\nRol, Cuenta, Transaccion,\nAuditoria y Perfil
+Controlador <|-- RegistroControlador
+note bottom of Controlador : También: Publico, Panel, Usuario,\nRol, Cuenta, Transaccion,\nAuditoria, Perfil y Administracion
 class ServicioCierre {
   +solicitar()
   +autorizar()
   +verificar()
 }
 class ServicioAcceso
+class ServicioRegistro {
+  +preparar()
+  +confirmar(codigo)
+}
 abstract class InformeFinanciero {
   +documento(desde, hasta)
   +cambios(firmado, actual)
@@ -38,6 +44,7 @@ TCPDF <|-- DocumentoFinanciero
 CierreControlador --> ServicioCierre
 InformeControlador --> InformeFinanciero
 AccesoControlador --> ServicioAcceso
+RegistroControlador --> ServicioRegistro
 ServicioCierre --> InformeFinanciero
 ServicioCierre --> GeneradorPDF
 GeneradorPDF ..> DocumentoFinanciero

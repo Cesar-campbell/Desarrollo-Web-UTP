@@ -12,4 +12,5 @@
     </div>
     <button class="boton boton-grande">Entrar</button>
 </form>
+<p class="alta">¿Primera vez? <a href="<?= e(url('registro')) ?>">Crear cuenta →</a></p>
 <p class="tenue"><a href="<?= e(url('inicio')) ?>">← Volver al inicio</a></p>

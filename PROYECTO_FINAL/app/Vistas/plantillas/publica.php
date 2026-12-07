@@ -7,7 +7,7 @@
 </head>
 <body class="publica">
 <header class="p-barra">
-    <a class="marca" href="<?= e(url('inicio')) ?>"><img src="assets/img/marca.svg" alt="" width="32" height="32"><?= e(APP_NOMBRE) ?></a>
+    <a class="marca" href="<?= e(url('inicio')) ?>"><img src="assets/img/marca.svg" alt="" width="32" height="32"><img src="assets/img/palabra.svg" alt="<?= e(APP_NOMBRE) ?>"></a>
     <nav>
         <a href="<?= e(url('inicio')) ?>#importancia">Por qué importa</a>
         <a href="<?= e(url('inicio')) ?>#bondades">Bondades</a>

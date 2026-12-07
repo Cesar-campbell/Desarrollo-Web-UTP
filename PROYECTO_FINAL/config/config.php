@@ -1,8 +1,8 @@
 <?php
 // config/config.php - Ajustes generales. Se pueden sobrescribir con variables de entorno.
 
-const APP_NOMBRE   = 'Balanza';
-const APP_LEMA     = 'Cada cifra con nombre, fecha y firma.';
+const APP_NOMBRE   = 'NEXUM';
+const APP_LEMA     = 'Todo queda enlazado.';
 const APP_EMPRESA  = 'Comercial Istmo, S.A.';
 const APP_AUTOR    = 'Cesar Campbell';
 const APP_MONEDA   = 'B/.';
@@ -25,6 +25,8 @@ define('APP_CLAVE_SELLO', getenv('BALANZA_CLAVE_SELLO') ?: 'cambia-esta-clave-ba
 const SESION_INACTIVIDAD   = 1800;  // segundos sin actividad antes de cerrar la sesión
 const TIEMPO_FASE_CODIGO   = 300;   // segundos para escribir el código del segundo paso
 const MAX_FALLOS_BLOQUEO   = 5;     // fallos en la ventana que bloquean al usuario
+const MAX_CUENTAS_EN_ESPERA = 20;  // cuentas nuevas sin rol que se admiten a la vez
+const MAX_REGISTROS_HORA = 8;      // cuentas nuevas por dirección IP en una hora
 const VENTANA_BLOQUEO_MIN  = 15;
 const CLAVE_LONGITUD_MIN   = 10;
 

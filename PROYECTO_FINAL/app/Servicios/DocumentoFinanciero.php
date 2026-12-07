@@ -33,6 +33,7 @@ final class DocumentoFinanciero extends \TCPDF
         $this->Cell(120, 7, $this->encabezado, 0, 2, 'L');
         $this->SetFont('helvetica', '', 9);
         $this->Cell(120, 5, APP_EMPRESA . '  ·  ' . $this->periodo, 0, 0, 'L');
+        $this->ImageSVG(RAIZ . '/assets/img/marca.svg', $this->getPageWidth() - 57, 7.5, 12, 12);
         $this->SetFont('helvetica', 'B', 18);
         $this->SetTextColor(251, 84, 43);
         $this->SetXY(-75, 9);

@@ -78,6 +78,57 @@ final class Usuario extends Modelo
         });
     }
 
+    // Cuenta creada por su titular: nace con la verificación en dos pasos activa y sin ningún rol
+    public function registrarPropia(array $datos, string $claveHash, string $secreto): int
+    {
+        return $this->db->transaccion(function () use ($datos, $claveHash, $secreto) {
+            $id = $this->db->insertar(self::TABLA, $datos + [
+                'clave_hash' => $claveHash, 'secreto_2fa' => $secreto, 'dosfa_activo' => 1, 'creado_en' => ahora(),
+            ]);
+            // El autor es "registro": mientras no ingrese, la cuenta sigue sin actividad y se puede rechazar
+            $this->auditoria->registrar(self::TABLA, $id, 'INSERT', null, $this->foto($id), ['id' => 0, 'usuario' => 'registro']);
+            return $id;
+        });
+    }
+
+    // Cambia solo los roles (panel de Administración)
+    public function cambiarRoles(int $id, array $roles): void
+    {
+        $this->db->transaccion(function () use ($id, $roles) {
+            $this->exigir($id);
+            $antes = $this->foto($id);
+            $this->asignarRoles($id, $roles);
+            $this->db->actualizar(self::TABLA, ['actualizado_en' => ahora()], $id);
+            $this->exigirUnAdministrador();
+            $this->auditoria->registrar(self::TABLA, $id, 'UPDATE', $antes, $this->foto($id));
+        });
+    }
+
+    public function cuentasEnEspera(): int
+    {
+        return (int) $this->db->valor('SELECT COUNT(*) FROM usuarios u WHERE u.activo = 1
+                                        AND NOT EXISTS (SELECT 1 FROM usuario_rol ur WHERE ur.usuario_id = u.id)');
+    }
+
+    public function registrosRecientes(string $ip): int
+    {
+        return (int) $this->db->valor("SELECT COUNT(*) FROM audit_logs WHERE table_name = 'usuarios' AND action = 'INSERT'
+                                        AND user_name = 'registro' AND ip_address = ? AND created_at >= ?",
+            [$ip, date('Y-m-d H:i:s', time() - 3600)]);
+    }
+
+    // Todas las cuentas con sus roles, para el panel de Administración
+    public function conRoles(): array
+    {
+        $filas = $this->db->todos('SELECT id, nombre, apellido, usuario, correo, activo, dosfa_activo, creado_en, ultimo_acceso
+                                     FROM usuarios ORDER BY activo DESC, apellido, nombre');
+        $roles = [];
+        foreach ($this->db->todos('SELECT ur.usuario_id, r.id, r.nombre FROM usuario_rol ur JOIN roles r ON r.id = ur.rol_id ORDER BY r.nombre') as $r) {
+            $roles[$r['usuario_id']][(int) $r['id']] = $r['nombre'];
+        }
+        return array_map(fn($u) => $u + ['roles' => $roles[$u['id']] ?? []], $filas);
+    }
+
     public function modificar(int $id, array $datos, array $roles): void
     {
         $this->db->transaccion(function () use ($id, $datos, $roles) {

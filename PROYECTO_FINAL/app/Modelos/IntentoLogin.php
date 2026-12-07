@@ -12,6 +12,17 @@ final class IntentoLogin extends Modelo
             'resultado' => $resultado, 'creado_en' => ahora()]);
     }
 
+    public const RESULTADOS = [
+        'clave_ok' => 'Contraseña correcta', 'clave_fallo' => 'Contraseña incorrecta', 'codigo_ok' => 'Ingreso completado',
+        'codigo_fallo' => 'Código incorrecto', 'bloqueado' => 'Bloqueado por intentos',
+    ];
+
+    public function recientes(int $cuantos = 15): array
+    {
+        // La contraseña correcta es un paso intermedio: se muestran los desenlaces
+        return $this->db->todos("SELECT * FROM intentos_login WHERE resultado <> 'clave_ok' ORDER BY id DESC LIMIT " . max(1, $cuantos));
+    }
+
     // Fallos recientes contando solo los posteriores al último acceso correcto
     public function bloqueado(string $usuario): bool
     {

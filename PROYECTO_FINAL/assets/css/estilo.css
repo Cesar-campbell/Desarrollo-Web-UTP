@@ -1,4 +1,4 @@
-/* Balanza - Interfaz con la paleta de Brave
+/* NEXUM - Interfaz con la paleta de Brave
    naranja #FB542B · naranja claro #FF7654 · morado #5B2D90 · oscuro #212529 · fondo #FDFDFD · gris #F1F1F1 · texto #3F3F3F */
 
 @font-face { font-family: 'Inter'; src: url('../fonts/Inter-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
@@ -82,9 +82,11 @@ small { display: block; font-size: .8rem; color: var(--tenue); font-weight: 400;
 /* ---------- Estructura de la aplicación ---------- */
 body.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; background: var(--gris); }
 .lateral { background: var(--oscuro); color: #cfcdd6; display: flex; flex-direction: column; padding: 1.4rem 0 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-.marca { display: flex; align-items: center; gap: .6rem; font: 800 1.5rem var(--titulares); color: #fff; text-decoration: none; letter-spacing: -.03em; }
-.marca::after { content: '.'; color: var(--naranja); margin-left: -.55rem; }
-.marca:hover { color: #fff; }
+.marca { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
+.marca img:first-child { flex: none; filter: drop-shadow(0 0 0 transparent); transition: transform .35s cubic-bezier(.2, 1.4, .4, 1), filter .3s; }
+.marca img + img { height: 17px; width: auto; }
+.marca::after { content: ''; width: 7px; height: 7px; margin-left: -.3rem; align-self: flex-end; margin-bottom: .45rem; background: var(--naranja); transform: rotate(45deg); }
+.marca:hover img:first-child { transform: rotate(-30deg); filter: drop-shadow(0 0 8px rgba(251, 84, 43, .75)); }
 .lateral .marca { padding: 0 1.4rem; }
 .lateral-empresa { padding: .3rem 1.4rem 0; font-size: .78rem; color: #9b98a8; }
 .lateral nav { display: flex; flex-direction: column; margin-top: .6rem; }
@@ -274,7 +276,8 @@ details summary { cursor: pointer; font-weight: 600; color: var(--morado); font-
 /* ---------- Acceso ---------- */
 body.acceso { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; min-height: 100vh; }
 .acceso-marca { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 2.4rem; color: #e6defa; background: linear-gradient(160deg, var(--morado) 0%, var(--morado-hondo) 55%, var(--oscuro) 100%); }
-.acceso-marca .marca { font-size: 2rem; }
+.acceso-marca .marca img + img { height: 24px; }
+.acceso-marca .marca::after { width: 9px; height: 9px; margin-bottom: .65rem; }
 .acceso-lema { font: 800 clamp(2rem, 3.8vw, 3.6rem) / 1.05 var(--titulares); color: #fff; max-width: 11ch; margin: 3rem 0; position: relative; z-index: 1; }
 .acceso-empresa { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--naranja-claro); margin: 0; }
 .libro { position: absolute; right: -40px; bottom: 90px; width: 62%; display: grid; gap: 14px; transform: rotate(-9deg); }
@@ -376,3 +379,37 @@ body.fallo { min-height: 100vh; display: flex; align-items: center; padding: 8vw
     body.app { display: block; background: #fff; }
     .bloque { border: 0; padding: 0; animation: none; }
 }
+
+/* ---------- Crear cuenta ---------- */
+.acceso-caja .en-linea { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; align-items: start; }
+.acceso-caja .qr { max-width: 220px; margin: 0 0 .8rem; border: 2px solid var(--oscuro); border-radius: var(--radio); box-shadow: 6px 6px 0 var(--naranja); }
+.clave-manual { margin-bottom: 1rem; }
+.clave-manual summary { cursor: pointer; font-weight: 600; color: var(--morado); }
+.alta { margin-top: 1.2rem; padding: .8rem 1rem; border: 2px dashed var(--linea); border-radius: var(--radio); transition: border-color .2s, transform .2s; }
+.alta:hover { border-color: var(--naranja); transform: translateX(4px); }
+@media (max-width: 520px) { .acceso-caja .en-linea { grid-template-columns: 1fr; } }
+
+/* ---------- Administración ---------- */
+.espera { max-width: 620px; border-left: 8px solid var(--naranja); }
+.solicitudes, .lista-roles { list-style: none; margin: 0; padding: 0; }
+.solicitudes li { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr auto; gap: 1rem; align-items: center; padding: 1rem 0; border-top: 1px solid var(--linea); }
+.solicitudes li:first-child { border-top: 0; }
+.solicitudes form { margin: 0; }
+.quien small, .lista-roles small { display: block; color: var(--tenue); }
+.fichas { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+.ficha { display: inline-block; margin: 0; cursor: pointer; }
+.ficha input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ficha span { display: inline-block; padding: .3rem .7rem; border: 2px solid var(--linea); border-radius: 999px; font-size: .82rem; font-weight: 600; transition: transform .15s, background .15s, border-color .15s; }
+.ficha:hover span { transform: translateY(-2px); border-color: var(--oscuro); }
+.ficha input:checked + span { background: var(--morado); border-color: var(--morado); color: #fff; }
+.ficha input:focus-visible + span { outline: 3px solid var(--naranja); outline-offset: 2px; }
+.editar-roles summary { cursor: pointer; font-weight: 600; color: var(--morado); }
+.editar-roles[open] summary { margin-bottom: .6rem; }
+.editar-roles form { min-width: 240px; }
+.pulso { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; color: var(--bien); }
+.pulso::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--bien); animation: pulso 1.8s infinite; }
+@keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(20, 122, 65, .5); } 70% { box-shadow: 0 0 0 8px rgba(20, 122, 65, 0); } 100% { box-shadow: 0 0 0 0 rgba(20, 122, 65, 0); } }
+.lista-roles li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
+.lista-roles li:first-child { border-top: 0; }
+@media (max-width: 800px) { .solicitudes li { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .pulso::before { animation: none; } .alta:hover, .ficha:hover span { transform: none; } }

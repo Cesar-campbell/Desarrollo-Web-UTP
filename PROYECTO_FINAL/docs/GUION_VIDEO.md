@@ -1,10 +1,10 @@
 # Guion del video (para narrarlo con voz propia)
 
-El video [video/Video_Balanza.mp4](video/Video_Balanza.mp4) dura 4:36 y ya trae subtítulos. Si quieren grabar voz encima, o repetir la demostración en vivo, sigan este orden. Está repartido en tres voces según la división del grupo. Los tiempos son aproximados: revisen el video mientras ensayan.
+El video [video/Video_NEXUM.mp4](video/Video_NEXUM.mp4) dura 4:42 y ya trae subtítulos. Si quieren grabar voz encima, o repetir la demostración en vivo, sigan este orden. Está repartido en tres voces según la división del grupo. Los tiempos son aproximados: revisen el video mientras ensayan.
 
 ## Persona A — Base y seguridad (inicio, ~1:30)
 
-1. **Portada y construcción.** «Balanza es un sistema financiero en PHP con arquitectura MVC y MariaDB. La conexión se hace con una clase PDO y la seguridad usa un contrato, una interfaz, que comparten el hash de contraseñas y la firma digital.»
+1. **Portada y construcción.** «NEXUM es un sistema financiero en PHP con arquitectura MVC y MariaDB. La conexión se hace con una clase PDO y la seguridad usa un contrato, una interfaz, que comparten el hash de contraseñas y la firma digital.»
 2. **Página pública.** «Explica por qué importa registrar las transacciones, sus bondades y su valor estratégico.»
 3. **Login y panel.** «Las contraseñas se guardan con Argon2id; hay token anti-CSRF y bloqueo por intentos.»
 4. **Usuarios.** «Altas, actualizaciones y consultas. Se sanitiza y valida. Con actividad no se eliminan, se desactivan.»

@@ -9,6 +9,15 @@
     </div>
 </header>
 
+<?php if (!Sesion::usuario()['permisos']): ?>
+<section class="bloque espera">
+    <p class="rotulo">Cuenta creada</p>
+    <h2>Falta que te asignen un rol</h2>
+    <p>Un administrador debe darte acceso. Cuando lo haga, tus módulos aparecerán en el menú.</p>
+    <p class="acciones"><a class="boton" href="<?= e(url('panel')) ?>">Volver a comprobar</a> <a class="boton boton-claro" href="<?= e(url('perfil')) ?>">Mi cuenta</a></p>
+</section>
+<?php endif; ?>
+
 <?php if ($balance): ?>
 <section class="cifras">
     <article class="cifra cifra-mayor">
