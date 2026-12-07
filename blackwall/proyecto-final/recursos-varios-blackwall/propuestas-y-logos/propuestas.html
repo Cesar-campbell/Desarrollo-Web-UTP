@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Final · 3 propuestas de diseño</title>
+<style>
+/* ==========================================================
+   Paleta tomada de blackwall/estilo.css
+   ========================================================== */
+:root{
+  --azul:#003366; --azul-2:#0a4d8c; --azul-claro:#e8f0f9; --fondo:#f1f4f8; --blanco:#fff;
+  --texto:#18222e; --gris:#5d6878; --borde:#dbe2ea;
+  --ok:#16803c; --ok-claro:#e6f6ec; --no:#c62828; --no-claro:#fdecec; --alerta:#b45309; --alerta-claro:#fff4e2;
+  --mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;color:var(--texto);background:var(--fondo);line-height:1.45}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+code{font-family:var(--mono)}
+
+/* ---------- Selector de propuestas ---------- */
+.selector{position:sticky;top:0;z-index:100;display:flex;align-items:stretch;background:#0b1622;color:#fff;border-bottom:3px solid var(--azul-2)}
+.selector .tit{padding:.7rem 1.2rem;font:700 .75rem var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.6;display:flex;align-items:center}
+.selector button{background:none;border:0;border-left:1px solid #ffffff22;color:#ffffffaa;padding:.7rem 1.4rem;text-align:left;transition:.2s;position:relative}
+.selector button b{display:block;font-size:.95rem;color:#fff}
+.selector button small{font:.7rem var(--mono)}
+.selector button:hover{background:#ffffff12}
+.selector button[aria-selected=true]{background:var(--azul-2);color:#fff}
+.selector button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:#fff}
+@media(max-width:640px){.selector .tit{display:none}.selector button{flex:1;padding:.6rem .7rem}.selector small{display:none}}
+
+.prop{display:none}
+.prop.on{display:block}
+
+/* iconos y utilidades */
+.sr{position:absolute;left:-9999px}
+.ok{color:var(--ok)} .no{color:var(--no)}
+
+/* ==========================================================
+   PROPUESTA A · EXPEDIENTE (editorial / brutalista)
+   ========================================================== */
+.pa{--k:#0b1622;background:var(--fondo);font-family:"Helvetica Neue",Arial,system-ui,sans-serif}
+.pa .rv{opacity:0}
+.pa.go .rv{animation:aWipe .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*90ms)}
+@keyframes aWipe{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-18px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+.pa .cinta{background:var(--azul);color:#fff;overflow:hidden;white-space:nowrap;border-bottom:3px solid var(--k)}
+.pa .cinta div{display:inline-block;padding:.5rem 0;font:800 .85rem var(--mono);letter-spacing:.2em;animation:aMarq 22s linear infinite}
+@keyframes aMarq{to{transform:translateX(-50%)}}
+.pa .hero{display:grid;grid-template-columns:3.2rem 1.6fr 1fr;gap:0;border-bottom:3px solid var(--k);min-height:26rem}
+.pa .vert{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--k);color:#fff;font:700 .75rem var(--mono);letter-spacing:.3em;padding:1rem .8rem;text-align:right}
+.pa .hero-t{padding:clamp(1.5rem,4vw,3.5rem);display:flex;flex-direction:column;justify-content:flex-end;gap:1.2rem;background:
+  linear-gradient(var(--borde) 1px,transparent 1px) 0 0/100% 2.4rem}
+.pa h1{font:900 clamp(3rem,9vw,7.5rem)/.88 "Arial Black",Impact,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:var(--azul)}
+.pa h1 span{display:inline-block;background:var(--k);color:#fff;padding:0 .15em;transform:rotate(-1.5deg);transition:transform .25s}
+.pa h1 span:hover{transform:rotate(1.5deg) scale(1.03)}
+.pa .hero-t p{max-width:34rem;font-size:1.05rem;color:var(--gris);border-left:6px solid var(--azul-2);padding-left:1rem}
+.pa .login{background:var(--azul-claro);padding:2rem;border-left:3px solid var(--k);display:flex;align-items:center}
+.pa .carta{width:100%;background:#fff;border:3px solid var(--k);box-shadow:8px 8px 0 var(--azul-2);padding:1.4rem;transition:.2s;transform:rotate(1.2deg)}
+.pa .carta:hover{transform:rotate(0);box-shadow:12px 12px 0 var(--azul-2)}
+.pa .carta h3{font:900 1.2rem "Arial Black",sans-serif;text-transform:uppercase;margin-bottom:.9rem}
+.pa label{display:block;font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.1em;margin:.7rem 0 .25rem}
+.pa .campo{border:2px solid var(--k);padding:.55rem .7rem;font:.95rem var(--mono);background:var(--fondo)}
+.pa .campo i{display:inline-block;width:.5ch;height:1.1em;background:var(--k);vertical-align:-.2em;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.pa .btn-a{width:100%;margin-top:1rem;background:var(--azul);color:#fff;border:2px solid var(--k);padding:.75rem;font:800 .9rem var(--mono);text-transform:uppercase;letter-spacing:.1em;box-shadow:4px 4px 0 var(--k);transition:.1s}
+.pa .btn-a:hover{background:var(--azul-2)}
+.pa .btn-a:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--k)}
+.pa .mfa{margin-top:.8rem;font:.75rem var(--mono);color:var(--gris);display:flex;gap:.3rem;align-items:center}
+.pa .mfa b{border:2px solid var(--k);padding:.1rem .35rem;background:#fff;color:var(--k)}
+
+.pa section.bloque{padding:clamp(1.5rem,4vw,3.5rem);border-bottom:3px solid var(--k)}
+.pa .bt{display:flex;align-items:baseline;gap:1rem;margin-bottom:1.6rem}
+.pa .bt em{font:900 4rem/1 "Arial Black",sans-serif;color:transparent;-webkit-text-stroke:2px var(--azul)}
+.pa .bt h2{font:900 1.6rem "Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+.pa .pasos{display:grid;grid-template-columns:1fr 1.4fr;gap:2rem;align-items:start}
+.pa .lista{list-style:none;margin:0;padding:0;counter-reset:p}
+.pa .lista li{counter-increment:p;display:grid;grid-template-columns:3rem 1fr;border:2px solid var(--k);margin-top:-2px;background:#fff;cursor:pointer;transition:.18s}
+.pa .lista li::before{content:counter(p,decimal-leading-zero);background:var(--k);color:#fff;display:grid;place-items:center;font:800 1rem var(--mono)}
+.pa .lista li div{padding:.7rem .9rem}
+.pa .lista li b{display:block;font-size:.95rem}
+.pa .lista li small{color:var(--gris);display:block;max-height:0;overflow:hidden;transition:max-height .3s}
+.pa .lista li:hover,.pa .lista li.sel{transform:translateX(14px);background:var(--azul-claro);box-shadow:-8px 0 0 var(--azul-2)}
+.pa .lista li:hover small,.pa .lista li.sel small{max-height:5rem}
+.pa .visor{position:sticky;top:5rem;border:3px solid var(--k);background:var(--k);color:#dce8f5;padding:1.2rem;font:.82rem/1.6 var(--mono);box-shadow:8px 8px 0 var(--azul-2);min-height:15rem}
+.pa .visor .cab{color:#7fb2e8;margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.12em}
+.pa .visor .t{color:#8ee3a8}
+.pa .tabla-w{overflow-x:auto}
+.pa table{border-collapse:collapse;width:100%;background:#fff;font-size:.9rem}
+.pa th,.pa td{border:2px solid var(--k);padding:.55rem .7rem;text-align:center}
+.pa th{background:var(--azul);color:#fff;font:700 .72rem var(--mono);letter-spacing:.05em}
+.pa td:first-child,.pa th:first-child{text-align:left;font-weight:700}
+.pa td.c{font:800 .85rem var(--mono);transition:.15s}
+.pa td.c.v{background:var(--ok-claro);color:var(--ok)}
+.pa td.c.n{background:var(--no-claro);color:var(--no)}
+.pa td.c.p{background:var(--alerta-claro);color:var(--alerta)}
+.pa td.c:hover{background:var(--k);color:#fff;transform:scale(1.15);position:relative}
+.pa .leyenda{margin-top:.8rem;font:.75rem var(--mono);color:var(--gris)}
+.pa .sem{display:grid;grid-template-columns:repeat(6,1fr)}
+.pa .sem div{border:2px solid var(--k);margin-left:-2px;padding:1rem;background:#fff;transition:.2s;min-height:9rem}
+.pa .sem div:nth-child(odd){margin-top:1.6rem}
+.pa .sem div:hover{background:var(--azul);color:#fff;transform:translateY(-10px)}
+.pa .sem b{font:900 2rem "Arial Black",sans-serif;display:block}
+.pa .sem small{display:block;margin-top:.4rem}
+@media(max-width:860px){.pa .hero,.pa .pasos{grid-template-columns:1fr}.pa .vert{display:none}.pa .sem{grid-template-columns:1fr 1fr}.pa .visor{position:static}}
+
+/* ==========================================================
+   PROPUESTA B · CONSOLA (oscuro, panel en vivo)
+   ========================================================== */
+.pb{--bg:#06121f;--bg2:#0c1f33;--ln:#1b3652;--tx:#d6e4f3;background:var(--bg);color:var(--tx);min-height:100vh}
+.pb .shell{display:grid;grid-template-columns:14rem 1fr;min-height:calc(100vh - 3.4rem)}
+.pb aside{background:var(--bg2);border-right:1px solid var(--ln);padding:1.2rem;position:sticky;top:3.4rem;height:calc(100vh - 3.4rem);display:flex;flex-direction:column;gap:.3rem}
+.pb .logo{display:flex;gap:.6rem;align-items:center;margin-bottom:1.2rem;font-weight:800}
+.pb .logo i{display:grid;place-items:center;width:2.2rem;height:2.2rem;background:#fff;color:var(--azul);border-radius:8px;font-style:normal;font-weight:900}
+.pb aside a{color:#9db6cf;text-decoration:none;padding:.5rem .7rem;border-radius:8px;font-size:.9rem;display:flex;gap:.6rem;align-items:center;transition:.2s;border-left:3px solid transparent}
+.pb aside a:hover{background:#ffffff10;color:#fff;border-left-color:#4da3ff;padding-left:1rem}
+.pb aside .est{margin-top:auto;font:.72rem var(--mono);color:#7fa0c0;border-top:1px solid var(--ln);padding-top:.8rem}
+.pb aside .est span{display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:#3ddc84;margin-right:.4rem;animation:pulso 1.6s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 #3ddc8499}100%{box-shadow:0 0 0 .6rem #3ddc8400}}
+.pb main{padding:clamp(1rem,3vw,2.2rem);display:grid;grid-template-columns:repeat(12,1fr);gap:1.1rem;align-content:start}
+.pb .pn{background:var(--bg2);border:1px solid var(--ln);border-radius:14px;padding:1.2rem;position:relative;overflow:hidden;opacity:0;transform:translateY(14px)}
+.pb.go .pn{animation:bUp .6s ease forwards;animation-delay:calc(var(--d,0)*110ms)}
+@keyframes bUp{to{opacity:1;transform:none}}
+.pb .pn::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,#4da3ff,transparent);transform:translateX(-100%);animation:bScan 4s linear infinite}
+@keyframes bScan{to{transform:translateX(100%)}}
+.pb .pn h2{font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.14em;color:#7fb2e8;margin-bottom:.9rem}
+.pb .c12{grid-column:span 12}.pb .c8{grid-column:span 8}.pb .c7{grid-column:span 7}.pb .c5{grid-column:span 5}.pb .c4{grid-column:span 4}
+.pb .titulo{grid-column:span 12;padding:.4rem 0 .6rem}
+.pb .titulo h1{font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.03em;line-height:1.05}
+.pb .titulo h1 em{font-style:normal;background:linear-gradient(90deg,#4da3ff,#8ee3a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pb .titulo p{color:#8fa9c4;margin-top:.5rem;max-width:42rem}
+.pb .ctrl{display:flex;gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap}
+.pb .ctrl button{background:#ffffff10;border:1px solid var(--ln);color:#fff;border-radius:8px;padding:.35rem .8rem;font:.78rem var(--mono);transition:.15s}
+.pb .ctrl button:hover{background:var(--azul-2)}
+.pb svg text{font-family:var(--mono)}
+.pb .lane{stroke:var(--ln);stroke-dasharray:4 5}
+.pb .nodo{fill:#0f2a45;stroke:#2c5a87}
+.pb .flecha{stroke:#4da3ff;stroke-width:2;fill:none;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);transition:stroke-dashoffset .7s}
+.pb .flecha.v{stroke-dashoffset:0}
+.pb .flecha.act{stroke:#8ee3a8;filter:drop-shadow(0 0 4px #8ee3a8)}
+.pb .etq{fill:#6f8fae;font-size:10.5px;opacity:.35;transition:.4s}
+.pb .etq.v{opacity:1;fill:#d6e4f3}
+.pb .num{fill:#06121f;font-size:10px;font-weight:700}
+.pb .jwt{font:.8rem/1.7 var(--mono);word-break:break-all}
+.pb .jwt .h{color:#ff8fa3}.pb .jwt .p{color:#b79cff}.pb .jwt .s{color:#6fd3ff}
+.pb pre{margin:.8rem 0 0;background:#04101b;border:1px solid var(--ln);border-radius:10px;padding:.8rem;font:.78rem/1.6 var(--mono);overflow:auto;color:#b9cde2}
+.pb pre .k{color:#7fb2e8}.pb pre .s{color:#8ee3a8}
+.pb .heat{display:grid;grid-template-columns:7.5rem repeat(5,1fr);gap:4px;font:.72rem var(--mono)}
+.pb .heat div{padding:.5rem .3rem;text-align:center;border-radius:6px;background:#ffffff08;transition:.15s}
+.pb .heat .h{color:#7fb2e8;background:none;font-weight:700}
+.pb .heat .r{text-align:left;color:#b9cde2;background:none}
+.pb .heat .x{background:#3ddc8426;color:#8ee3a8}
+.pb .heat .y{background:#ffb34726;color:#ffc470}
+.pb .heat .z{background:#ff5d5d18;color:#ff8c8c}
+.pb .heat .x:hover,.pb .heat .y:hover,.pb .heat .z:hover{transform:scale(1.12);background:#fff;color:#06121f;z-index:2}
+.pb .log{font:.75rem/1.7 var(--mono);height:12rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.pb .log div{animation:bLog .4s}
+@keyframes bLog{from{opacity:0;transform:translateX(-10px)}}
+.pb .log .a{color:#8ee3a8}.pb .log .d{color:#ff8c8c}.pb .log .t{color:#6f8fae}
+.pb .gantt{display:grid;gap:.5rem}
+.pb .gantt div{display:grid;grid-template-columns:5rem 1fr;align-items:center;font:.75rem var(--mono);gap:.6rem}
+.pb .gantt span{height:1.4rem;border-radius:5px;background:linear-gradient(90deg,var(--azul-2),#4da3ff);transform-origin:left;transform:scaleX(0);position:relative;display:flex;align-items:center;padding-left:.5rem;color:#fff;font-size:.68rem;white-space:nowrap}
+.pb.go .gantt span{animation:bBar .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d)*150ms + .5s)}
+@keyframes bBar{to{transform:scaleX(1)}}
+@media(max-width:900px){.pb .shell{grid-template-columns:1fr}.pb aside{display:none}.pb .c8,.pb .c7,.pb .c5,.pb .c4{grid-column:span 12}}
+
+/* ==========================================================
+   PROPUESTA C · GUÍA ILUSTRADA (amigable, metáfora del edificio)
+   ========================================================== */
+.pc{background:radial-gradient(circle at 15% 10%,var(--azul-claro),transparent 40%),var(--fondo);font-family:system-ui,"Segoe UI",sans-serif}
+.pc .wrap{max-width:68rem;margin:0 auto;padding:clamp(1rem,3vw,2.5rem)}
+.pc .rv{opacity:0;transform:translateY(24px) scale(.97)}
+.pc.go .rv{animation:cPop .7s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--d,0)*120ms)}
+@keyframes cPop{to{opacity:1;transform:none}}
+.pc .intro{display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;align-items:center;padding:2rem 0 1rem}
+.pc h1{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1;color:var(--azul);letter-spacing:-.03em}
+.pc h1 mark{background:linear-gradient(transparent 60%,#ffd88a 60%);color:inherit;padding:0 .1em}
+.pc .intro p{margin-top:1rem;color:var(--gris);font-size:1.1rem;max-width:30rem}
+.pc .edificio{position:relative;height:17rem}
+.pc .edificio .bloque{position:absolute;bottom:0;background:var(--azul);border-radius:14px 14px 0 0;width:7rem}
+.pc .edificio .b1{left:0;height:70%}.pc .edificio .b2{left:6rem;height:100%;background:var(--azul-2);width:8rem}.pc .edificio .b3{left:13rem;height:55%;width:6rem}
+.pc .edificio .bloque::before{content:"";position:absolute;inset:.8rem;background:repeating-linear-gradient(90deg,#ffffff30 0 1.2rem,transparent 1.2rem 1.9rem),#0000;mask:linear-gradient(#000 0 0);height:70%;opacity:.7;background-size:100% 1.8rem}
+.pc .guardia{position:absolute;right:1rem;bottom:0;width:7rem;text-align:center;font-size:.8rem;font-weight:700;color:var(--azul)}
+.pc .guardia svg{width:5.5rem;animation:cBob 3s ease-in-out infinite}
+@keyframes cBob{50%{transform:translateY(-8px) rotate(2deg)}}
+.pc .carne{position:absolute;right:0;top:0;background:#fff;border:2px solid var(--azul);border-radius:12px;padding:.6rem .8rem;font:.7rem var(--mono);box-shadow:0 8px 20px #0033661f;transform:rotate(6deg);animation:cFlot 4s ease-in-out infinite}
+.pc .carne b{display:block;color:var(--azul);font-size:.8rem}
+@keyframes cFlot{50%{transform:rotate(-3deg) translateY(-8px)}}
+.pc h2{font-size:1.7rem;color:var(--azul);margin:3rem 0 1.2rem;display:flex;gap:.7rem;align-items:center}
+.pc h2 span{background:var(--azul);color:#fff;width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;font-size:1rem}
+.pc .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.pc .voltea{perspective:900px;height:14rem}
+.pc .voltea>div{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+.pc .voltea:hover>div,.pc .voltea:focus-within>div,.pc .voltea.f>div{transform:rotateY(180deg)}
+.pc .cara{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--azul)}
+.pc .cara.f1{background:#fff;box-shadow:6px 6px 0 var(--azul)}
+.pc .cara.f2{background:var(--azul);color:#fff;transform:rotateY(180deg);box-shadow:6px 6px 0 var(--azul-2)}
+.pc .cara h3{font-size:1.4rem;color:var(--azul)}
+.pc .cara .em{font-size:2.6rem}
+.pc .cara small{color:var(--gris)}
+.pc .cara.f2 p{font-size:.95rem}.pc .cara.f2 code{background:#ffffff20;padding:0 .3rem;border-radius:4px}
+.pc .roles{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.pc .rol{border:2px solid var(--azul);background:#fff;border-radius:999px;padding:.5rem 1.1rem;font-weight:700;color:var(--azul);transition:.2s}
+.pc .rol:hover{transform:translateY(-3px)}
+.pc .rol[aria-pressed=true]{background:var(--azul);color:#fff;transform:scale(1.07) rotate(-1.5deg)}
+.pc .puertas{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.pc .puerta{background:#fff;border-radius:16px;border:2px dashed var(--borde);padding:1rem;text-align:center;transition:.4s}
+.pc .puerta .pt{height:5.2rem;margin:0 auto .6rem;width:4rem;background:var(--azul);border-radius:8px 8px 0 0;position:relative;overflow:hidden;transition:.4s}
+.pc .puerta .pt::after{content:"";position:absolute;inset:0;background:var(--azul-2);transform-origin:left;transition:transform .6s cubic-bezier(.3,1.3,.5,1);border-right:3px solid #fff}
+.pc .puerta .pt::before{content:"";position:absolute;inset:0;background:#ffe9a8}
+.pc .puerta.abre{border:2px solid var(--ok);background:var(--ok-claro)}
+.pc .puerta.abre .pt::after{transform:perspective(200px) rotateY(-70deg)}
+.pc .puerta.cierra{border-color:var(--no);background:var(--no-claro)}
+.pc .puerta.cierra .pt{background:#8a2a2a}
+.pc .puerta b{display:block}.pc .puerta small{font:.72rem var(--mono);color:var(--gris)}
+.pc .puerta .est{display:block;margin-top:.4rem;font-weight:800}
+.pc .rutas{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem .3rem 1.4rem;position:relative}
+.pc .rutas::before{content:"";position:absolute;left:0;right:0;top:3.3rem;z-index:0;border-top:3px dotted var(--azul-2)}
+.pc .paso{flex:0 0 14rem;scroll-snap-align:start;position:relative;background:#fff;border-radius:16px;padding:5rem 1rem 1rem;box-shadow:0 6px 18px #00336618;transition:.25s}
+.pc .paso:hover{transform:translateY(-8px) rotate(-1deg)}
+.pc .paso i{position:absolute;top:.7rem;left:1rem;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font:900 1.1rem system-ui;font-style:normal;border:4px solid var(--fondo)}
+.pc .paso:nth-child(even) i{background:var(--azul-2)}
+.pc .paso b{display:block;margin-bottom:.3rem;color:var(--azul)}
+.pc .paso small{color:var(--gris)}
+.pc .semanas{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:1rem}
+.pc .semanas div{background:var(--azul-claro);border-radius:12px;padding:.8rem;font-size:.82rem;transition:.2s}
+.pc .semanas div:hover{background:var(--azul);color:#fff;transform:scale(1.05)}
+.pc .semanas b{display:block;font-size:1.3rem}
+@media(max-width:780px){.pc .intro,.pc .tres,.pc .puertas{grid-template-columns:1fr}.pc .semanas{grid-template-columns:repeat(2,1fr)}.pc .edificio{display:none}}
+
+/* respeta quien prefiere menos movimiento */
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<nav class="selector" role="tablist" aria-label="Propuestas">
+  <div class="tit">Proyecto final · elige una</div>
+  <button role="tab" aria-selected="true"  data-p="a"><b>A · Expediente</b><small>editorial · brutalista · asimétrico</small></button>
+  <button role="tab" aria-selected="false" data-p="b"><b>B · Consola</b><small>oscuro · panel en vivo · animado</small></button>
+  <button role="tab" aria-selected="false" data-p="c"><b>C · Guía ilustrada</b><small>amigable · metáfora del edificio</small></button>
+</nav>
+
+<!-- ======================= A ======================= -->
+<div class="prop pa on" id="p-a">
+  <div class="cinta"><div id="cintaTxt"></div></div>
+  <header class="hero">
+    <div class="vert">UTP · FISC · CIBERSEGURIDAD II · 2026</div>
+    <div class="hero-t">
+      <h1 class="rv" style="--d:0">Acceso<br><span>seguro</span></h1>
+      <p class="rv" style="--d:2">Sistema de gestión de incidentes con identificación, autenticación OIDC + PKCE y autorización por roles sobre un directorio.</p>
+    </div>
+    <div class="login">
+      <div class="carta rv" style="--d:3">
+        <h3>Iniciar sesión</h3>
+        <label>Usuario</label><div class="campo">perez.juan<i></i></div>
+        <label>Contraseña</label><div class="campo">••••••••••••</div>
+        <button class="btn-a" type="button">Entrar con Keycloak →</button>
+        <div class="mfa">Segundo factor: <b>4</b><b>8</b><b>1</b><b>9</b><b>0</b><b>2</b> TOTP</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="bloque">
+    <div class="bt rv"><em>01</em><h2>Cómo entra una persona</h2></div>
+    <div class="pasos">
+      <ol class="lista" id="aLista"></ol>
+      <div class="visor rv" style="--d:2" id="aVisor"></div>
+    </div>
+  </section>
+
+  <section class="bloque">
+    <div class="bt rv"><em>02</em><h2>Quién puede qué</h2></div>
+    <div class="tabla-w rv" style="--d:1"><table id="aMatriz"></table></div>
+    <p class="leyenda">C crear · R leer · U actualizar · D borrar · * solo registros propios · — sin acceso. Todo lo no permitido se rechaza (deny-by-default).</p>
+  </section>
+
+  <section class="bloque" style="border-bottom:0">
+    <div class="bt rv"><em>03</em><h2>Seis semanas</h2></div>
+    <div class="sem rv" id="aSem"></div>
+  </section>
+</div>
+
+<!-- ======================= B ======================= -->
+<div class="prop pb" id="p-b">
+  <div class="shell">
+    <aside>
+      <div class="logo"><i>S</i> SIGI</div>
+      <a href="#" data-sc="b-flujo">⇄ Flujo OIDC</a>
+      <a href="#" data-sc="b-token">◈ Token</a>
+      <a href="#" data-sc="b-matriz">▦ Matriz RBAC</a>
+      <a href="#" data-sc="b-aud">≡ Auditoría</a>
+      <a href="#" data-sc="b-plan">▤ Cronograma</a>
+      <div class="est"><span></span>realm: proyecto-accesos<br>cliente: cli-sigi-dev</div>
+    </aside>
+    <main>
+      <div class="titulo"><h1>Identificar, autenticar, <em>autorizar.</em></h1>
+        <p>Panel de laboratorio: observa en vivo cómo viaja una sesión desde el navegador hasta la API y qué decide el backend en cada paso.</p></div>
+
+      <div class="pn c12" id="b-flujo" style="--d:1">
+        <h2>Authorization Code + PKCE</h2>
+        <div class="ctrl"><button id="bPlay">▶ reproducir</button><button id="bPaso">paso →</button><button id="bReset">↺ reiniciar</button><span id="bInfo" style="font:.78rem var(--mono);color:#8fa9c4;align-self:center"></span></div>
+        <svg id="bSvg" viewBox="0 0 900 360" width="100%" role="img" aria-label="Diagrama de secuencia OIDC"></svg>
+      </div>
+
+      <div class="pn c5" id="b-token" style="--d:2">
+        <h2>Access token (ejemplo, redactado)</h2>
+        <div class="jwt"><span class="h">eyJhbGciOiJSUzI1NiJ9</span>.<span class="p">eyJpc3MiOiJodHRwczovL2lkcC5sb2NhbC9y…</span>.<span class="s">k3Xq…[firma]</span></div>
+<pre>{
+  <span class="k">"iss"</span>: <span class="s">"https://idp.local/realms/proyecto-accesos"</span>,
+  <span class="k">"aud"</span>: <span class="s">"cli-sigi-dev"</span>,
+  <span class="k">"preferred_username"</span>: <span class="s">"perez.juan"</span>,
+  <span class="k">"roles"</span>: [<span class="s">"ROL_ANALISTA"</span>],
+  <span class="k">"scope"</span>: <span class="s">"casos:leer casos:escribir"</span>,
+  <span class="k">"exp"</span>: 900
+}</pre>
+      </div>
+
+      <div class="pn c7" id="b-matriz" style="--d:3">
+        <h2>Matriz RBAC · pasa el cursor</h2>
+        <div class="heat" id="bHeat"></div>
+      </div>
+
+      <div class="pn c5" id="b-aud" style="--d:4">
+        <h2>Auditoría en vivo</h2>
+        <div class="log" id="bLog"></div>
+      </div>
+
+      <div class="pn c7" id="b-plan" style="--d:5">
+        <h2>Cronograma</h2>
+        <div class="gantt" id="bGantt"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ======================= C ======================= -->
+<div class="prop pc" id="p-c">
+  <div class="wrap">
+    <header class="intro">
+      <div class="rv">
+        <h1>Entrar a un edificio, <mark>explicado fácil</mark></h1>
+        <p>Imagina que tu app es un edificio con puertas. Para que nadie entre donde no debe, hay que hacer tres cosas distintas.</p>
+      </div>
+      <div class="edificio rv" style="--d:2" aria-hidden="true">
+        <div class="bloque b1"></div><div class="bloque b2"></div><div class="bloque b3"></div>
+        <div class="carne"><b>CARNÉ</b>perez.juan<br>ROL_ANALISTA</div>
+        <div class="guardia"><svg viewBox="0 0 60 70"><circle cx="30" cy="16" r="11" fill="#003366"/><path d="M8 66c0-18 8-28 22-28s22 10 22 28z" fill="#0a4d8c"/><rect x="22" y="40" width="16" height="10" rx="2" fill="#fff"/></svg>Guardia</div>
+      </div>
+    </header>
+
+    <h2 class="rv"><span>1</span>Las tres preguntas (toca una tarjeta)</h2>
+    <div class="tres">
+      <div class="voltea rv" style="--d:1" tabindex="0"><div>
+        <div class="cara f1"><span class="em">🪪</span><div><h3>Identificar</h3><small>¿Quién dices que eres?</small></div></div>
+        <div class="cara f2"><p>Decir tu nombre: <code>perez.juan</code>. Solo es una afirmación, todavía nadie lo comprueba.</p></div>
+      </div></div>
+      <div class="voltea rv" style="--d:2" tabindex="0"><div>
+        <div class="cara f1"><span class="em">🔐</span><div><h3>Autenticar</h3><small>¿Pruebas que eres tú?</small></div></div>
+        <div class="cara f2"><p>Contraseña + código TOTP. Keycloak lo comprueba contra el directorio y te da un token firmado.</p></div>
+      </div></div>
+      <div class="voltea rv" style="--d:3" tabindex="0"><div>
+        <div class="cara f1"><span class="em">🚪</span><div><h3>Autorizar</h3><small>¿Qué puertas puedes abrir?</small></div></div>
+        <div class="cara f2"><p>Según tu rol (<code>ROL_ANALISTA</code>) la API decide. Lo que no está permitido, se niega.</p></div>
+      </div></div>
+    </div>
+
+    <h2 class="rv"><span>2</span>Prueba con un rol</h2>
+    <div class="roles rv" id="cRoles"></div>
+    <div class="puertas rv" id="cPuertas"></div>
+
+    <h2 class="rv"><span>3</span>El camino de un login</h2>
+    <div class="rutas rv" id="cRuta"></div>
+
+    <h2 class="rv"><span>4</span>Tu plan de 6 semanas</h2>
+    <div class="semanas rv" id="cSem"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- Datos compartidos (salen de la guía) ---------------- */
+const ROLES=['ROL_ADMIN','ROL_ANALISTA','ROL_AUDITOR','ROL_USUARIO','ROL_INVITADO'];
+const RECURSOS=[
+ ['Usuarios del sistema',['CRUD','R','R','—','—']],
+ ['Casos de incidentes',['CRUD','CRU','R','CR*','—']],
+ ['Comentarios',['CRUD','CRU','R','CR*','—']],
+ ['Panel de estadísticas',['R','R','R','R*','R pub']],
+ ['Registros de auditoría',['R','—','R','—','—']],
+ ['Configuración',['RU','—','—','—','—']],
+];
+const PASOS=[
+ ['Pide un recurso protegido','El usuario abre /casos; la app no tiene sesión.','GET /casos\n→ 302 redirect a Keycloak\n   code_challenge=S256(…)\n   state=…  nonce=…'],
+ ['Keycloak pide credenciales','Valida la clave contra el directorio (LDAP/AD) y el código TOTP.','LDAP bind: uid=perez.juan\nTOTP: válido\n→ intentos fallidos: 0/5'],
+ ['Devuelve un código','Vuelve al redirect_uri registrado (coincidencia exacta).','302 → https://app.local/callback\n   ?code=abc123&state=…'],
+ ['Canjea el código por tokens','La app envía el code_verifier; solo ella puede canjearlo.','POST /token\n  code + code_verifier\n← id_token, access_token (5-15 min),\n  refresh_token (rotación)'],
+ ['Valida el ID token','Verifica iss, aud, exp, nonce y firma; crea su sesión.','iss ✓  aud ✓  exp ✓\nnonce ✓  firma (JWKS) ✓\n→ sesión creada'],
+ ['Llama a la API con Bearer','La API revisa firma, iss, aud, exp y scopes en cada endpoint.','Authorization: Bearer eyJ…\nscope casos:leer ✓\n→ 200 OK  /  sin scope → 403'],
+];
+const SEMANAS=[['Diseño y nomenclatura','E1'],['Directorio + Keycloak HTTPS','E2'],['Login OIDC + PKCE + MFA','E3'],['Matriz de roles en la API','E4'],['Pruebas + OWASP ZAP','E5'],['Informe y sustentación','E6']];
+const cls=v=>v==='—'?'n':(v.includes('*')||v.includes('pub')?'p':'v');
+
+/* ---------------- Tabs ---------------- */
+const tabs=[...document.querySelectorAll('.selector button')];
+function ir(p){
+  tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.p===p));
+  document.querySelectorAll('.prop').forEach(s=>{s.classList.remove('on','go')});
+  const s=document.getElementById('p-'+p);s.classList.add('on');
+  void s.offsetWidth;s.classList.add('go');
+  window.scrollTo(0,0);
+  try{location.hash=p}catch(e){}
+  if(p==='b')bIniciar();else bDetener();
+}
+tabs.forEach(t=>t.onclick=()=>ir(t.dataset.p));
+
+/* ---------------- A ---------------- */
+document.getElementById('cintaTxt').textContent=('IDENTIFICAR ✦ AUTENTICAR ✦ AUTORIZAR ✦ ').repeat(12);
+const aL=document.getElementById('aLista'),aV=document.getElementById('aVisor');
+PASOS.forEach((p,i)=>{
+  const li=document.createElement('li');li.className='rv';li.style.setProperty('--d',i);
+  li.innerHTML=`<div><b>${p[0]}</b><small>${p[1]}</small></div>`;
+  li.onmouseenter=li.onclick=()=>{aL.querySelectorAll('li').forEach(x=>x.classList.remove('sel'));li.classList.add('sel');
+    aV.innerHTML=`<div class="cab">paso 0${i+1} / 06</div><div class="t">${p[2].replace(/\n/g,'<br>').replace(/ /g,'&nbsp;')}</div>`};
+  aL.appendChild(li);
+});
+aL.firstChild.onclick();
+document.getElementById('aMatriz').innerHTML='<tr><th>Recurso</th>'+ROLES.map(r=>`<th>${r}</th>`).join('')+'</tr>'+
+  RECURSOS.map(([n,v])=>`<tr><td>${n}</td>${v.map(x=>`<td class="c ${cls(x)}">${x}</td>`).join('')}</tr>`).join('');
+document.getElementById('aSem').innerHTML=SEMANAS.map((s,i)=>`<div><b>S${i+1}</b>${s[0]}<small>${s[1]}</small></div>`).join('');
+
+/* ---------------- B ---------------- */
+const LANES=[['Navegador',90],['App Flask',270],['Keycloak',450],['Samba AD',630],['API',810]];
+const FL=[[0,1,'GET /casos'],[1,2,'redirect + S256 + state + nonce'],[2,3,'LDAP bind + TOTP'],[2,0,'code → redirect_uri'],[1,2,'code + code_verifier → tokens'],[1,4,'Bearer access_token → 200/403']];
+const svg=document.getElementById('bSvg');
+let s='';
+LANES.forEach(([n,x])=>{s+=`<rect class="nodo" x="${x-55}" y="10" width="110" height="34" rx="8"/><text x="${x}" y="32" fill="#d6e4f3" font-size="12" text-anchor="middle">${n}</text><line class="lane" x1="${x}" y1="44" x2="${x}" y2="350"/>`});
+FL.forEach(([a,b,t],i)=>{
+  const y=80+i*44,x1=LANES[a][1],x2=LANES[b][1],l=Math.abs(x2-x1),mx=(x1+x2)/2,d=x2>x1?-8:8;
+  s+=`<path id="fl${i}" class="flecha" style="--l:${l+10}" d="M${x1} ${y}H${x2}M${x2+d} ${y-5}L${x2} ${y}L${x2+d} ${y+5}"/>
+  <circle cx="${x1}" cy="${y}" r="9" fill="#4da3ff"/><text class="num" x="${x1}" y="${y+3.5}" text-anchor="middle">${i+1}</text>
+  <text id="et${i}" class="etq" x="${mx}" y="${y-8}" text-anchor="middle">${t}</text>`;
+});
+svg.innerHTML=s;
+let bN=0,bT=null;
+function bMostrar(n){
+  bN=n;FL.forEach((_,i)=>{const f=document.getElementById('fl'+i),e=document.getElementById('et'+i);
+    f.classList.toggle('v',i<n);f.classList.toggle('act',i===n-1);e.classList.toggle('v',i<n)});
+  document.getElementById('bInfo').textContent=n?`paso ${n}/6 · ${PASOS[n-1][0]}`:'listo para empezar';
+}
+function bSig(){bMostrar(bN>=6?0:bN+1)}
+function bPlay(){bDetenerAuto();bMostrar(0);bT=setInterval(()=>{if(bN>=6){bDetenerAuto();return}bMostrar(bN+1)},1100)}
+function bDetenerAuto(){clearInterval(bT);bT=null}
+document.getElementById('bPlay').onclick=bPlay;
+document.getElementById('bPaso').onclick=()=>{bDetenerAuto();bSig()};
+document.getElementById('bReset').onclick=()=>{bDetenerAuto();bMostrar(0)};
+/* matriz */
+document.getElementById('bHeat').innerHTML='<div class="h r"></div>'+ROLES.map(r=>`<div class="h">${r.replace('ROL_','')}</div>`).join('')+
+  RECURSOS.map(([n,v])=>`<div class="r">${n.split(' ')[0]}</div>`+v.map(x=>`<div class="${x==='—'?'z':(cls(x)==='p'?'y':'x')}">${x}</div>`).join('')).join('');
+/* gantt */
+document.getElementById('bGantt').innerHTML=SEMANAS.map((s,i)=>`<div><b style="color:#7fb2e8">Semana ${i+1}</b><span style="--d:${i};margin-left:${i*7}%;width:${100-i*7}%">${s[1]} · ${s[0]}</span></div>`).join('');
+/* auditoría en vivo */
+const EV=[['a','perez.juan LOGIN ok (TOTP)'],['a','perez.juan GET /casos 200'],['d','ruiz.ana DELETE /casos/7 403 ROL_USUARIO'],['d','token firma alterada 401'],['a','gomez.luis GET /auditoria 200'],['d','castro.eva login fallido 5/5 → bloqueo 15 min'],['d','perez.juan GET /config 403 ROL_ANALISTA'],['a','admin.sys PUT /config 200']];
+let bL=null,eI=0;
+function bLogTick(){
+  const [t,m]=EV[eI++%EV.length],h=new Date().toTimeString().slice(0,8),log=document.getElementById('bLog');
+  const d=document.createElement('div');d.innerHTML=`<span class="t">${h}</span> <span class="${t}">${t==='a'?'ALLOW':'DENY '}</span> ${m}`;log.appendChild(d);
+  while(log.children.length>8)log.firstChild.remove();
+}
+function bIniciar(){bMostrar(0);setTimeout(bPlay,900);if(!bL)bL=setInterval(bLogTick,1300)}
+function bDetener(){bDetenerAuto();clearInterval(bL);bL=null}
+document.querySelectorAll('.pb aside a').forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById(a.dataset.sc).scrollIntoView({behavior:'smooth',block:'center'})});
+
+/* ---------------- C ---------------- */
+const PUERTAS_C=[['Casos','casos:*','🗂️'],['Estadísticas','estadisticas:leer','📊'],['Auditoría','auditoria:leer','🧾'],['Usuarios','usuarios:admin','👥'],['Configuración','config:admin','⚙️'],['Comentarios','comentarios:escribir','💬']];
+const ACC={ // qué puertas abre cada rol (índice de RECURSOS ajustado a PUERTAS_C)
+ ROL_ADMIN:[1,1,1,1,1,1],ROL_ANALISTA:[1,1,0,0,0,1],ROL_AUDITOR:[1,1,1,0,0,0],ROL_USUARIO:[2,2,0,0,0,2],ROL_INVITADO:[0,2,0,0,0,0]};
+const cR=document.getElementById('cRoles'),cP=document.getElementById('cPuertas');
+function cRol(r){
+  cR.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));
+  cP.innerHTML=PUERTAS_C.map((p,i)=>{const a=ACC[r][i];
+    return `<div class="puerta ${a?'abre':'cierra'}"><div class="pt"></div><b>${p[2]} ${p[0]}</b><small>${p[1]}</small><span class="est ${a?'ok':'no'}">${a===2?'Abre (solo lo propio)':a?'Abre':'403 · cerrada'}</span></div>`}).join('');
+  // pequeño retardo para que se vea la animación de la puerta
+  cP.querySelectorAll('.puerta').forEach((e,i)=>{const c=e.className;e.className='puerta';setTimeout(()=>e.className=c,60+i*70)});
+}
+ROLES.forEach(r=>{const b=document.createElement('button');b.className='rol';b.dataset.r=r;b.textContent=r.replace('ROL_','').toLowerCase().replace(/^./,c=>c.toUpperCase());b.onclick=()=>cRol(r);cR.appendChild(b)});
+cRol('ROL_ANALISTA');
+document.getElementById('cRuta').innerHTML=PASOS.map((p,i)=>`<div class="paso"><i>${i+1}</i><b>${p[0]}</b><small>${p[1]}</small></div>`).join('');
+document.getElementById('cSem').innerHTML=SEMANAS.map((s,i)=>`<div><b>S${i+1}</b>${s[0]}</div>`).join('');
+
+/* ---------------- Inicio ---------------- */
+const h=(location.hash||'#a').slice(1);ir(['a','b','c'].includes(h)?h:'a');
+</script>
+</body>
+</html>

@@ -5,6 +5,9 @@ require_once __DIR__ . '/Modelo.php';
 class Producto extends Modelo
 {
     private const TABLA = 'productos';
+    // Listas blancas: solo se acepta lo que está aquí; < > / ( ) ; " ' y demás se rechazan
+    private const PATRON_CODIGO   = '/^[A-Za-z0-9-]+$/';
+    private const PATRON_PRODUCTO = '/^[\p{L}\p{M}\p{N} .-]+$/u';
 
     public int $id = 0;
     public string $codigo = '';
@@ -37,12 +40,16 @@ class Producto extends Modelo
             $this->errores['Codigo'] = 'El código es obligatorio.';
         } elseif (mb_strlen($this->codigo) > 20) {
             $this->errores['Codigo'] = 'El código no puede pasar de 20 caracteres.';
+        } elseif (!preg_match(self::PATRON_CODIGO, $this->codigo)) {
+            $this->errores['Codigo'] = 'El código solo admite letras sin tilde, números y guion.';
         }
 
         if ($this->producto === '') {
             $this->errores['Producto'] = 'El nombre del producto es obligatorio.';
         } elseif (mb_strlen($this->producto) > 100) {
             $this->errores['Producto'] = 'El producto no puede pasar de 100 caracteres.';
+        } elseif (!preg_match(self::PATRON_PRODUCTO, $this->producto)) {
+            $this->errores['Producto'] = 'El producto solo admite letras, números, espacios, punto y guion.';
         }
 
         if ($this->precio === '') {

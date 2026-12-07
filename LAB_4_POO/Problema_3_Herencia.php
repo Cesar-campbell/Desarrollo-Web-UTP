@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Problema 3 de herencia en PHP: la clase Persona y sus subclases Estudiante y Docente">
+<meta name="author" content="Cesar Campbell">
 <title>Problema 3 - Herencia Persona</title>
 <style>
 :root {

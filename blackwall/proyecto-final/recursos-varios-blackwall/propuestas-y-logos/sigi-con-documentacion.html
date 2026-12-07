@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGI · Seguridad en accesos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#003366;--azul2:#0a4d8c;--soft:#e8f0f9;--bg:#f1f4f8;--panel:#fff;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--ok:#16803c;--okc:#e6f6ec;--no:#c62828;--noc:#fdecec;--al:#b45309;--alc:#fff4e2;
+ --mono:"JetBrains Mono",ui-monospace,"DejaVu Sans Mono",Consolas,monospace;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Ubuntu,sans-serif;--r:12px;--sh:0 1px 2px #10223c0f,0 8px 24px #10223c0d}
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+.mut{color:var(--mut)}.mono{font-family:var(--mono)}.sm{font-size:.85rem}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.2em}
+/* ---------- controles ---------- */
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--azul);color:#fff;border:1px solid var(--azul);border-radius:9px;padding:.55rem 1rem;font-weight:600;cursor:pointer;transition:background .15s,transform .05s,box-shadow .15s}
+.btn:hover{background:var(--azul2)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#fff;color:var(--azul);border-color:var(--line)}.btn.sec:hover{border-color:var(--azul2);background:var(--soft)}
+.btn.no{background:var(--no);border-color:var(--no)}.btn.s{padding:.3rem .7rem;font-size:.82rem}.btn.w{width:100%;justify-content:center}
+input,select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:9px;padding:.55rem .75rem;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--azul2);box-shadow:0 0 0 3px #0a4d8c22}
+textarea{resize:vertical;min-height:5rem}
+label{display:block;font-size:.72rem;font-weight:700;margin:.9rem 0 .3rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--azul)}
+.pill{display:inline-flex;align-items:center;gap:.3rem;padding:.1rem .6rem;border-radius:99px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okc);color:var(--ok)}.pill.no{background:var(--noc);color:var(--no)}.pill.al{background:var(--alc);color:var(--al)}.pill.mut{background:var(--soft);color:var(--azul2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.2rem}
+.card>h3,.ct{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin-bottom:.8rem;display:flex;gap:.5rem;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem}
+.stack>*+*{margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:.6rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);background:#f8fafc;white-space:nowrap}
+tbody tr:hover{background:#f8fafc}.tw{overflow-x:auto}
+pre{margin:0;background:#0b1622;color:#cfe0f2;border-radius:10px;padding:.9rem;font:.76rem/1.6 var(--mono);overflow:auto;white-space:pre-wrap;word-break:break-all}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:.05rem .35rem;border-radius:5px}
+.sev-critica,.sev-alta{color:var(--no)}
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+body.in #login{display:none}#app{display:none}body.in #app{display:grid}
+.brand{position:relative;background:linear-gradient(160deg,#002a55,#0a4d8c);color:#fff;padding:clamp(2rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.brand::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/100% 3rem,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/3rem 100%;mask:linear-gradient(120deg,#000,transparent 75%)}
+.brand>*{position:relative}
+.brand .lg{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:1.2rem;letter-spacing:.02em}
+.brand .lg span{display:grid;place-items:center;width:2.4rem;height:2.4rem;background:#fff;color:var(--azul);border-radius:10px}
+.brand h1{font-size:clamp(2rem,3.6vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:30rem}
+.brand p{opacity:.85;max-width:28rem;margin-top:1rem}
+.trio{display:grid;gap:.7rem;margin-top:2rem}
+.trio div{display:flex;gap:.9rem;align-items:flex-start;padding:.8rem 1rem;background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;backdrop-filter:blur(4px);transition:.25s}
+.trio div:hover{background:#ffffff1f;transform:translateX(6px)}
+.trio b{display:block;font-size:.92rem}.trio small{opacity:.8}
+.brand .foot{font-size:.78rem;opacity:.7}
+.lbox{padding:clamp(1.5rem,5vw,4rem);max-width:32rem;width:100%;margin:auto;animation:fUp .5s both}
+.lbox h2{font-size:1.7rem;letter-spacing:-.02em}
+.err{margin-top:.9rem;padding:.65rem .85rem;border-radius:9px;background:var(--noc);color:var(--no);font-size:.88rem;animation:shake .4s}
+.err.ok{background:var(--okc);color:var(--ok);animation:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.otp{margin:.8rem 0;padding:.9rem;border-radius:11px;background:var(--soft);display:flex;align-items:center;gap:.9rem;font-size:.85rem;border:1px dashed var(--azul2)}
+.otp b{font:700 1.6rem var(--mono);letter-spacing:.18em;color:var(--azul)}
+.demo{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--line);font-size:.82rem}
+.demo button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem;cursor:pointer;font:.75rem var(--mono);margin:.25rem .15rem 0 0;transition:.15s}
+.demo button:hover{background:var(--azul);color:#fff;border-color:var(--azul)}
+.flow{margin-top:1rem;font-size:.82rem}.flow summary{cursor:pointer;color:var(--azul2);font-weight:600}
+.flow ol{margin:.6rem 0 0;padding:0;list-style:none;display:grid;gap:.35rem;font:.72rem/1.4 var(--mono);max-height:14rem;overflow:auto}
+.flow li{padding:.35rem .55rem;border-left:3px solid var(--line);background:#f8fafc;word-break:break-all;animation:fUp .3s both}.flow li.ok{border-color:var(--ok)}.flow li.no{border-color:var(--no)}
+.proto{margin-top:1rem;font-size:.74rem;color:var(--mut)}
+@keyframes fUp{from{opacity:0;transform:translateY(12px)}}
+/* ---------- app ---------- */
+#app{grid-template-columns:16.5rem 1fr;grid-template-rows:auto 1fr;grid-template-areas:"side top" "side view";min-height:100vh}
+#side{grid-area:side;background:var(--azul);color:#cfe0f2;padding:1rem .8rem;display:flex;flex-direction:column;gap:.15rem;position:sticky;top:0;height:100vh;overflow-y:auto}
+#side .lg{display:flex;align-items:center;gap:.7rem;color:#fff;font-weight:800;padding:.3rem .5rem 1rem;letter-spacing:.02em}
+#side .lg span{display:grid;place-items:center;width:2.2rem;height:2.2rem;background:#fff;color:var(--azul);border-radius:9px}
+.grp{font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:#7fa3c9;padding:.9rem .6rem .3rem;font-weight:700}
+#side button{display:flex;align-items:center;gap:.7rem;background:none;border:0;color:inherit;padding:.5rem .65rem;border-radius:8px;cursor:pointer;text-align:left;position:relative;transition:background .15s,padding .15s}
+#side button:hover{background:#ffffff14;padding-left:.9rem}
+#side button.on{background:#ffffff1f;color:#fff;font-weight:600}
+#side button.on::before{content:"";position:absolute;left:0;top:.45rem;bottom:.45rem;width:3px;border-radius:3px;background:#fff}
+.top{grid-area:top;display:flex;align-items:center;gap:1rem;padding:.7rem clamp(1rem,2.5vw,2rem);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top h1{font-size:1.05rem;margin-right:auto;font-weight:700}
+.timer{font:.78rem var(--mono);padding:.25rem .6rem;border:1px solid var(--line);border-radius:99px;color:var(--mut);display:flex;gap:.4rem;align-items:center}
+.av{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:.8rem}
+.who{display:flex;flex-direction:column;line-height:1.2;font-size:.84rem}.who b{font-weight:600}
+#view{grid-area:view;padding:clamp(1rem,2.5vw,2rem);min-width:0}
+#view.enter>*{animation:fUp .4s ease both}#view.enter>*:nth-child(2){animation-delay:.06s}#view.enter>*:nth-child(3){animation-delay:.12s}#view.enter>*:nth-child(4){animation-delay:.18s}
+#vuln{background:var(--no);color:#fff;padding:.5rem 1rem;font-size:.85rem;font-weight:600;display:flex;gap:.6rem;align-items:center;justify-content:center}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.vt h2{font-size:1.45rem;letter-spacing:-.02em}.vt p{color:var(--mut);font-size:.9rem;margin-top:.15rem}
+.hero{padding:1.5rem;border-radius:var(--r);background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;margin-bottom:1rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-3rem;top:-3rem;width:12rem;height:12rem;border-radius:50%;border:2rem solid #ffffff12}
+.hero h2{font-size:1.6rem;letter-spacing:-.02em}.hero p{opacity:.9;margin-top:.3rem;max-width:42rem}
+.bar{display:grid;grid-template-columns:7rem 1fr 2rem;gap:.6rem;align-items:center;font-size:.85rem;margin:.4rem 0}
+.bar div{background:var(--soft);border-radius:99px;height:.7rem}.bar i{display:block;height:100%;border-radius:99px;background:var(--azul2);transform-origin:left;animation:grow .8s both}
+@keyframes grow{from{transform:scaleX(0)}}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.55rem}
+.door{display:flex;gap:.5rem;align-items:center;padding:.55rem .7rem;border-radius:9px;border:1px solid var(--line);font:.74rem var(--mono);overflow-wrap:anywhere;color:var(--mut)}
+.door.a{border-color:#b7e0c6;background:var(--okc);color:var(--ok)}
+.kpi{display:flex;flex-direction:column;gap:.2rem}.kpi b{font-size:1.8rem;letter-spacing:-.03em;font-weight:800;color:var(--azul)}.kpi span{font-size:.8rem;color:var(--mut)}
+.prog{height:.5rem;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:.4rem}.prog i{display:block;height:100%;background:var(--azul2);border-radius:99px;transition:width .5s}
+.step{display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}
+.step>b{display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--soft);color:var(--azul);font-weight:700}
+.chk{display:grid;grid-template-columns:1.4rem 1fr auto;gap:.7rem;align-items:start;padding:.65rem 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}.chk.p{grid-template-columns:9.5rem 1fr}
+.mapt td:first-child{white-space:nowrap;font-weight:600;color:var(--azul)}
+.com{padding:.5rem .75rem;border-left:3px solid var(--azul2);background:var(--soft);margin:.4rem 0;border-radius:6px;font-size:.88rem}
+#modal{position:fixed;inset:0;background:#06121fa0;display:grid;place-items:center;z-index:50;padding:1rem}
+#modal .box{background:#fff;border-radius:var(--r);box-shadow:0 20px 60px #0006;padding:1.5rem;width:100%;max-width:34rem;max-height:90vh;overflow:auto;animation:fUp .3s both}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:60;display:grid;gap:.4rem;width:min(30rem,92vw)}
+#toast div{padding:.7rem 1rem;border-radius:10px;font-size:.85rem;box-shadow:0 8px 24px #0004;animation:fUp .3s both;background:#fff;border-left:5px solid var(--ok)}#toast div.no{border-color:var(--no)}
+svg.dg text{font-family:var(--font);font-size:12px;fill:var(--ink)}svg.dg .n{fill:#fff;stroke:var(--azul2);stroke-width:1.5}svg.dg .t{font-weight:700;fill:var(--azul)}svg.dg .l{stroke:var(--azul2);stroke-width:1.6;fill:none}svg.dg .d{stroke-dasharray:5 4}svg.dg .e{fill:var(--mut);font-size:10.5px}svg.dg .flow-dot{fill:var(--azul2)}
+@media(max-width:900px){#login{grid-template-columns:1fr}.brand{padding:1.5rem}.trio,.brand p{display:none}
+ #app{grid-template-columns:1fr;grid-template-areas:"top" "side" "view";grid-template-rows:auto auto 1fr}#side{position:static;height:auto;flex-direction:row;overflow-x:auto;align-items:center}#side .lg,.grp{display:none}#side button{white-space:nowrap}.who{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a4d8c"/></marker></defs></svg>
+
+<div id="vuln" hidden></div>
+
+<!-- ================= ETAPA 1: LOGIN ================= -->
+<section id="login">
+  <div class="brand">
+    <div class="lg"><span id="icLogo"></span>SIGI</div>
+    <div>
+      <h1>Acceso seguro a la gestión de incidentes</h1>
+      <p>Cada ingreso pasa por tres controles distintos. Solo así se abre una puerta.</p>
+      <div class="trio" id="trio"></div>
+    </div>
+    <div class="foot">Universidad Tecnológica de Panamá · FISC · Ciberseguridad II</div>
+  </div>
+  <div class="lbox">
+    <h2>Iniciar sesión</h2>
+    <p class="mut sm">Keycloak te autentica contra el directorio (OpenID Connect + PKCE).</p>
+    <form id="fCred" autocomplete="off">
+      <label for="u">Usuario</label><input id="u" placeholder="apellido.nombre" required>
+      <label for="p">Contraseña</label><input id="p" type="password" required>
+      <button class="btn w" style="margin-top:1.1rem" id="bLogin">Entrar con Keycloak</button>
+    </form>
+    <form id="fMfa" hidden autocomplete="off">
+      <label for="c">Segundo factor (TOTP)</label>
+      <div class="otp"><span id="icPhone"></span><div>App autenticadora (simulada)<br><b id="otp">------</b> <span class="mut" id="otpT"></span></div></div>
+      <input id="c" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos" required>
+      <button class="btn w" style="margin-top:1rem">Verificar código</button>
+      <button type="button" class="btn sec w" style="margin-top:.5rem" id="bBack">Cambiar de usuario</button>
+    </form>
+    <div id="lerr"></div>
+    <div class="demo"><b>Usuarios de prueba</b> · clave <code>Utp-Acceso-2026!</code><br><span id="chips"></span></div>
+    <details class="flow"><summary>Ver qué pasa por detrás (OIDC + PKCE)</summary><ol id="flowLog"><li>Aún no has iniciado sesión.</li></ol></details>
+    <p class="proto">Prototipo: Keycloak, el directorio y la API están simulados en el navegador. En la versión final serán reales.</p>
+  </div>
+</section>
+
+<!-- ================= ETAPA 2: APLICACIÓN ================= -->
+<div id="app">
+  <nav id="side"></nav>
+  <header class="top">
+    <h1 id="vtitle"></h1>
+    <span class="timer" title="Vida del access token"><span id="icClock"></span><span id="timer">--:--</span></span>
+    <div class="av" id="av"></div><div class="who"><b id="wName"></b><span class="mut" id="wRole"></span></div>
+    <button class="btn sec s" id="bOut"></button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal" hidden></div><div id="toast"></div>
+
+<script>
+/* =====================================================================
+   ÍCONOS (SVG en línea, estilo trazo)
+   ===================================================================== */
+const IC={
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ folder:'<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',
+ log:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ sliders:'<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 005.8 21h12.4a1.5 1.5 0 001.3-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ network:'<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ check:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>',
+ doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2 2 4-4"/>',
+ box:'<path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ out:'<path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ open:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const put=(id,n)=>{const e=document.getElementById(id);if(e)e.innerHTML=ic(n)};
+put('icLogo','shield');put('icPhone','phone');put('icClock','clock');
+document.getElementById('bOut').innerHTML=ic('out')+' Salir';
+document.getElementById('trio').innerHTML=[['id','Identificar','Declaras quién eres (apellido.nombre).'],['key','Autenticar','Contraseña + código TOTP, validados contra el directorio.'],['lock','Autorizar','Tu rol define qué puertas abres; lo demás se niega.']].map(([i,t,d])=>`<div>${ic(i)}<span><b>${t}</b><small>${d}</small></span></div>`).join('');
+
+/* =====================================================================
+   MOTOR SIMULADO (directorio + Keycloak + API)
+   ===================================================================== */
+const CLIENT='cli-sigi-dev', ISS='https://idp.local/realms/proyecto-accesos', REDIRECT='https://app.local/callback', SECRET='demo-firma';
+const enc=new TextEncoder(), $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,n);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0)));
+async function sha256(s){return crypto.subtle?crypto.subtle.digest('SHA-256',enc.encode(s)):enc.encode(btoa(s))}
+const PW='Utp-Acceso-2026!';
+/* Directorio (LDAP/AD simulado): usuario → grupo GRP_<AREA>_<ROL> → rol ROL_<NOMBRE> */
+const DIR={
+ 'gomez.luis':{n:'Luis Gómez',g:'GRP_TI_ADMIN',r:'ROL_ADMIN',ou:'ti',mfa:true},
+ 'perez.juan':{n:'Juan Pérez',g:'GRP_SOC_ANALISTA',r:'ROL_ANALISTA',ou:'soc',mfa:true},
+ 'castro.eva':{n:'Eva Castro',g:'GRP_CUM_AUDITOR',r:'ROL_AUDITOR',ou:'cum',mfa:true},
+ 'ruiz.ana':{n:'Ana Ruiz',g:'GRP_USR_USUARIO',r:'ROL_USUARIO',ou:'usr',mfa:false},
+ 'diaz.pedro':{n:'Pedro Díaz',g:'GRP_USR_USUARIO',r:'ROL_USUARIO',ou:'usr',mfa:false},
+ 'mora.carlos':{n:'Carlos Mora',g:'GRP_PUB_INVITADO',r:'ROL_INVITADO',ou:'pub',mfa:false},
+ 'svc-sigi-sync':{n:'Cuenta de servicio (sincronización)',g:'GRP_TI_SERVICIO',r:'ROL_SERVICIO',ou:'ti',mfa:false,svc:true},
+};
+const ROLES=['ROL_ADMIN','ROL_ANALISTA','ROL_AUDITOR','ROL_USUARIO','ROL_INVITADO'];
+const SCOPES={
+ ROL_ADMIN:['usuarios:admin','config:admin','casos:leer','casos:escribir','casos:borrar','comentarios:escribir','auditoria:leer','estadisticas:leer'],
+ ROL_ANALISTA:['casos:leer','casos:escribir','comentarios:escribir','estadisticas:leer','usuarios:leer'],
+ ROL_AUDITOR:['casos:leer','auditoria:leer','estadisticas:leer','usuarios:leer'],
+ ROL_USUARIO:['casos:crear','casos:leer_propios','comentarios:escribir_propios','estadisticas:leer_propios'],
+ ROL_INVITADO:['estadisticas:publicas'],ROL_SERVICIO:[],
+};
+const DESC={ROL_ADMIN:'Administras cuentas y configuración. Solo LEES la auditoría: así no puedes alterar tu propia huella.',ROL_ANALISTA:'Gestionas y resuelves casos. No borras casos ni administras usuarios.',ROL_AUDITOR:'Solo lectura: quien audita no opera ni modifica (separación de funciones).',ROL_USUARIO:'Reportas incidentes y ves solo los tuyos (control por propiedad).',ROL_INVITADO:'Solo información pública. Sin datos internos.'};
+const DB={
+ casos:[
+  {id:'INC-001',t:'Correo de phishing a docentes',d:'Varios docentes recibieron un enlace falso de "actualizar contraseña".',sev:'alta',est:'abierto',own:'ruiz.ana'},
+  {id:'INC-002',t:'Laptop extraviada en laboratorio',d:'Equipo del lab 2 no aparece desde el viernes.',sev:'media',est:'en_analisis',own:'diaz.pedro'},
+  {id:'INC-003',t:'Acceso no autorizado al servidor de notas',d:'Inicios de sesión desde una IP externa a las 3:12 a. m.',sev:'critica',est:'en_analisis',own:'perez.juan'},
+  {id:'INC-004',t:'Malware detectado en sala 3',d:'El antivirus aisló un ejecutable sospechoso.',sev:'alta',est:'resuelto',own:'ruiz.ana'},
+  {id:'INC-005',t:'Fuerza bruta contra el portal',d:'Más de 400 intentos fallidos en 10 minutos.',sev:'media',est:'abierto',own:'diaz.pedro'},
+  {id:'INC-006',t:'USB sospechosa encontrada',d:'Hallada en el pasillo del edificio 1.',sev:'baja',est:'resuelto',own:'ruiz.ana'}],
+ com:{'INC-001':[{u:'perez.juan',x:'Se bloqueó el dominio del enlace.'}],'INC-003':[{u:'perez.juan',x:'Se rotaron las credenciales del servicio.'}]},
+ audit:[],cfg:{tokenMin:5,bloqueoSeg:60,maxIntentos:5},fails:{},locked:{},codes:{},refresh:new Set(),pw:{},vuln:false};
+const S={uid:null,tok:null,claims:null,flow:[],view:'inicio',labBy:{}};
+let pend=null;
+const getPw=u=>DB.pw[u]?.cur??PW;
+function audit(u,ev,res,det=''){DB.audit.unshift({t:new Date().toLocaleTimeString('es-PA'),u,ev,res,det});DB.audit.length=Math.min(DB.audit.length,300)}
+function F(msg,k=''){S.flow.push({msg,k});const o=$('#flowLog');if(o){o.innerHTML=S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('');o.scrollTop=1e6}}
+function otp(uid,st=Math.floor(Date.now()/30000)){let h=2166136261;for(const ch of uid+':'+st){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return String((h>>>0)%1000000).padStart(6,'0')}
+async function sign(p){const h=b64u(enc.encode(JSON.stringify({alg:'RS256',typ:'JWT'}))),b=b64u(enc.encode(JSON.stringify(p)));return h+'.'+b+'.'+b64u(await sha256(h+'.'+b+SECRET))}
+async function verifyJwt(t,{aud,nonce}={}){
+  const a=String(t||'').split('.');if(a.length!==3)return{ok:false,why:'token ausente o malformado'};
+  if(b64u(await sha256(a[0]+'.'+a[1]+SECRET))!==a[2])return{ok:false,why:'firma inválida'};
+  let c;try{c=JSON.parse(unb64u(a[1]))}catch{return{ok:false,why:'payload ilegible'}}
+  if(c.iss!==ISS)return{ok:false,why:'iss incorrecto'};if(aud&&c.aud!==aud)return{ok:false,why:'aud incorrecto'};
+  if(c.exp<=Date.now()/1000)return{ok:false,why:'token expirado'};if(nonce&&c.nonce!==nonce)return{ok:false,why:'nonce no coincide'};
+  return{ok:true,claims:c};
+}
+async function issueTokens(uid,nonce,ttl=DB.cfg.tokenMin*60){
+  const u=DIR[uid],now=Math.floor(Date.now()/1000),base={iss:ISS,aud:CLIENT,sub:'u-'+uid,preferred_username:uid,iat:now,exp:now+ttl};
+  const access=await sign({...base,groups:[u.g],roles:[u.r],scope:SCOPES[u.r].join(' '),nonce});
+  const id=await sign({...base,name:u.n,nonce});const refresh=rnd(24);DB.refresh.add(refresh);
+  return{access,id,refresh,exp:now+ttl};
+}
+function failInc(uid){
+  if(!DIR[uid]){audit(uid||'?','LOGIN','DENY','usuario inexistente');return{r:'bad',left:null}}
+  const n=DB.fails[uid]=(DB.fails[uid]||0)+1;
+  if(n>=DB.cfg.maxIntentos){DB.locked[uid]=Date.now()+DB.cfg.bloqueoSeg*1000;DB.fails[uid]=0;audit(uid,'LOCKOUT','DENY',`${DB.cfg.maxIntentos} fallos: bloqueo ${DB.cfg.bloqueoSeg}s`);return{r:'locked',s:DB.cfg.bloqueoSeg}}
+  audit(uid,'LOGIN','DENY',`credencial incorrecta (${n}/${DB.cfg.maxIntentos})`);return{r:'bad',left:DB.cfg.maxIntentos-n};
+}
+function checkCreds(uid,pw){
+  const u=DIR[uid],lk=DB.locked[uid];
+  if(u?.svc){audit(uid,'LOGIN','DENY','cuenta de servicio: sin inicio interactivo');return{r:'svc'}}
+  if(lk&&lk>Date.now())return{r:'locked',s:Math.ceil((lk-Date.now())/1000)};
+  if(u&&pw===getPw(uid))return DB.fails[uid]=0,{r:'ok'};
+  return failInc(uid);
+}
+/* Política de contraseñas (NIST 800-63B): ≥12 caracteres, sin reutilizar las últimas 5 */
+function cambiarClave(uid,act,nueva){
+  if(act!==getPw(uid))return'La contraseña actual no es correcta.';
+  if(nueva.length<12)return'Debe tener al menos 12 caracteres.';
+  const h=DB.pw[uid]?.hist||[PW];if(h.slice(-5).includes(nueva)||nueva===getPw(uid))return'No puedes reutilizar ninguna de tus últimas 5 contraseñas.';
+  DB.pw[uid]={cur:nueva,hist:[...h,nueva].slice(-5)};audit(uid,'PWD_CHANGE','ALLOW','política 12+/historial 5');return null;
+}
+const authorize=r=>r===REDIRECT?{status:302}:{status:400,error:'invalid_redirect_uri'};
+async function loginStart(uid,pw){
+  S.flow=[];
+  const v=b64u(crypto.getRandomValues(new Uint8Array(32))),c=b64u(await sha256(v)),state=rnd(10),nonce=rnd(10);
+  F(`App → Keycloak: GET /auth?response_type=code&client_id=${CLIENT}&redirect_uri=${REDIRECT}&code_challenge=${c.slice(0,14)}…&code_challenge_method=S256&state=${state}&nonce=${nonce}`);
+  F('Keycloak: redirect_uri coincide exactamente con la registrada ✓','ok');
+  const r=checkCreds(uid,pw);
+  if(r.r==='svc'){F('Keycloak: las cuentas de servicio no inician sesión de forma interactiva','no');return{err:'Las cuentas de servicio no tienen inicio de sesión interactivo.'}}
+  if(r.r==='locked'){F('Keycloak: cuenta bloqueada temporalmente','no');return{err:`Cuenta bloqueada temporalmente. Intenta de nuevo en ${r.s} s.`}}
+  if(r.r!=='ok'){F('Keycloak → directorio (LDAP bind): credenciales rechazadas','no');return{err:'Usuario o contraseña incorrectos.'+(r.left!=null?` Intentos restantes: ${r.left}.`:'')}}
+  const u=DIR[uid];F(`Keycloak → directorio: bind uid=${uid} ✓ · grupo ${u.g} → ${u.r}`,'ok');
+  pend={uid,v,c,state,nonce};
+  if(u.mfa){F('Keycloak: este usuario tiene TOTP; pide segundo factor','ok');return{mfa:true}}
+  F('Keycloak: sin TOTP para este usuario (recomendado, no obligatorio)');return finishLogin();
+}
+async function loginMfa(code){
+  const ok=code===otp(pend.uid)||code===otp(pend.uid,Math.floor(Date.now()/30000)-1);
+  if(!ok){const r=failInc(pend.uid);F('Keycloak: código TOTP incorrecto','no');if(r.r==='locked'){pend=null;return{err:`Cuenta bloqueada ${r.s} s.`,back:true}}return{err:`Código incorrecto. Intentos restantes: ${r.left}.`}}
+  F('Keycloak: TOTP válido ✓','ok');return finishLogin();
+}
+async function finishLogin(){
+  const{uid,v,c,state,nonce}=pend,code=rnd(20);DB.codes[code]={uid,c,nonce};
+  F(`Keycloak → App: 302 ${REDIRECT}?code=${code.slice(0,8)}…&state=${state}`);F('App: el state recibido coincide con el enviado ✓ (anti-CSRF)','ok');
+  const rec=DB.codes[code];delete DB.codes[code];
+  if(b64u(await sha256(v))!==rec.c){F('Keycloak: el code_verifier no corresponde','no');return{err:'PKCE falló'}}
+  F('App → Keycloak: POST /token (code + code_verifier). SHA256(verifier) == challenge ✓','ok');
+  const tk=await issueTokens(uid,nonce);F(`Keycloak → App: id_token + access_token (${DB.cfg.tokenMin} min) + refresh_token (rotación)`,'ok');
+  const idv=await verifyJwt(tk.id,{aud:CLIENT,nonce});if(!idv.ok){F('App: ID token inválido: '+idv.why,'no');return{err:idv.why}}
+  F('App valida el ID token: iss ✓ aud ✓ exp ✓ nonce ✓ firma ✓ → crea su sesión','ok');
+  S.uid=uid;S.tok=tk;S.claims=(await verifyJwt(tk.access)).claims;pend=null;audit(uid,'LOGIN','ALLOW',DIR[uid].r+(DIR[uid].mfa?' + TOTP':''));return{ok:true};
+}
+async function refreshTok(){
+  if(!S.tok||!DB.refresh.has(S.tok.refresh))return false;
+  DB.refresh.delete(S.tok.refresh);S.tok=await issueTokens(S.uid,S.claims.nonce);S.claims=(await verifyJwt(S.tok.access)).claims;
+  audit(S.uid,'REFRESH','ALLOW','refresh token rotado');return true;
+}
+/* API protegida: valida el token y aplica RBAC en CADA endpoint (deny-by-default).
+   Con DB.vuln=true simula una app que solo "autoriza" en la interfaz (para el antes/después). */
+async function api(m,path,tok,body){
+  const v=await verifyJwt(tok,{aud:CLIENT});
+  if(!v.ok){audit('?',`${m} ${path}`,'DENY','401 '+v.why);return{status:401,body:{error:'unauthorized',detalle:v.why}}}
+  const c=v.claims,me=c.preferred_username,sc=c.scope.split(' '),has=s=>DB.vuln||sc.includes(s);
+  const D=why=>{audit(me,`${m} ${path}`,'DENY','403 '+why);return{status:403,body:{error:'forbidden',detalle:why}}};
+  const O=(b,st=200,log=false)=>{if(log)audit(me,`${m} ${path}`,'ALLOW',String(st));return{status:st,body:b}};
+  const NF=()=>({status:404,body:{error:'not_found'}});let r;
+  if(path==='/casos'&&m==='GET'){if(has('casos:leer'))return O(DB.casos);if(has('casos:leer_propios'))return O(DB.casos.filter(x=>x.own===me));return D('requiere casos:leer')}
+  if(path==='/casos'&&m==='POST'){
+    if(!(has('casos:escribir')||has('casos:crear')))return D('requiere casos:crear');
+    if(!body?.t||body.t.length>120)return{status:400,body:{error:'título inválido'}};
+    const n={id:'INC-'+String(DB.casos.length+1).padStart(3,'0'),t:body.t,d:body.d||'',sev:['baja','media','alta','critica'].includes(body.sev)?body.sev:'media',est:'abierto',own:me};
+    DB.casos.push(n);return O(n,201,true);
+  }
+  if(r=path.match(/^\/casos\/([\w-]+)$/)){
+    const k=DB.casos.find(x=>x.id===r[1]);
+    if(m==='GET'){if(!k)return NF();if(has('casos:leer')||(has('casos:leer_propios')&&k.own===me))return O({...k,com:DB.com[k.id]||[]});return has('casos:leer_propios')?NF():D('requiere casos:leer')}
+    if(m==='PUT'){if(!has('casos:escribir'))return D('requiere casos:escribir');if(!k)return NF();if(body?.est&&['abierto','en_analisis','resuelto'].includes(body.est))k.est=body.est;return O(k,200,true)}
+    if(m==='DELETE'){if(!has('casos:borrar'))return D('requiere casos:borrar');if(!k)return NF();DB.casos=DB.casos.filter(x=>x!==k);return O({ok:true},200,true)}
+  }
+  if((r=path.match(/^\/casos\/([\w-]+)\/comentarios$/))&&m==='POST'){
+    const k=DB.casos.find(x=>x.id===r[1]);
+    if(has('comentarios:escribir')){}else if(has('comentarios:escribir_propios')){if(!k||k.own!==me)return NF()}else return D('requiere comentarios:escribir');
+    if(!k)return NF();if(!body?.x)return{status:400,body:{error:'comentario vacío'}};(DB.com[k.id]=DB.com[k.id]||[]).push({u:me,x:body.x});return O({ok:true},201,true);
+  }
+  if(path==='/usuarios'&&m==='GET'){if(!(has('usuarios:leer')||has('usuarios:admin')))return D('requiere usuarios:leer');
+    return O(Object.entries(DIR).map(([id,u])=>({id,n:u.n,g:u.g,r:u.r,ou:u.ou,mfa:u.mfa,svc:!!u.svc,bloq:(DB.locked[id]||0)>Date.now()})))}
+  if((r=path.match(/^\/usuarios\/([\w.-]+)\/desbloquear$/))&&m==='POST'){if(!has('usuarios:admin'))return D('requiere usuarios:admin');delete DB.locked[r[1]];DB.fails[r[1]]=0;return O({ok:true},200,true)}
+  if(path==='/auditoria'&&m==='GET'){if(!has('auditoria:leer'))return D('requiere auditoria:leer');return O(DB.audit)}
+  if(path==='/config'&&m==='GET'){if(!has('config:admin'))return D('requiere config:admin');return O(DB.cfg)}
+  if(path==='/config'&&m==='PUT'){if(!has('config:admin'))return D('requiere config:admin');const t=+body.tokenMin;if(!(t>=5&&t<=15))return{status:400,body:{error:'tokenMin debe estar entre 5 y 15'}};
+    DB.cfg={tokenMin:t,bloqueoSeg:Math.max(10,+body.bloqueoSeg||60),maxIntentos:Math.max(3,+body.maxIntentos||5)};return O(DB.cfg,200,true)}
+  if(path==='/estadisticas'&&m==='GET'){
+    const cnt=l=>({total:l.length,estado:['abierto','en_analisis','resuelto'].map(e=>[e,l.filter(x=>x.est===e).length]),sev:['baja','media','alta','critica'].map(e=>[e,l.filter(x=>x.sev===e).length])});
+    if(sc.includes('estadisticas:leer')||DB.vuln)return O({...cnt(DB.casos),alcance:'todos los casos'});
+    if(sc.includes('estadisticas:leer_propios'))return O({...cnt(DB.casos.filter(x=>x.own===me)),alcance:'solo tus casos'});
+    if(sc.includes('estadisticas:publicas'))return O({publico:true,total:DB.casos.length,resueltos:DB.casos.filter(x=>x.est==='resuelto').length,alcance:'datos públicos'});
+    return D('requiere estadisticas:*');
+  }
+  return NF();
+}
+async function call(m,p,b){if(S.tok&&S.claims.exp-Date.now()/1000<15)await refreshTok();return api(m,p,S.tok?.access,b)}
+
+/* =====================================================================
+   DATOS DEL PROYECTO (guardados en el navegador: equipo, avances, informe)
+   ===================================================================== */
+const PK='sigi-proyecto-v1';
+const IA0='Declaración de uso de inteligencia artificial: se utilizó Claude (Anthropic) como asistente para diseñar y programar el prototipo y para redactar material de apoyo. El equipo revisó, probó y comprende el código y los resultados presentados.';
+let PR={equipo:'',repo:'',ent:{},fase:{},guion:{},zap:[],refl:{},ia:IA0,rub:{},resumen:'',wire:{ok:false,nota:''},inf:{}};
+try{Object.assign(PR,JSON.parse(localStorage.getItem(PK)||'{}'))}catch{}
+const savP=()=>{try{localStorage.setItem(PK,JSON.stringify(PR))}catch{}};
+function setP(path,val){const k=path.split('.');let o=PR;while(k.length>1){o=o[k[0]]??={};k.shift()}o[k[0]]=val;savP()}
+const getP=(path,d='')=>path.split('.').reduce((o,k)=>o?.[k],PR)??d;
+
+/* =====================================================================
+   Contenido de la guía
+   ===================================================================== */
+const MATRIZ=[['Usuarios del sistema',['CRUD','R','R','—','—']],['Casos de incidentes',['CRUD','CRU','R','CR*','—']],['Comentarios en casos',['CRUD','CRU','R','CR*','—']],['Panel de estadísticas',['R','R','R','R*','R pub']],['Registros de auditoría',['R','—','R','—','—']],['Configuración del sistema',['RU','—','—','—','—']]];
+const JUST={
+ ROL_ADMIN:['Administrar cuentas y la configuración del sistema','Control total de administración, pero solo lee la auditoría para no alterar la trazabilidad de sus propias acciones.'],
+ ROL_ANALISTA:['Gestionar y resolver casos de seguridad','Opera el día a día. No borra casos ni administra usuarios.'],
+ ROL_AUDITOR:['Revisar cumplimiento y trazabilidad','Solo lectura. Separación de funciones: quien audita no opera ni modifica.'],
+ ROL_USUARIO:['Reportar incidentes propios y consultar su estado','Control por propiedad: aunque tenga el scope, solo accede a registros donde su sub es el creador.'],
+ ROL_INVITADO:['Consultar información pública','Acceso mínimo, sin datos internos.']};
+const NOMEN=[
+ ['Usuario final','apellido.nombre','perez.juan','Homónimos: perez.juan2. Nunca usar el correo como identificador interno.',/^[a-z]+\.[a-z]+\d*$/],
+ ['Cuenta de servicio','svc-<aplicación>-<función>','svc-sigi-sync','Sin inicio de sesión interactivo; secreto en almacén seguro.',/^svc-[a-z]+-[a-z]+$/],
+ ['Grupo de directorio','GRP_<ÁREA>_<ROL>','GRP_SOC_ANALISTA','MAYÚSCULAS; un grupo por rol; el área identifica la unidad organizativa.',/^GRP_[A-Z]+_[A-Z]+$/],
+ ['Rol de aplicación','ROL_<NOMBRE>','ROL_AUDITOR','MAYÚSCULAS; se mapea desde el grupo del directorio.',/^ROL_[A-Z]+$/],
+ ['Cliente OAuth/OIDC','cli-<aplicación>-<entorno>','cli-sigi-dev','Entornos: dev, qa, prod. Un cliente por aplicación y entorno.',/^cli-[a-z]+-(dev|qa|prod)$/],
+ ['Scope (permiso)','<recurso>:<acción>','casos:leer','Acciones: leer, escribir, borrar, admin. Sufijo _propios si hay control por propiedad.',/^[a-z]+:(leer|escribir|borrar|admin|crear)(_propios|_publicas)?$|^estadisticas:publicas$/]];
+const REQ72=()=>{
+ const l=S.labBy.despues||{},okT=id=>l[id]?.s==='OK';
+ const mfaOk=DIR['gomez.luis'].mfa&&DIR['castro.eva'].mfa;
+ return[
+  ['HTTPS en todos los componentes','real','En el prototipo no aplica; en la versión real: certificado con mkcert/OpenSSL en Keycloak, app y API (Wireshark en CP-10).'],
+  ['redirect_uri con coincidencia exacta',okT('CP-09')?'ok':'prueba','Verificado por CP-09 (ejecuta las pruebas para confirmarlo).'],
+  ['Sin flujo Implicit ni Resource Owner Password','ok','Solo existe Authorization Code + PKCE (S256); el formulario nunca envía la clave a la API.'],
+  ['Access token de 5–15 min',(DB.cfg.tokenMin>=5&&DB.cfg.tokenMin<=15)?'ok':'no',`Valor actual: ${DB.cfg.tokenMin} min. Refresh token con rotación en cada renovación.`],
+  ['Contraseñas: ≥12, historial 5, bloqueo tras 5',DB.cfg.maxIntentos===5?'ok':'al',`Bloqueo tras ${DB.cfg.maxIntentos} fallos por ${DB.cfg.bloqueoSeg}s (CP-02). Cambio de clave en «Mi sesión».`],
+  ['TOTP obligatorio para ROL_ADMIN y ROL_AUDITOR',mfaOk?'ok':'no','Activo para admin y auditor; también el analista.'],
+  ['Secretos fuera del código','real','El prototipo tiene un secreto de demostración en el código. En la versión real: variables de entorno o archivo en .gitignore.'],
+  ['Cierre de sesión revoca en IdP y app','ok','Salir elimina el refresh token y registra LOGOUT en auditoría.']];
+};
+const FASES=['Diseño y nomenclatura (semana 1)','Directorio: Samba AD DC / AD DS / OpenLDAP con OU por área, un grupo GRP_* por rol y ≥5 usuarios, política de contraseñas (semana 1)','Proveedor de identidad: Keycloak en HTTPS, realm proyecto-accesos, federación, mapeo grupo→rol, TOTP, clientes cli-* (semanas 2–3)','Autenticación en la app: login OIDC + PKCE, validar ID token, sesión y cierre (semanas 2–3)','Autorización: API con validación de access token (JWKS, iss, aud, exp), scopes/roles por endpoint, denegar por defecto, control por propiedad (semana 3)','Pruebas y evidencias: casos de la sección 12, escaneo OWASP ZAP con remediación, Wireshark (semana 3)','Informe, demostración y sustentación: 30 min + 5 de preguntas (semana 4)'];
+const ENTR=[['E1','Documento de diseño','Semana 1','Alcance, nomenclatura, arquitectura, herramientas justificadas'],['E2','Evidencia de directorio e IdP','Semana 2','Directorio operativo y Keycloak en HTTPS con federación'],['E3','Evidencias de autenticación','Semana 3','Login OIDC + PKCE, validación de tokens y MFA'],['E4','Código y matriz de roles','Semana 4','Matriz aplicada en la API y control por propiedad'],['E5','Tabla de pruebas con evidencias','Semana 5','Pruebas positivas/negativas, ZAP y remediación'],['E6','Informe (PDF) y presentación','Semana 6','Informe final y sustentación en vivo']];
+const GUION=['Inicio de sesión con cada rol (admin, analista, auditor, usuario, invitado)','Intento denegado (por ejemplo, usuario intentando borrar o analista abriendo la configuración)','Revisión de la auditoría (quién hizo qué, qué se denegó, el bloqueo por 5 fallos)','Mostrar el token decodificado y explicar iss, aud, exp, scope y roles','Mostrar el antes/después de la prueba de seguridad'];
+const RUB=[['Identificación y nomenclatura',15,'Nomenclatura completa y documentada, aplicada a todos los objetos con ejemplos y reglas; homónimos resueltos.'],['Autenticación OIDC/OAuth 2.0',25,'Authorization Code + PKCE; valida ID token y access token (iss, aud, exp, nonce, firma); MFA activo; HTTPS; logout correcto.'],['Integración con el directorio',15,'AD/LDAP operativo como fuente única; mapeo grupo→rol automático; política de contraseñas aplicada.'],['Autorización: matriz y aplicación',20,'Matriz completa derivada de necesidades; mínimo privilegio; deny-by-default en backend; control por propiedad; justificación por rol.'],['Pruebas y evidencias',10,'Al menos 10 casos positivos y negativos con evidencia; hallazgos de ZAP documentados y remediados.'],['Justificación de herramientas',5,'Cada herramienta justifica licencia, costo, compatibilidad, alternativas evaluadas y fuentes.'],['Informe completo y bien estructurado',10,'Informe completo según la estructura; demostración sin fallas; respuestas técnicas precisas.']];
+const NIV=[['Excelente',1],['Satisfactorio',.75],['En desarrollo',.5],['No logrado',0]];
+const INFORME=['Portada','Resumen (máximo 200 palabras)','Índice general e índice de imágenes/figuras','Marco teórico: identificación, autenticación, autorización, OAuth 2.0, OpenID Connect y RBAC','Diseño: nomenclatura, arquitectura, herramientas con justificación','Implementación: directorio, Keycloak, aplicación y API (con capturas)','Matriz de roles aplicada y justificación de cada asignación','Pruebas y resultados (tabla CP) y análisis de hallazgos con su corrección','Consideraciones finales (las 5 preguntas de reflexión)','Conclusiones','Referencias en formato APA o IEEE','Anexos: código y configuraciones'];
+const REFL=['¿Qué diferencia práctica observaste entre identificar, autenticar y autorizar?','¿Por qué el access token no debe contener contraseñas ni datos innecesarios?','¿Qué riesgo existe si la autorización se implementa solo en la interfaz de usuario?','¿Qué cambiarías para llevar el sistema a producción (gestión de secretos, rotación de claves, auditoría centralizada, respaldo del IdP)?','¿Qué herramienta gratuita elegirías de nuevo y cuál cambiarías, y por qué?'];
+const REFS=['IETF. (2012). RFC 6749: The OAuth 2.0 Authorization Framework.','IETF. (2015). RFC 7636: Proof Key for Code Exchange by OAuth Public Clients (PKCE).','IETF. (2015). RFC 7519: JSON Web Token (JWT).','IETF. (2025). RFC 9700: Best Current Practice for OAuth 2.0 Security.','OpenID Foundation. (2014). OpenID Connect Core 1.0.','NIST. (2017, con actualizaciones). SP 800-63B: Digital Identity Guidelines – Authentication and Lifecycle Management.','NIST. (2004). INCITS 359-2004: Role-Based Access Control.','OWASP. (2021). OWASP Top 10:2021, A01 Broken Access Control.','OWASP. (2019). Application Security Verification Standard (ASVS) v4.0.3.','Documentación oficial de Keycloak (keycloak.org/documentation) y de Samba (wiki.samba.org).'];
+const HERR=[
+ ['Keycloak 26.x','Proveedor de identidad: OpenID Connect, OAuth 2.0, clientes, roles y federación LDAP/AD','Apache 2.0 · gratuito','Implementación de referencia de código abierto, corre en contenedor y no depende de internet.','Auth0, Okta Developer, Microsoft Entra ID (Free): límites de usuarios y dependen de la nube.','keycloak.org/documentation'],
+ ['Samba AD DC (u OpenLDAP)','Directorio: usuarios, grupos y unidades organizativas (LDAP/Kerberos)','GPLv3 · gratuito (OpenLDAP: OpenLDAP Public License)','Simula un Active Directory real en Linux sin licencias; OpenLDAP es más liviano si faltan recursos.','Windows Server con AD DS (evaluación de 180 días), OpenLDAP + Apache Directory Studio.','wiki.samba.org'],
+ ['PHP 8 + librerías OIDC/JWT (propuesta)','Aplicación cliente y API protegida con validación de JWT','PHP License · librerías MIT/BSD (league/oauth2-client, firebase/php-jwt)','Ya se usa PHP con Apache en el curso; permite implementar el código con PKCE y validar JWT por JWKS.','Python 3 + Flask + Authlib (sugerida por la guía).','php.net · documentación de cada librería'],
+ ['Podman o Docker Engine','Ejecutar Keycloak en un contenedor reproducible','Apache 2.0 / gratuito en Linux','Despliegue idéntico en cualquier equipo; evita instalar Keycloak a mano.','Docker Desktop (términos de licencia propios).','podman.io · docs.docker.com'],
+ ['mkcert / OpenSSL','Certificados TLS locales para HTTPS','BSD-3 / Apache 2.0','HTTPS es obligatorio también en laboratorio (RFC 9700).','Certificados autofirmados manuales.','github.com/FiloSottile/mkcert · openssl.org'],
+ ['Bruno o Postman (plan gratuito)','Pruebas de endpoints y flujos de autenticación, con evidencias','MIT / gratuito','Permite automatizar los casos CP y guardar evidencias.','curl y scripts propios.','usebruno.com · postman.com'],
+ ['OWASP ZAP','Escaneo y pruebas de control de acceso roto (IDOR/BOLA)','Apache 2.0','Herramienta estándar de la industria sin costo.','Burp Suite Community.','zaproxy.org'],
+ ['Wireshark','Verificar que el tráfico viaja cifrado y sin credenciales ni tokens en claro (CP-10)','GPLv2 · gratuito','Aporta evidencia técnica de la protección en tránsito.','tcpdump.','wireshark.org'],
+ ['Git y GitHub (plan gratuito)','Control de versiones y registro cronológico de entregas','Gratuito','Evidencia verificable del avance y de la autoría; el repositorio es parte de la entrega.','GitLab.','git-scm.com · github.com']];
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+const sc=()=>S.claims?S.claims.scope.split(' '):[];const has=s=>sc().includes(s);
+const NAV=[
+ ['App','inicio','home','Inicio',()=>true],
+ ['App','casos','folder','Casos',()=>has('casos:leer')||has('casos:leer_propios')],
+ ['App','usuarios','users','Usuarios',()=>has('usuarios:leer')||has('usuarios:admin')],
+ ['App','auditoria','log','Auditoría',()=>has('auditoria:leer')],
+ ['App','config','sliders','Configuración',()=>has('config:admin')],
+ ['App','sesion','key','Mi sesión',()=>true],
+ ['Proyecto','mapa','target','Objetivo y mapa',()=>true],
+ ['Proyecto','arq','network','Arquitectura y requisitos',()=>true],
+ ['Proyecto','nomen','tag','Nomenclatura',()=>true],
+ ['Proyecto','matriz','grid','Matriz de roles',()=>true],
+ ['Proyecto','pruebas','flask','Pruebas de seguridad',()=>true],
+ ['Proyecto','entregas','cal','Entregables y fases',()=>true],
+ ['Proyecto','rubrica','award','Rúbrica',()=>true],
+ ['Proyecto','herr','box','Herramientas',()=>true],
+ ['Proyecto','informe','doc','Informe',()=>true]];
+const badge=s=>({critica:'no',alta:'no',media:'al',baja:'ok',abierto:'al',en_analisis:'mut',resuelto:'ok'}[s]||'mut');
+const pill=(t,k)=>`<span class="pill ${k}">${t}</span>`;
+function toast(res,txt=''){const ok=res.status<400,d=document.createElement('div');d.className=ok?'':'no';d.innerHTML=`<b>${res.status}</b> · ${esc(txt||res.body?.detalle||res.body?.error||'OK')}`;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4200)}
+function modal(h){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="box">${h}</div>`;m.onclick=e=>{if(e.target===m)m.hidden=true}}
+const closeM=()=>{$('#modal').hidden=true};
+function pageHead(t,sub,btns=''){return`<div class="vt"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><div style="display:flex;gap:.5rem;flex-wrap:wrap">${btns}</div></div>`}
+
+function enterApp(){
+  document.body.classList.add('in');
+  const u=DIR[S.uid];$('#wName').textContent=u.n;$('#wRole').textContent=u.r;$('#av').textContent=u.n.split(' ').map(x=>x[0]).join('').slice(0,2);
+  let h='<div class="lg"><span>'+ic('shield')+'</span>SIGI</div>',g='';
+  NAV.filter(n=>n[4]()).forEach(n=>{if(n[0]!==g){g=n[0];h+=`<div class="grp">${g==='App'?'Aplicación':'Documentación del proyecto'}</div>`}h+=`<button data-v="${n[1]}">${ic(n[2])}<span>${n[3]}</span></button>`});
+  $('#side').innerHTML=h;go('inicio',true);
+}
+async function render(){
+  const v=S.view,n=NAV.find(x=>x[1]===v);$('#vtitle').textContent=n?n[3]:'';
+  try{if(!n[4]())throw 0;$('#view').innerHTML=await VIEWS[v]()}catch(e){$('#view').innerHTML='<div class="card"><h3>403 · Sin permiso</h3><p>Tu token no incluye los scopes necesarios. El backend rechazó la petición.</p></div>'}
+}
+async function go(v,first){
+  S.view=v;document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const el=$('#view');el.classList.remove('enter');await render();void el.offsetWidth;el.classList.add('enter');if(!first)window.scrollTo(0,0);
+}
+const progress=(a,b)=>`<div class="prog"><i style="width:${b?Math.round(a/b*100):0}%"></i></div>`;
+const labOK=()=>Object.values(S.labBy.despues||{}).filter(x=>x.s==='OK').length;
+
+const VIEWS={
+ /* ------------------------- APLICACIÓN ------------------------- */
+ async inicio(){
+  const u=DIR[S.uid],st=await call('GET','/estadisticas'),allS=[...new Set(Object.values(SCOPES).flat())].sort();
+  const bars=l=>l.map(([k,n])=>`<div class="bar"><span>${k.replace('_',' ')}</span><div><i style="width:${Math.max(6,n*16)}%"></i></div><b>${n}</b></div>`).join('');
+  return`<div class="hero"><h2>Hola, ${esc(u.n.split(' ')[0])}</h2><p>${DESC[u.r]}</p></div>
+  <div class="g2"><div class="card"><h3>Estadísticas · ${esc(st.body.alcance||'')}</h3>${st.body.publico?`<p>Casos registrados: <b>${st.body.total}</b><br>Casos resueltos: <b>${st.body.resueltos}</b></p><p class="mut sm" style="margin-top:.6rem">Como invitado solo ves cifras públicas.</p>`:`<p>Total: <b>${st.body.total}</b></p><div class="ct" style="margin-top:.8rem">Por estado</div>${bars(st.body.estado)}<div class="ct" style="margin-top:.8rem">Por severidad</div>${bars(st.body.sev)}`}</div>
+  <div class="card"><h3>Tus puertas (scopes del token)</h3><div class="doors">${allS.map(s=>`<div class="door ${has(s)?'a':''}">${ic(has(s)?'open':'lock')}${s}</div>`).join('')}</div>
+  <p class="mut sm" style="margin-top:.8rem">En verde, lo que incluye tu token. Aunque una puerta se vea cerrada o abierta, quien decide en cada petición es el backend.</p></div></div>`;
+ },
+ async casos(){
+  const r=await call('GET','/casos'),own=!has('casos:leer'),nuevo=has('casos:escribir')||has('casos:crear');
+  return pageHead(own?'Mis casos':'Casos de incidentes',own?'Control por propiedad: solo ves los casos que reportaste.':'',nuevo?`<button class="btn" data-a="nuevo">${ic('plus')} Reportar incidente</button>`:'')+
+  `<div class="card tw"><table><thead><tr><th>ID</th><th>Título</th><th>Severidad</th><th>Estado</th><th>Reporta</th><th></th></tr></thead><tbody>${r.body.map(k=>`<tr><td class="mono">${k.id}</td><td>${esc(k.t)}</td><td>${pill(k.sev,badge(k.sev))}</td><td>${pill(k.est.replace('_',' '),badge(k.est))}</td><td class="mono">${k.own}</td>
+  <td style="white-space:nowrap"><button class="btn sec s" data-a="ver" data-id="${k.id}">Abrir</button>${has('casos:borrar')?` <button class="btn no s" data-a="borrar" data-id="${k.id}">Borrar</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 class="mut">Sin casos.</td></tr>'}</tbody></table></div>`;
+ },
+ async usuarios(){
+  const r=await call('GET','/usuarios');
+  return pageHead('Usuarios del directorio','Fuente única de identidades: LDAP/AD. Cada usuario pertenece a un grupo GRP_<ÁREA>_<ROL> que Keycloak mapea al rol de la aplicación.')+
+  `<div class="card tw"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>OU</th><th>Grupo</th><th>Rol</th><th>TOTP</th><th>Estado</th><th></th></tr></thead><tbody>${r.body.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.n)}</td><td class="mono">ou=${u.ou}</td><td class="mono">${u.g}</td><td class="mono">${u.r}</td><td>${u.mfa?pill('sí','ok'):pill('no','mut')}</td><td>${u.svc?pill('servicio · sin login','al'):u.bloq?pill('bloqueado','no'):pill('activo','ok')}</td><td>${has('usuarios:admin')&&u.bloq?`<button class="btn s" data-a="unlock" data-id="${u.id}">Desbloquear</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ },
+ async auditoria(){
+  const r=await call('GET','/auditoria');
+  return pageHead('Registros de auditoría','Trazabilidad: quién hizo qué, qué se permitió y qué se denegó.',`<button class="btn sec s" data-a="recargar">Actualizar</button>`)+
+  `<div class="card tw"><table><thead><tr><th>Hora</th><th>Actor</th><th>Evento</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody>${r.body.map(a=>`<tr><td class="mono">${a.t}</td><td class="mono">${esc(a.u)}</td><td class="mono">${esc(a.ev)}</td><td>${pill(a.res,a.res==='ALLOW'?'ok':'no')}</td><td>${esc(a.det)}</td></tr>`).join('')}</tbody></table></div>`;
+ },
+ async config(){
+  const r=await call('GET','/config');
+  return pageHead('Configuración del sistema','Los límites se validan en el backend: el token vive entre 5 y 15 minutos.')+
+  `<div class="card" style="max-width:30rem"><label>Vida del access token (minutos, 5–15)</label><input id="cT" type="number" value="${r.body.tokenMin}"><label>Intentos antes de bloquear</label><input id="cI" type="number" value="${r.body.maxIntentos}"><label>Duración del bloqueo (segundos)</label><input id="cB" type="number" value="${r.body.bloqueoSeg}"><button class="btn" style="margin-top:1.1rem" data-a="guardarcfg">Guardar</button></div>`;
+ },
+ async sesion(){
+  const t=S.tok,red=x=>x.slice(0,18)+'…[redactado]…'+x.slice(-5);
+  return pageHead('Mi sesión','Tu token, cómo llegaste aquí y tu contraseña.',`<button class="btn sec s" data-a="refrescar">Renovar token</button><button class="btn no s" data-a="salir">Cerrar sesión</button>`)+
+  `<div class="g2"><div class="card"><h3>Access token (decodificado)</h3><pre>${esc(JSON.stringify(S.claims,null,2))}</pre><p class="mut mono" style="margin-top:.6rem;font-size:.72rem">${red(t.access)}</p></div>
+  <div class="stack"><div class="card"><h3>Cómo llegaste aquí (OIDC + PKCE)</h3><div class="flow"><ol style="max-height:16rem">${S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('')}</ol></div><p class="mut sm" style="margin-top:.6rem">Refresh token con rotación: cada renovación invalida el anterior. Al cerrar sesión se revoca en el IdP y en la app.</p></div>
+  <div class="card"><h3>Cambiar contraseña</h3><label>Actual</label><input id="pA" type="password"><label>Nueva (mínimo 12 caracteres)</label><input id="pN" type="password"><button class="btn" style="margin-top:1rem" data-a="clave">Cambiar</button><p class="mut sm" style="margin-top:.6rem">Política NIST 800-63B: 12+ caracteres, sin reutilizar las últimas 5, bloqueo temporal tras 5 intentos fallidos.</p></div></div></div>`;
+ },
+
+ /* ------------------------- PROYECTO ------------------------- */
+ async mapa(){
+  const ent=ENTR.filter(e=>getP('ent.'+e[0])==='entregado').length,fas=FASES.filter((_,i)=>getP('fase.'+i)).length;
+  const MAPA=[['6 · Nomenclatura','Nomenclatura','Que todo objeto (usuario, grupo, rol, cliente, scope) tenga un nombre predecible, sin ambigüedades y sin usar correos como identificador.'],['7.1 · Arquitectura','Arquitectura y requisitos','Entender qué componente hace qué y por dónde viaja el token. Incluye la lista de requisitos obligatorios 7.2 comprobada en vivo.'],['7.2 · Autenticación','Login + Mi sesión','Demostrar OIDC con PKCE, TOTP, bloqueo tras 5 fallos, tokens cortos con rotación y cierre de sesión que revoca.'],['8 · Autorización','Matriz de roles + vistas de la app','Cada rol ve y hace solo lo necesario (mínimo privilegio); la API niega por defecto y comprueba propiedad.'],['9 y 12 · Pruebas','Pruebas de seguridad','Probar con casos positivos y negativos, mostrar el antes/después y registrar hallazgos de OWASP ZAP y Wireshark.'],['10 y 11 · Plan','Entregables y fases','Llevar el avance semana a semana, el registro del equipo, los requisitos mínimos y el guion de la sustentación.'],['12 · Evaluación','Rúbrica','Calcular tu nota estimada con los pesos oficiales y ver qué exige cada criterio.'],['5.1 · Herramientas','Herramientas','Justificar cada herramienta (licencia, costo, compatibilidad, alternativas, fuentes).'],['13–15 · Informe','Informe','Redactar el resumen, las 5 reflexiones, la declaración de IA, y exportar la base del informe con referencias.']];
+  const minReq=[['Nomenclatura aplicada en todos los objetos',true],['Autenticación OIDC/OAuth 2.0 con PKCE, sin flujos inseguros',true],['Directorio integrado como fuente de usuarios y grupos','real'],['Matriz aplicada en el backend con ≥10 casos de prueba ejecutados',labOK()>=10],['Informe, código y demostración entregados en las fechas',ent===6]];
+  return pageHead('Objetivo y mapa del proyecto','Qué se construye, para qué sirve cada parte y dónde está en esta aplicación.')+
+  `<div class="hero"><h2>Objetivo</h2><p>Construir un sistema en el que una aplicación propia <b>identifique</b> a sus usuarios, los <b>autentique</b> contra un directorio mediante OpenID Connect (Authorization Code + PKCE, con segundo factor) y <b>autorice</b> cada operación según una matriz de roles, verificándolo en el backend con pruebas positivas y negativas. Se entrega con informe, código y una demostración en vivo.</p></div>
+  <div class="g3"><div class="card kpi"><b>${labOK()}/12</b><span>pruebas automáticas superadas</span>${progress(labOK(),12)}</div><div class="card kpi"><b>${ent}/6</b><span>entregables listos</span>${progress(ent,6)}</div><div class="card kpi"><b>${fas}/7</b><span>fases completadas</span>${progress(fas,7)}</div></div>
+  <div class="card tw"><h3>${ic('target')} Estructura: sección de la guía → dónde está → para qué sirve</h3><table class="mapt"><thead><tr><th>Sección</th><th>En la app</th><th>Para qué sirve</th></tr></thead><tbody>${MAPA.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>Requisitos mínimos para aprobar (sección 11)</h3>${minReq.map(([t,v])=>`<div class="chk p"><span>${v===true?pill('OK','ok'):v===false?pill('Falta','no'):pill('Versión real','al')}</span><span>${t}</span></div>`).join('')}</div>`;
+ },
+ async arq(){
+  const items=REQ72(),k={ok:['Cumple','ok'],prueba:['Ejecuta pruebas','al'],real:['En la versión real','al'],al:['Revisar','al'],no:['Falta','no']};
+  return pageHead('Arquitectura y requisitos obligatorios','Sección 7: componentes, secuencia Authorization Code + PKCE y requisitos 7.2.')+
+  `<div class="card"><h3>${ic('network')} Componentes (7.1)</h3><svg class="dg" viewBox="0 0 820 290" width="100%" role="img" aria-label="Arquitectura de referencia">
+   <rect class="n" x="15" y="115" width="130" height="60" rx="10"/><text class="t" x="80" y="141" text-anchor="middle">Navegador</text><text class="e" x="80" y="158" text-anchor="middle">usuario</text>
+   <rect class="n" x="235" y="115" width="140" height="60" rx="10"/><text class="t" x="305" y="141" text-anchor="middle">App SIGI</text><text class="e" x="305" y="158" text-anchor="middle">cliente OIDC (PHP)</text>
+   <rect class="n" x="455" y="30" width="150" height="62" rx="10"/><text class="t" x="530" y="56" text-anchor="middle">Keycloak</text><text class="e" x="530" y="73" text-anchor="middle">IdP · proyecto-accesos</text>
+   <rect class="n" x="695" y="30" width="120" height="62" rx="10"/><text class="t" x="755" y="56" text-anchor="middle">Directorio</text><text class="e" x="755" y="73" text-anchor="middle">Samba AD / LDAP</text>
+   <rect class="n" x="455" y="205" width="150" height="62" rx="10"/><text class="t" x="530" y="231" text-anchor="middle">API protegida</text><text class="e" x="530" y="248" text-anchor="middle">valida token y roles</text>
+   <path class="l" marker-end="url(#ar)" d="M145 145H235"/><text class="e" x="190" y="170" text-anchor="middle">1 pide /casos</text>
+   <path class="l" marker-end="url(#ar)" d="M320 115L455 62"/><text class="e" x="318" y="98" text-anchor="end">2 redirect + S256</text>
+   <path class="l" marker-end="url(#ar)" d="M605 61H695"/><text class="e" x="650" y="52" text-anchor="middle">3 LDAP + TOTP</text>
+   <path class="l d" marker-end="url(#ar)" d="M455 40C330 -5 90 5 80 115"/><text class="e" x="235" y="46" text-anchor="middle">4 code → redirect_uri</text>
+   <path class="l" marker-end="url(#ar)" d="M375 160L455 215"/><text class="e" x="372" y="205" text-anchor="end">6 Bearer token</text>
+   <path class="l d" marker-end="url(#ar)" d="M530 205V92"/><text class="e" x="540" y="150">JWKS (firma)</text>
+  </svg><p class="mut sm">5. La app canjea el código por tokens enviando el <code>code_verifier</code> y valida el ID token (iss, aud, exp, nonce, firma). La API valida firma (JWKS), iss, aud, exp y scopes antes de responder.</p></div>
+  <div class="g2"><div class="card"><h3>Requisitos obligatorios (7.2)</h3>${items.map(([t,s,d])=>`<div class="chk p"><span>${pill(...k[s])}</span><span><b>${t}</b><br><span class="mut sm">${d}</span></span></div>`).join('')}</div>
+  <div class="card"><h3>Configuración del IdP simulado</h3><table><tbody><tr><td>Realm</td><td class="mono">proyecto-accesos</td></tr><tr><td>Cliente</td><td class="mono">${CLIENT} <span class="mut">(también cli-sigi-qa, cli-sigi-prod)</span></td></tr><tr><td>Flujo</td><td>Authorization Code + PKCE (S256) ${pill('Implicit: apagado','ok')} ${pill('Password: apagado','ok')}</td></tr><tr><td>redirect_uri</td><td class="mono">${REDIRECT}</td></tr><tr><td>Access token</td><td>${DB.cfg.tokenMin} min · refresh con rotación</td></tr><tr><td>TOTP</td><td>obligatorio ADMIN y AUDITOR</td></tr><tr><td>Federación</td><td>LDAP/AD · grupo GRP_* → ROL_*</td></tr></tbody></table>
+  <div class="ct" style="margin-top:1rem">Mapeo grupo → rol</div><table><tbody>${ROLES.map(r=>{const g=Object.values(DIR).find(u=>u.r===r);return`<tr><td class="mono">${g.g}</td><td class="mono">${r}</td></tr>`}).join('')}</tbody></table></div></div>`;
+ },
+ async nomen(){
+  const reglas=pill('minúsculas','mut')+' '+pill('sin acentos','mut')+' '+pill('sin espacios','mut')+' '+pill('sin caracteres especiales','mut');
+  const lista=[...Object.keys(DIR).map(u=>['Usuario/servicio',u]),...[...new Set(Object.values(DIR).map(u=>u.g))].map(g=>['Grupo',g]),...ROLES.map(r=>['Rol',r]),['Cliente',CLIENT],...[...new Set(Object.values(SCOPES).flat())].map(s=>['Scope',s])];
+  const chk=(t,n)=>{const f=t==='Usuario/servicio'?(n.startsWith('svc-')?NOMEN[1][4]:NOMEN[0][4]):t==='Grupo'?NOMEN[2][4]:t==='Rol'?NOMEN[3][4]:t==='Cliente'?NOMEN[4][4]:NOMEN[5][4];return f.test(n)};
+  return pageHead('Nomenclatura de identificación','Sección 6: reglas generales '+'')+`<div style="margin:-.5rem 0 1rem">${reglas}</div>
+  <div class="card tw"><table><thead><tr><th>Elemento</th><th>Formato</th><th>Ejemplo</th><th>Regla</th></tr></thead><tbody>${NOMEN.map(n=>`<tr><td><b>${n[0]}</b></td><td class="mono">${n[1]}</td><td class="mono">${n[2]}</td><td>${n[3]}</td></tr>`).join('')}</tbody></table></div>
+  <div class="g2"><div class="card"><h3>Validador</h3><label>Tipo</label><select id="nvT">${NOMEN.map((n,i)=>`<option value="${i}">${n[0]}</option>`).join('')}</select><label>Nombre a validar</label><input id="nvN" placeholder="perez.juan"><div id="nvR" style="margin-top:.8rem"></div></div>
+  <div class="card"><h3>Objetos de este proyecto</h3><p class="mut sm" style="margin-bottom:.6rem">Comprobación automática de que todos los objetos del prototipo cumplen la convención: ${lista.filter(([t,n])=>chk(t,n)).length}/${lista.length}.</p><div style="max-height:15rem;overflow:auto">${lista.map(([t,n])=>`<div class="chk" style="grid-template-columns:5.5rem 1fr auto;padding:.3rem 0"><span class="mut sm">${t}</span><span class="mono sm">${n}</span><span>${chk(t,n)?pill('OK','ok'):pill('Revisar','no')}</span></div>`).join('')}</div>
+  <p class="mut sm" style="margin-top:.6rem">Los scopes <code>casos:crear</code> y <code>estadisticas:publicas</code> salen de la tabla 8.2 de la guía, aunque la regla general lista solo leer/escribir/borrar/admin; conviene confirmarlo con la profesora.</p></div></div>`;
+ },
+ async matriz(){
+  const pr=S.probe;
+  return pageHead('Matriz de roles y permisos','Sección 8: mínimo privilegio y denegar por defecto. C crear · R leer · U actualizar · D borrar · * solo lo propio · — sin acceso.')+
+  `<div class="card tw"><h3>8.1 Matriz de roles</h3><table><thead><tr><th>Recurso</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${MATRIZ.map(([n,v])=>`<tr><td><b>${n}</b></td>${v.map(x=>`<td>${x==='—'?pill('—','no'):x.includes('*')||x.includes('pub')?pill(x,'al'):pill(x,'ok')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="card tw"><h3>8.2 Scopes por rol y justificación del mínimo privilegio</h3><table><thead><tr><th>Rol</th><th>Necesidad funcional</th><th>Scopes asignados</th><th>Justificación</th></tr></thead><tbody>${ROLES.map(r=>`<tr><td class="mono">${r}</td><td>${JUST[r][0]}</td><td>${SCOPES[r].map(s=>`<code>${s}</code>`).join(' ')}</td><td>${JUST[r][1]}</td></tr>`).join('')}</tbody></table>
+  <p class="mut sm" style="margin-top:.6rem">Para cubrir la matriz 8.1 se añadieron a los scopes de la tabla 8.2: <code>usuarios:leer</code> (analista y auditor), <code>comentarios:escribir</code> y <code>estadisticas:leer</code> (admin) y <code>estadisticas:leer_propios</code> (usuario). Asignación: grupo GRP_* → rol ROL_* → claim del token; el backend no confía en el rol que envía el cliente.</p></div>
+  <div class="card tw"><h3>Comprobación contra la API real del prototipo</h3><button class="btn" data-a="probe" style="margin-bottom:.8rem">${ic('check')} Probar cada rol en cada endpoint</button>${pr?`<table><thead><tr><th>Endpoint</th>${ROLES.map(r=>`<th>${r}</th>`).join('')}</tr></thead><tbody>${pr.map(([e,c])=>`<tr><td class="mono">${e}</td>${c.map(x=>`<td>${x?pill('permitido','ok'):pill('denegado','no')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut sm">Lanza peticiones reales con el token de cada rol y muestra qué decide el backend (403 = denegado).</p>'}</div>`;
+ },
+ async pruebas(){
+  const A=S.labBy.antes||{},D=S.labBy.despues||{},cell=r=>r?`${pill(r.s,r.s==='OK'?'ok':r.s==='MANUAL'?'al':'no')}<br><span class="mono sm mut">${esc(r.h)}</span>`:'<span class="mut">—</span>';
+  const z=PR.zap;
+  return pageHead('Pruebas de seguridad','Secciones 9 y 12: casos positivos y negativos, antes/después, ZAP y Wireshark.',`<button class="btn" data-a="correr">${ic('flask')} Ejecutar todas</button><button class="btn sec" data-a="antesdespues">Demostrar antes / después</button>${S.labBy.despues?`<button class="btn sec" data-a="copiar">${ic('download')} Copiar tabla (Markdown)</button>`:''}`)+
+  `<div class="card"><h3>Casos de aceptación CP-01 a CP-12</h3><p class="mut sm" style="margin-bottom:.8rem">«Antes» ejecuta las pruebas con un backend que solo autoriza en la interfaz (modo inseguro, solo demostración). «Después» las ejecuta con el backend real. El botón de abajo hace las dos corridas y deja la app en modo seguro.</p>
+  <div class="tw"><table><thead><tr><th>ID</th><th>Caso</th><th>Esperado</th><th>Antes (inseguro)</th><th>Después (seguro)</th></tr></thead><tbody>${TESTS.map(t=>`<tr><td class="mono" style="white-space:nowrap">${t.id}</td><td><b>${t.c}</b><br><span class="mut sm">${t.a}</span></td><td class="mono sm">${t.e}</td><td>${cell(A[t.id])}</td><td>${cell(D[t.id])}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="g2"><div class="card"><h3>Hallazgos de OWASP ZAP (antes → después)</h3>
+   <p class="mut sm" style="margin-bottom:.6rem">Ejecuta ZAP sobre la versión real, registra aquí cada hallazgo y su remediación. Revisa en especial: IDOR/BOLA, cabeceras de seguridad (CSP, X-Frame-Options), cookies Secure/HttpOnly y mensajes de error que revelen datos.</p>
+   <div class="tw"><table><thead><tr><th>Hallazgo</th><th>Riesgo</th><th>Antes</th><th>Después</th><th>Estado</th><th></th></tr></thead><tbody>${z.map((h,i)=>`<tr><td>${esc(h.h)}</td><td>${esc(h.r)}</td><td>${esc(h.a)}</td><td>${esc(h.d)}</td><td>${pill(h.e,h.e==='Remediado'?'ok':'al')}</td><td><button class="btn sec s" data-a="zdel" data-i="${i}">Quitar</button></td></tr>`).join('')||'<tr><td colspan=6 class="mut">Aún no hay hallazgos registrados.</td></tr>'}</tbody></table></div>
+   <div class="g2" style="margin-top:.8rem;gap:.5rem"><input id="zH" placeholder="Hallazgo (ej. falta cabecera CSP)"><select id="zR"><option>Alto</option><option>Medio</option><option>Bajo</option><option>Informativo</option></select><input id="zA" placeholder="Antes (evidencia)"><input id="zD" placeholder="Después (corrección)"><select id="zE"><option>Abierto</option><option>Remediado</option></select><button class="btn" data-a="zadd">${ic('plus')} Agregar</button></div></div>
+  <div class="stack"><div class="card"><h3>CP-10 · Wireshark sobre HTTPS</h3><p class="mut sm">Captura el login en la versión real y comprueba que no aparezcan contraseñas ni tokens en texto plano.</p><div class="chk" style="grid-template-columns:1.4rem 1fr"><input type="checkbox" data-bind="wire.ok" ${PR.wire.ok?'checked':''}><span>Verificado con captura de Wireshark</span></div><label>Nota / nombre del archivo de evidencia</label><input data-bind="wire.nota" value="${esc(PR.wire.nota)}"></div>
+  <div class="card"><h3>Probar a mano (saltándote la interfaz)</h3><div style="display:grid;grid-template-columns:6rem 1fr;gap:.5rem"><select id="mM"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="mP" value="/config"></div><div style="display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-top:.5rem"><select id="mT"><option value="mio">Mi token</option><option value="no">Sin token</option><option value="exp">Token expirado</option><option value="firma">Firma alterada</option></select><button class="btn" data-a="enviar">Enviar</button></div><pre id="mR" style="margin-top:.7rem">GET /config con un rol que no sea admin: el backend responde 403 aunque la interfaz no muestre el botón.</pre></div></div></div>`;
+ },
+ async entregas(){
+  const n=ENTR.filter(e=>getP('ent.'+e[0])==='entregado').length;
+  return pageHead('Entregables, fases y sustentación','Secciones 10 y 11. Todo se guarda en este navegador.')+
+  `<div class="g2"><div class="card"><h3>Registro del equipo (primera evidencia)</h3><label>Integrantes (máx. 5)</label><textarea data-bind="equipo" placeholder="Apellido, Nombre — uno por línea">${esc(PR.equipo)}</textarea><label>Enlace al repositorio (público o compartido con la docente)</label><input data-bind="repo" value="${esc(PR.repo)}" placeholder="https://github.com/…"><p class="mut sm" style="margin-top:.7rem">Los entregables E1–E6 se suben en un único PDF con el enlace al repositorio. No incluyas contraseñas, secretos ni tokens completos (redáctalos) y declara el uso de IA.</p></div>
+  <div class="card"><h3>Cronograma · ${n}/6 entregados</h3>${progress(n,6)}${ENTR.map(e=>`<div class="chk" style="grid-template-columns:2.4rem 1fr 8.5rem"><b class="mono">${e[0]}</b><span><b>${e[1]}</b> <span class="mut sm">· ${e[2]}</span><br><span class="mut sm">${e[3]}</span></span><select data-bind="ent.${e[0]}" data-re="1">${['pendiente','en curso','entregado'].map(o=>`<option ${getP('ent.'+e[0],'pendiente')===o?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div></div>
+  <div class="g2"><div class="card"><h3>Fases del procedimiento</h3>${FASES.map((f,i)=>`<div class="chk" style="grid-template-columns:1.4rem 1fr"><input type="checkbox" data-bind="fase.${i}" data-re="1" ${getP('fase.'+i)?'checked':''}><span><b>Fase ${i+1}.</b> ${f}</span></div>`).join('')}</div>
+  <div class="card"><h3>Guion de la sustentación (30 min + 5 de preguntas)</h3>${GUION.map((f,i)=>`<div class="chk" style="grid-template-columns:1.4rem 1fr"><input type="checkbox" data-bind="guion.${i}" ${getP('guion.'+i)?'checked':''}><span>${f}</span></div>`).join('')}<p class="mut sm" style="margin-top:.7rem">La sustentación es individual y tiene calificación independiente: la nota final es el promedio del trabajo escrito y la sustentación.</p></div></div>`;
+ },
+ async rubrica(){
+  const tot=RUB.reduce((s,[,w],i)=>s+w*(NIV.find(x=>x[0]===getP('rub.'+i,'Excelente'))?.[1]??1),0);
+  return pageHead('Rúbrica de evaluación','Sección 12: autoevalúate. Aprobado con 71 puntos o más.')+
+  `<div class="g3"><div class="card kpi"><b>${tot.toFixed(1)}</b><span>puntos estimados de 100</span>${progress(tot,100)}</div><div class="card kpi"><b>${tot>=71?'Aprobado':'Por debajo de 71'}</b><span>${tot>=71?'cumples el mínimo':'revisa los criterios más bajos'}</span></div></div>
+  <div class="card tw"><table><thead><tr><th>Criterio</th><th>Peso</th><th>Qué exige el nivel «Excelente»</th><th>Tu nivel</th></tr></thead><tbody>${RUB.map(([c,w,d],i)=>`<tr><td><b>${c}</b></td><td>${w}%</td><td class="sm">${d}</td><td><select data-bind="rub.${i}" data-re="1">${NIV.map(x=>`<option ${getP('rub.'+i,'Excelente')===x[0]?'selected':''}>${x[0]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>
+  <p class="mut sm" style="margin-top:.6rem">Excelente = 100% del peso · Satisfactorio = 75% · En desarrollo = 50% · No logrado = 0%. Nota: en la guía, la tabla de ponderación (12.1) y la de desempeño (12.2) difieren en dos pesos (autorización 20 vs 25 e informe 10 vs 5); aquí se usan los de 12.1, que suman 100.</p></div>`;
+ },
+ async herr(){
+  return pageHead('Herramientas y justificación','Sección 5.1: licencia, costo, compatibilidad, alternativas evaluadas y fuentes.')+
+  `<div class="card tw"><table><thead><tr><th>Herramienta</th><th>Función</th><th>Licencia / costo</th><th>Justificación</th><th>Alternativas</th><th>Fuente</th></tr></thead><tbody>${HERR.map(h=>`<tr><td><b>${h[0]}</b></td><td>${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td><td>${h[4]}</td><td class="mono sm">${h[5]}</td></tr>`).join('')}</tbody></table>
+  <p class="mut sm" style="margin-top:.6rem">La fila de PHP es una propuesta: si el equipo decide otra pila, hay que justificarla con los mismos criterios. Verifica las licencias y versiones vigentes antes de entregar.</p></div>`;
+ },
+ async informe(){
+  const wc=t=>(t.trim().match(/\S+/g)||[]).length,w=wc(PR.resumen);
+  return pageHead('Informe final','Secciones 13 a 15: estructura, reflexión, declaración de IA y referencias.',`<button class="btn" data-a="exportar">${ic('download')} Exportar base del informe (.md)</button>`)+
+  `<div class="g2"><div class="card"><h3>Estructura requerida (sección 14)</h3>${INFORME.map((s,i)=>`<div class="chk" style="grid-template-columns:1.4rem 1fr"><input type="checkbox" data-bind="inf.${i}" ${getP('inf.'+i)?'checked':''}><span>${s}</span></div>`).join('')}</div>
+  <div class="stack"><div class="card"><h3>Resumen · <span id="wc" class="${w>200?'sev-alta':''}">${w}/200 palabras</span></h3><textarea data-bind="resumen" data-wc="1" rows="7" placeholder="Explica de forma general el contenido del documento.">${esc(PR.resumen)}</textarea></div>
+  <div class="card"><h3>Declaración de uso de IA (obligatoria)</h3><textarea data-bind="ia" rows="5">${esc(PR.ia)}</textarea></div></div></div>
+  <div class="card"><h3>Consideraciones finales: preguntas de reflexión</h3>${REFL.map((q,i)=>`<label style="text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--ink)">${i+1}. ${q}</label><textarea data-bind="refl.${i}" rows="3">${esc(getP('refl.'+i))}</textarea>`).join('')}</div>
+  <div class="card"><h3>Referencias sugeridas (sección 15)</h3><ol style="margin:0;padding-left:1.2rem" class="sm">${REFS.map(r=>`<li style="margin:.3rem 0">${r}</li>`).join('')}</ol></div>`;
+ }
+};
+
+/* ---- Pruebas de aceptación (sección 12) ---- */
+const tk=async(u,ttl)=>(await issueTokens(u,'lab',ttl)).access;
+const TESTS=[
+ {id:'CP-01',c:'Inicio de sesión correcto con MFA',a:'ROL_ANALISTA · login OIDC + TOTP',e:'Acceso; token con ROL_ANALISTA',run:async()=>{const ok=checkCreds('perez.juan',PW).r==='ok';const v=await verifyJwt(await tk('perez.juan'),{aud:CLIENT});return{h:'200 · roles '+v.claims?.roles,ok:ok&&v.claims.roles[0]==='ROL_ANALISTA'}}},
+ {id:'CP-02',c:'Cinco contraseñas incorrectas seguidas',a:'cualquiera · login con clave errónea',e:'Cuenta bloqueada + evento en auditoría',run:async()=>{let r;for(let i=0;i<DB.cfg.maxIntentos;i++)r=checkCreds('diaz.pedro','mala');const ok=r.r==='locked'&&DB.audit.some(a=>a.ev==='LOCKOUT'&&a.u==='diaz.pedro');delete DB.locked['diaz.pedro'];DB.fails['diaz.pedro']=0;return{h:ok?'bloqueada + auditada':'sin bloqueo',ok}}},
+ {id:'CP-03',c:'Access token expirado',a:'GET /casos',e:'401',run:async()=>{const r=await api('GET','/casos',await tk('perez.juan',-30));return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-04',c:'Token con firma alterada',a:'GET /casos',e:'401',run:async()=>{const t=(await tk('ruiz.ana')).split('.');t[1]=b64u(enc.encode(JSON.stringify({...JSON.parse(unb64u(t[1])),scope:'casos:borrar casos:leer'})));const r=await api('GET','/casos',t.join('.'));return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-05',c:'Usuario intenta borrar un caso',a:'ROL_USUARIO · DELETE /casos/INC-001',e:'403',run:async()=>{const r=await api('DELETE','/casos/INC-001',await tk('ruiz.ana'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-06',c:'Usuario consulta un caso ajeno',a:'ROL_USUARIO · GET /casos/INC-002',e:'403 o 404, sin revelar contenido',run:async()=>{const r=await api('GET','/casos/INC-002',await tk('ruiz.ana'));return{h:r.status+' '+(r.body.t?'revela el caso':JSON.stringify(r.body)),ok:[403,404].includes(r.status)&&!r.body.t}}},
+ {id:'CP-07',c:'Auditor intenta modificar un caso',a:'ROL_AUDITOR · PUT /casos/INC-001',e:'403',run:async()=>{const r=await api('PUT','/casos/INC-001',await tk('castro.eva'),{est:'resuelto'});return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-08',c:'Analista accede a la configuración',a:'ROL_ANALISTA · GET /config',e:'403',run:async()=>{const r=await api('GET','/config',await tk('perez.juan'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-09',c:'redirect_uri no registrada',a:'cliente · login con redirect alterado',e:'Keycloak rechaza la solicitud',run:async()=>{const r=authorize('https://malo.local/cb');return{h:r.status+' '+r.error,ok:r.status===400}}},
+ {id:'CP-10',c:'Captura del tráfico de login',a:'Wireshark sobre HTTPS',e:'Sin contraseñas ni tokens en claro',run:async()=>({h:PR.wire.ok?'verificado (ver nota)':'evidencia externa pendiente',manual:!PR.wire.ok,ok:PR.wire.ok})},
+ {id:'CP-11',c:'Petición sin token',a:'GET /casos',e:'401',run:async()=>{const r=await api('GET','/casos','');return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-12',c:'Invitado salta la interfaz y pide usuarios',a:'ROL_INVITADO · GET /usuarios',e:'403',run:async()=>{const r=await api('GET','/usuarios',await tk('mora.carlos'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+];
+async function correr(){
+  const snap=JSON.stringify(DB.casos),res={};
+  for(const t of TESTS){try{const r=await t.run();res[t.id]={h:r.h,s:r.manual?'MANUAL':r.ok?'OK':'FALLA'}}catch(e){res[t.id]={h:String(e),s:'FALLA'}}}
+  DB.casos=JSON.parse(snap);return res;           // las pruebas no deben dejar cambios en los datos
+}
+function setVuln(on){DB.vuln=on;const b=$('#vuln');b.hidden=!on;b.innerHTML=on?ic('lock')+' MODO INSEGURO (demostración): el backend confía en la interfaz. Desactívalo con «Demostrar antes / después» o recargando.':''}
+async function antesDespues(){
+  setVuln(true);audit(S.uid,'MODO_INSEGURO','ALLOW','prueba «antes»');S.labBy.antes=await correr();
+  setVuln(false);audit(S.uid,'MODO_SEGURO','ALLOW','prueba «después»');S.labBy.despues=await correr();
+}
+async function probarMatriz(){
+  const por={ROL_ADMIN:'gomez.luis',ROL_ANALISTA:'perez.juan',ROL_AUDITOR:'castro.eva',ROL_USUARIO:'ruiz.ana',ROL_INVITADO:'mora.carlos'};
+  const EP=[['GET','/usuarios'],['GET','/casos'],['POST','/casos',{t:'prueba de matriz'}],['PUT','/casos/INC-001',{est:'abierto'}],['DELETE','/casos/INC-999'],['GET','/auditoria'],['GET','/config'],['PUT','/config',{tokenMin:5}],['GET','/estadisticas']];
+  const snap=JSON.stringify(DB.casos),out=[];
+  for(const [m,p,b] of EP){const row=[];for(const r of ROLES){const x=await api(m,p,await tk(por[r]),b);row.push(x.status!==403&&x.status!==401)}out.push([m+' '+p,row])}
+  DB.casos=JSON.parse(snap);S.probe=out;
+}
+function informeMd(){
+  const L=S.labBy.despues,tabla=L?'| ID | Caso | Esperado | Obtenido | Estado |\n|---|---|---|---|---|\n'+TESTS.map(t=>`| ${t.id} | ${t.c} | ${t.e} | ${L[t.id].h} | ${L[t.id].s} |`).join('\n'):'(Ejecuta las pruebas en la app para generar esta tabla)';
+  return`# Proyecto final · Seguridad en accesos (SIGI)\n\n**Equipo:**\n${PR.equipo||'(pendiente)'}\n\n**Repositorio:** ${PR.repo||'(pendiente)'}\n\n## Resumen\n${PR.resumen||'(pendiente, máx. 200 palabras)'}\n\n## Nomenclatura\n${NOMEN.map(n=>`- ${n[0]}: \`${n[1]}\` (ej. \`${n[2]}\`). ${n[3]}`).join('\n')}\n\n## Matriz de roles (8.1)\n| Recurso | ${ROLES.join(' | ')} |\n|---|${ROLES.map(()=>'---').join('|')}|\n${MATRIZ.map(([n,v])=>`| ${n} | ${v.join(' | ')} |`).join('\n')}\n\n## Scopes y justificación (8.2)\n${ROLES.map(r=>`- **${r}**: ${SCOPES[r].join(', ')}. ${JUST[r][1]}`).join('\n')}\n\n## Pruebas (sección 12)\n${tabla}\n\n## Hallazgos de seguridad\n${PR.zap.length?'| Hallazgo | Riesgo | Antes | Después | Estado |\n|---|---|---|---|---|\n'+PR.zap.map(h=>`| ${h.h} | ${h.r} | ${h.a} | ${h.d} | ${h.e} |`).join('\n'):'(sin registrar)'}\n\n## Consideraciones finales\n${REFL.map((q,i)=>`**${q}**\n${getP('refl.'+i)||'(pendiente)'}\n`).join('\n')}\n## Uso de IA\n${PR.ia}\n\n## Referencias\n${REFS.map(r=>'- '+r).join('\n')}\n`;
+}
+
+/* ---- Eventos ---- */
+$('#fCred').onsubmit=async e=>{e.preventDefault();$('#lerr').innerHTML='';$('#bLogin').disabled=true;const r=await loginStart($('#u').value.trim().toLowerCase(),$('#p').value);$('#bLogin').disabled=false;
+  if(r.err)$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;else if(r.mfa){$('#fCred').hidden=true;$('#fMfa').hidden=false;$('#c').value='';$('#c').focus()}else enterApp()};
+$('#fMfa').onsubmit=async e=>{e.preventDefault();$('#lerr').innerHTML='';const r=await loginMfa($('#c').value.trim());if(r.err){$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;if(r.back)volverCred()}else enterApp()};
+function volverCred(){pend=null;$('#fMfa').hidden=true;$('#fCred').hidden=false;$('#p').value=''}
+$('#bBack').onclick=volverCred;
+$('#chips').innerHTML=Object.entries(DIR).filter(([,d])=>!d.svc).map(([u,d])=>`<button type="button" data-u="${u}" title="${d.r}">${u}</button>`).join('');
+$('#chips').onclick=e=>{const u=e.target.dataset.u;if(u){$('#u').value=u;$('#p').value=getPw(u);$('#fCred').hidden=false;$('#fMfa').hidden=true}};
+$('#side').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('#bOut').onclick=salir;
+function salir(){
+  if(S.tok){DB.refresh.delete(S.tok.refresh);audit(S.uid,'LOGOUT','ALLOW','sesión revocada en IdP y app')}
+  S.uid=S.tok=S.claims=null;S.probe=null;document.body.classList.remove('in');
+  $('#lerr').innerHTML='<div class="err ok">Sesión cerrada y revocada en Keycloak y en la aplicación.</div>';volverCred();$('#u').value='';$('#p').value='';S.flow=[];$('#flowLog').innerHTML='<li>Aún no has iniciado sesión.</li>';
+}
+document.addEventListener('input',e=>{const el=e.target.closest('[data-bind]');if(!el||el.type==='checkbox'||el.tagName==='SELECT')return;setP(el.dataset.bind,el.value);
+  if(el.dataset.wc){const n=(el.value.trim().match(/\S+/g)||[]).length,w=$('#wc');w.textContent=n+'/200 palabras';w.className=n>200?'sev-alta':''}});
+document.addEventListener('change',async e=>{const el=e.target.closest('[data-bind]');if(!el)return;setP(el.dataset.bind,el.type==='checkbox'?el.checked:el.value);if(el.dataset.re)await render()});
+document.addEventListener('input',e=>{if(e.target.id==='nvN'||e.target.id==='nvT'){const n=NOMEN[+$('#nvT').value],v=$('#nvN').value;$('#nvR').innerHTML=!v?'':n[4].test(v)?pill('Cumple la convención','ok'):pill('No cumple. Formato: '+n[1],'no')}});
+document.addEventListener('change',e=>{if(e.target.id==='nvT')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='nuevo')modal(`<h3 style="margin-bottom:.5rem">Reportar incidente</h3><label>Título</label><input id="nT" maxlength="120"><label>Descripción</label><textarea id="nD" rows="3"></textarea><label>Severidad</label><select id="nS"><option>baja</option><option selected>media</option><option>alta</option><option>critica</option></select><div style="margin-top:1.1rem;display:flex;gap:.5rem"><button class="btn" data-a="crear">Crear</button><button class="btn sec" data-a="cerrar">Cancelar</button></div>`);
+  if(a==='cerrar')closeM();
+  if(a==='crear'){const r=await call('POST','/casos',{t:$('#nT').value.trim(),d:$('#nD').value,sev:$('#nS').value});toast(r,r.status===201?'Caso creado':'');if(r.status===201){closeM();render()}}
+  if(a==='ver'){const r=await call('GET','/casos/'+id);if(r.status!==200)return toast(r);const k=r.body;
+    modal(`<h3 style="margin-bottom:.3rem">${k.id} · ${esc(k.t)}</h3><p class="mut">${esc(k.d)}</p><p style="margin:.7rem 0">${pill(k.sev,badge(k.sev))} ${pill(k.est.replace('_',' '),badge(k.est))} <span class="mono mut sm">por ${k.own}</span></p>
+    ${has('casos:escribir')?`<label>Cambiar estado</label><select id="eS"><option>abierto</option><option>en_analisis</option><option>resuelto</option></select><button class="btn s" style="margin-top:.5rem" data-a="estado" data-id="${k.id}">Guardar estado</button>`:''}
+    <div class="ct" style="margin:1.1rem 0 .3rem">Comentarios</div>${k.com.map(c=>`<div class="com"><b class="mono">${c.u}</b> ${esc(c.x)}</div>`).join('')||'<p class="mut sm">Sin comentarios.</p>'}
+    ${has('comentarios:escribir')||has('comentarios:escribir_propios')?`<input id="cX" placeholder="Escribe un comentario" style="margin-top:.6rem"><button class="btn s" style="margin-top:.5rem" data-a="comentar" data-id="${k.id}">Comentar</button>`:''}<div style="margin-top:1.1rem"><button class="btn sec" data-a="cerrar">Cerrar</button></div>`);
+    if($('#eS'))$('#eS').value=k.est}
+  if(a==='estado'){const r=await call('PUT','/casos/'+id,{est:$('#eS').value});toast(r,'Estado actualizado');closeM();render()}
+  if(a==='comentar'){const r=await call('POST',`/casos/${id}/comentarios`,{x:$('#cX').value.trim()});toast(r,'Comentario agregado');closeM()}
+  if(a==='borrar'&&confirm('¿Borrar '+id+'?')){const r=await call('DELETE','/casos/'+id);toast(r,'Caso borrado');render()}
+  if(a==='unlock'){const r=await call('POST',`/usuarios/${id}/desbloquear`);toast(r,'Cuenta desbloqueada');render()}
+  if(a==='recargar')render();
+  if(a==='guardarcfg'){const r=await call('PUT','/config',{tokenMin:$('#cT').value,maxIntentos:$('#cI').value,bloqueoSeg:$('#cB').value});toast(r,'Configuración guardada')}
+  if(a==='refrescar'){toast({status:await refreshTok()?200:401},'Token renovado; el refresh anterior quedó invalidado');render()}
+  if(a==='salir')salir();
+  if(a==='clave'){const e=cambiarClave(S.uid,$('#pA').value,$('#pN').value);toast({status:e?400:200},e||'Contraseña cambiada');if(!e){$('#pA').value=$('#pN').value=''}}
+  if(a==='correr'){b.disabled=true;S.labBy[DB.vuln?'antes':'despues']=await correr();toast({status:200},'Pruebas ejecutadas');render()}
+  if(a==='antesdespues'){b.disabled=true;await antesDespues();toast({status:200},'Antes y después ejecutados; la app quedó en modo seguro');render()}
+  if(a==='probe'){b.disabled=true;await probarMatriz();render()}
+  if(a==='copiar'){const L=S.labBy.despues,md='| ID | Caso | Esperado | Antes | Después |\n|---|---|---|---|---|\n'+TESTS.map(t=>`| ${t.id} | ${t.c} | ${t.e} | ${S.labBy.antes?S.labBy.antes[t.id].s+' '+S.labBy.antes[t.id].h:'—'} | ${L[t.id].s} ${L[t.id].h} |`).join('\n');try{await navigator.clipboard.writeText(md);toast({status:200},'Tabla copiada')}catch{toast({status:500},'No se pudo copiar')}}
+  if(a==='enviar'){const m=$('#mM').value,p=$('#mP').value,w=$('#mT').value;let t=S.tok.access;if(w==='no')t='';if(w==='exp')t=await tk(S.uid,-30);if(w==='firma'){const x=t.split('.');x[2]=x[2].split('').reverse().join('');t=x.join('.')}
+    const r=await api(m,p,t,{});$('#mR').textContent=r.status+'\n'+JSON.stringify(r.body,null,2);toast(r)}
+  if(a==='zadd'){const h=$('#zH').value.trim();if(!h)return toast({status:400},'Escribe el hallazgo');PR.zap.push({h,r:$('#zR').value,a:$('#zA').value,d:$('#zD').value,e:$('#zE').value});savP();render()}
+  if(a==='zdel'){PR.zap.splice(+b.dataset.i,1);savP();render()}
+  if(a==='exportar'){const bl=new Blob([informeMd()],{type:'text/markdown'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='base-informe-sigi.md';l.click();URL.revokeObjectURL(u)}
+});
+setInterval(async()=>{
+  if(S.tok){const s=Math.max(0,Math.floor(S.claims.exp-Date.now()/1000));$('#timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s<10)await refreshTok()}
+  if(pend){$('#otp').textContent=otp(pend.uid);$('#otpT').textContent=`(cambia en ${30-Math.floor(Date.now()/1000)%30} s)`}
+},1000);
+</script>
+</body>
+</html>

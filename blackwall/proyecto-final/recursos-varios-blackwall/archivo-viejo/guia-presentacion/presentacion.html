@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Blackwall · Guía para presentar el avance</title>
+<style>
+@page{size:A4;margin:15mm 14mm 17mm 14mm;@bottom-center{content:"Blackwall · Guía de presentación del avance · página " counter(page);font:8pt "DejaVu Sans",sans-serif;color:#7b8794}}
+@page:first{margin:0;@bottom-center{content:""}}
+:root{--azul:#003366;--azul2:#0a4d8c;--soft:#e8f0f9;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--ok:#16803c;--okc:#e6f6ec;--no:#c62828;--noc:#fdecec;--al:#b45309;--alc:#fff4e2}
+*{box-sizing:border-box}html{font-size:10pt}
+body{margin:0;font-family:"Inter","Segoe UI","DejaVu Sans",system-ui,sans-serif;color:var(--ink);line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1{font-size:19pt;color:var(--azul);letter-spacing:-.02em;margin:0 0 4mm;padding-bottom:2mm;border-bottom:2.5px solid var(--azul);break-before:page}
+h2{font-size:13pt;color:var(--azul);margin:6mm 0 2mm;break-after:avoid}
+h3{font-size:10.5pt;color:var(--azul2);margin:4mm 0 1.5mm;break-after:avoid}
+p{margin:0 0 2.5mm}ul,ol{margin:0 0 3mm;padding-left:5mm}li{margin:.8mm 0}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:var(--soft);padding:0 1.2mm;border-radius:1mm}
+.mut{color:var(--mut)}.sm{font-size:8.6pt}
+.portada{height:297mm;background:linear-gradient(160deg,#002a55,#0a4d8c);color:#fff;padding:30mm 24mm;display:flex;flex-direction:column;justify-content:space-between;break-after:page}
+.portada .tag{font-size:9pt;letter-spacing:.25em;text-transform:uppercase;opacity:.75}
+.portada h1{color:#fff;border:0;font-size:36pt;line-height:1.05;margin:8mm 0 6mm;break-before:auto}
+.portada p{font-size:12pt;max-width:140mm;opacity:.9}.portada .meta{font-size:9pt;opacity:.8;line-height:1.7}
+.box{border-left:3px solid var(--azul2);background:var(--soft);padding:2.5mm 4mm;border-radius:0 2mm 2mm 0;margin:0 0 3mm;break-inside:avoid}
+.box.ok{border-color:var(--ok);background:var(--okc)}.box.no{border-color:var(--no);background:var(--noc)}.box.al{border-color:var(--al);background:var(--alc)}
+.box>b:first-child{display:block;font-size:8.5pt;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.5mm}
+table{width:100%;border-collapse:collapse;font-size:8.7pt;margin:0 0 3.5mm}
+th,td{border:1px solid var(--line);padding:1.4mm 2mm;text-align:left;vertical-align:top}
+th{background:var(--azul);color:#fff;font-size:8pt}tr{break-inside:avoid}tbody tr:nth-child(even) td{background:#f8fafc}
+.p{display:inline-block;padding:0 2mm;border-radius:5mm;font-size:7.5pt;font-weight:700;white-space:nowrap}
+.p.ok{background:var(--okc);color:var(--ok)}.p.no{background:var(--noc);color:var(--no)}.p.al{background:var(--alc);color:var(--al)}.p.mut{background:var(--soft);color:var(--azul2)}
+figure{margin:0 0 3mm;break-inside:avoid}figure img{width:100%;border:1px solid var(--line);border-radius:1.5mm;display:block}
+figcaption{font-size:8pt;color:var(--mut);margin-top:1mm}
+.paso{break-inside:avoid;margin-bottom:5mm}.paso h3{margin-top:0}
+.star{color:#d97706;font-weight:800}
+.fila{display:grid;grid-template-columns:24mm 1fr;gap:3mm;margin:0 0 1.8mm;font-size:9pt}.fila b{color:var(--azul);font-size:8.2pt;text-transform:uppercase;letter-spacing:.04em}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.say{border:1px dashed var(--azul2);border-radius:2mm;padding:2mm 3.5mm;background:#fff;font-style:italic;margin:0 0 2.5mm}
+.lamina{break-before:page;border:1.5px solid var(--azul);border-radius:3mm;padding:7mm 8mm;min-height:150mm}
+.lamina h2{margin-top:0;font-size:16pt}
+.lamina.a{break-before:auto}
+.fill{border:1.5px dashed var(--mut);border-radius:2mm;padding:3mm 4mm;min-height:22mm;margin:0 0 3mm;font-size:9pt;color:var(--mut)}
+svg text{font-family:"Inter","DejaVu Sans",sans-serif}
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div class="tag">Universidad Tecnológica de Panamá · FISC · Ciberseguridad II</div>
+  <div><h1>Guía para presentar<br>el avance</h1><p>Qué decir, qué mostrar y en qué orden, para que la profesora vea que el proyecto avanza, sin necesidad de explicar toda la aplicación.</p></div>
+  <div class="meta">Proyecto: Blackwall · Seguridad en accesos<br>Documento de apoyo para la presentación del avance<br>Prototipo: <b>proyecto-final/sigi.html</b></div>
+</section>
+
+<!-- ===================== 1 ===================== -->
+<h1 style="break-before:auto">1 · Lo esencial en una página</h1>
+<div class="box ok"><b>El mensaje central (apréndelo)</b>
+«Diseñamos y construimos un <b>prototipo funcional</b> de una aplicación de gestión de incidentes donde cada persona <b>se identifica, se autentica con segundo factor y solo accede a lo que su rol permite</b>. Ya tenemos definidos la nomenclatura, la arquitectura, la matriz de roles y las herramientas. El siguiente paso es llevarlo a un entorno real con Keycloak, un directorio y HTTPS.»</div>
+
+<h2>Qué vas a mostrar (solo lo importante)</h2>
+<table><thead><tr><th>#</th><th>Tema</th><th>Por qué importa a la profesora</th><th>Dónde</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Objetivo y arquitectura</b></td><td>Demuestra que entiendes el sistema completo (7.1)</td><td>Láminas 1–2</td></tr>
+<tr><td>2</td><td><b>Nomenclatura</b></td><td>Pesa 15% y se pide desde la semana 1</td><td>Lámina 3 y usuarios en la demo</td></tr>
+<tr><td>3</td><td><b>Matriz de roles + mínimo privilegio</b></td><td>Es la base de la autorización (20%)</td><td>Láminas 4–5</td></tr>
+<tr><td>4</td><td><b>Demo: login con TOTP y el flujo PKCE</b></td><td>Autenticación es el criterio más pesado (25%)</td><td>Demo pasos 1–2</td></tr>
+<tr><td>5</td><td><b>Demo: cada rol ve cosas distintas, un intento denegado y la auditoría</b></td><td>Es justo lo que se exige en la sustentación final</td><td>Demo pasos 3–7</td></tr>
+<tr><td>6</td><td><b>Lo que sigue</b></td><td>Muestra planificación y honestidad</td><td>Lámina 7</td></tr>
+</tbody></table>
+
+<h2>Lo que NO debes hacer</h2>
+<ul>
+<li><b>No recorras toda la aplicación.</b> Mostrar todo es para el proyecto final. Para el avance, 5–6 cosas bien explicadas valen más.</li>
+<li><b>No digas que usa Keycloak o un directorio reales.</b> Hoy están <b>simulados</b> en el navegador; decirlo con claridad te protege y la profesora lo valorará.</li>
+<li><b>No leas las diapositivas.</b> Explica con tus palabras. La sustentación es individual: te pueden preguntar a ti.</li>
+<li><b>No recargues la página durante la demo:</b> los datos se reinician.</li>
+</ul>
+<div class="box al"><b>Sobre el uso de IA</b>La guía exige <b>declarar el uso de inteligencia artificial</b> en el informe. El prototipo se desarrolló con ayuda de IA (Claude). Si te preguntan, dilo con naturalidad y demuestra que entiendes cómo funciona: por eso este documento explica el porqué de cada parte.</div>
+
+<!-- ===================== 2 ===================== -->
+<h1>2 · ¿Qué se espera de un avance, y qué tenemos?</h1>
+<p>La guía no define una entrega de "avance" aparte; tiene un cronograma de 6 semanas. La <b>semana 1</b> pide <b>E1 · Documento de diseño</b> (alcance, nomenclatura, arquitectura, herramientas justificadas y matriz de roles preliminar) y montar el directorio. Con ese criterio, esto es lo que tenemos:</p>
+<table><thead><tr><th>Lo que se espera</th><th>Estado</th><th>Cómo lo presentas</th></tr></thead><tbody>
+<tr><td>Registro del equipo (integrantes y enlace al repositorio)</td><td><span class="p al">Completar</span></td><td>Llena el recuadro de la lámina 8 antes de presentar</td></tr>
+<tr><td>Alcance y objetivo</td><td><span class="p ok">Listo</span></td><td>Lámina 1</td></tr>
+<tr><td>Nomenclatura de identificación (sección 6)</td><td><span class="p ok">Listo</span></td><td>Lámina 3 y se ve aplicada en la demo (<code>cruz.irvin</code>, <code>GRP_…</code>, <code>ROL_…</code>)</td></tr>
+<tr><td>Arquitectura y flujo de autenticación (7.1)</td><td><span class="p ok">Listo</span></td><td>Lámina 2</td></tr>
+<tr><td>Matriz de roles preliminar (8.1) y scopes con su justificación (8.2)</td><td><span class="p ok">Listo</span></td><td>Láminas 4 y 5</td></tr>
+<tr><td>Selección de herramientas con justificación (5.1)</td><td><span class="p ok">Listo</span></td><td>Lámina 6 (licencia, alternativas)</td></tr>
+<tr><td>Al menos 5 usuarios, uno por rol</td><td><span class="p ok">Listo (prototipo)</span></td><td>Pantalla Usuarios: 5 personas + 2 de rol Usuario + cuenta de servicio</td></tr>
+<tr><td>Prototipo funcional con login, roles, denegación y auditoría</td><td><span class="p ok">Listo</span></td><td>Demo en vivo (sección 4)</td></tr>
+<tr><td>Directorio real (Samba AD / OpenLDAP) con OU y grupos</td><td><span class="p no">Pendiente</span></td><td>Lámina 7: es lo siguiente</td></tr>
+<tr><td>Keycloak real con HTTPS y federación</td><td><span class="p no">Pendiente</span></td><td>Lámina 7</td></tr>
+<tr><td>Pruebas con evidencia, ZAP, Wireshark, informe</td><td><span class="p no">Pendiente</span></td><td>Lámina 7 (semanas 5–6)</td></tr>
+</tbody></table>
+<div class="box"><b>Cómo decirlo</b>«En diseño estamos completos. En implementación tenemos un <b>prototipo funcional simulado</b> que nos permitió validar el flujo y los permisos. Ahora vamos con el entorno real.»</div>
+
+<h2>¿Agregamos todo lo que hacía falta?</h2>
+<p>Revisé la aplicación contra la matriz de la guía y lo que se necesita para la demostración:</p>
+<table><thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Los 5 roles tienen al menos una cuenta (Admin, Analista, Auditor, Usuario, Invitado)</td><td><span class="p ok">Sí</span> (el rol <b>Usuario</b> se agregó con dos cuentas de ejemplo)</td></tr>
+<tr><td>Cuenta de servicio sin inicio de sesión (<code>svc-blackwall-sync</code>)</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>Matriz 8.1 completa (incluido CRUD de usuarios del admin y "U limitado" del usuario)</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>TOTP obligatorio para Admin y Auditor (y activo para Analistas)</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>Bloqueo tras 5 fallos y registro en auditoría</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>Intento denegado (403) y registro del intento</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>Control por propiedad (un usuario no ve casos ajenos)</td><td><span class="p ok">Sí</span></td></tr>
+<tr><td>Cierre de sesión que revoca</td><td><span class="p ok">Sí</span></td></tr>
+</tbody></table>
+<div class="box al"><b>Dos cuentas son de ejemplo</b><code>ejemplo.usuario</code> y <code>ejemplo.usuario2</code> (rol Usuario) son <b>marcadores de posición</b>: no pertenecen a ninguna persona del equipo. Si quieres nombres reales, entra como administrador a <b>Usuarios → Nuevo usuario</b> con el grupo <code>GRP_USR_USUARIO</code>, o dime los nombres y los cambio.</div>
+
+<!-- ===================== 3 · PROTOCOLOS ===================== -->
+<h1>3 · Protocolos que pide la guía y dónde están en la app</h1>
+<p>Comprobé el motor de la app con <b>28 pruebas automáticas</b>: los casos de la guía (CP-01 a CP-08), el flujo de login, TOTP, bloqueo, tokens, renovación, contraseñas y los permisos de cada rol. <b>Todas pasaron.</b> Lo que sigue es el resumen de cada protocolo, en qué parte de la app se ve y qué tan «real» es hoy.</p>
+<div class="box"><b>Cómo leer la columna Estado</b><span class="p ok">Cumple</span> funciona como lo pide la guía. <span class="p al">Simulado</span> el comportamiento es el correcto, pero corre en el navegador y no en Keycloak/LDAP reales. <span class="p no">Pendiente</span> necesita el entorno real.</div>
+
+<h2>Autenticación (guía, secciones 7.1 y 7.2)</h2>
+<table><thead><tr><th style="width:30mm">Protocolo / requisito</th><th>Qué hace, en corto</th><th>Dónde está en la app</th><th style="width:20mm">Estado</th></tr></thead><tbody>
+<tr><td><b>OAuth 2.0 · Authorization Code</b></td><td>La app no ve tu contraseña: pide un <i>código</i> al proveedor de identidad y lo cambia por tokens.</td><td>Login → <b>«Ver qué pasa por detrás (OIDC + PKCE)»</b>: muestra cada paso del flujo.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>PKCE (S256)</b></td><td>La app inventa un secreto (<code>verifier</code>), envía su hash (<code>challenge</code>) y luego demuestra que lo conoce. Evita que roben el código.</td><td>Mismo desplegable: <code>code_challenge_method=S256</code> y «SHA256(verifier) == challenge ✓». El hash es SHA-256 real.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>OpenID Connect</b> (ID token)</td><td>Además del permiso, devuelve <i>quién eres</i>. La app valida <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code> y firma.</td><td>Desplegable del login: «App valida el ID token… → crea su sesión».</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>state y nonce</b></td><td><code>state</code>: evita que alguien te inyecte un login ajeno. <code>nonce</code>: evita reutilizar un ID token.</td><td>Desplegable del login. El <code>nonce</code> se verifica de verdad al validar el token; el <code>state</code> se muestra en el flujo.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>redirect_uri exacta</b></td><td>El proveedor solo devuelve el código a la dirección registrada.</td><td>Desplegable: «redirect_uri coincide exactamente con la registrada ✓». La prueba CP-09 se hará con Keycloak real.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>Sin Implicit ni ROPC</b></td><td>Los flujos inseguros están prohibidos.</td><td>La app solo implementa el flujo Authorization Code + PKCE: no existe otro camino de login.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>JWT</b> (access token)</td><td>Token firmado con quién eres, tu rol y tus permisos (<i>scopes</i>). La API lo valida en cada llamada.</td><td><b>Mi cuenta → «Ver mi token»</b>: se ve decodificado (<code>iss</code>, <code>aud</code>, <code>exp</code>, <code>roles</code>, <code>scope</code>). La firma es SHA-256 con un secreto, en lugar de RS256/JWKS.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>Token corto + refresh con rotación</b></td><td>El token dura 5 minutos. Al renovarlo, el refresh anterior deja de servir.</td><td>Reloj <b>04:52</b> arriba a la derecha; <b>Mi cuenta → Renovar token</b>; <b>Configuración</b> (admin) cambia la vida entre 5 y 15 min.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>TOTP</b> (segundo factor)</td><td>Código de 6 dígitos que cambia cada 30 s. Obligatorio para Admin y Auditor; los analistas también lo usan.</td><td>Login, paso 2: <b>«Verificación en dos pasos»</b>. El código se genera con un hash, no con el RFC 6238 completo.</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>Política de contraseñas</b> (NIST 800-63B)</td><td>Mínimo 12 caracteres, no repetir las últimas 5, bloqueo tras 5 fallos.</td><td><b>Mi cuenta → Cambiar contraseña</b>; login con clave errónea (5 veces); <b>Usuarios</b> → el admin desbloquea.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Cierre de sesión que revoca</b></td><td>Al salir se invalida el refresh token.</td><td>Botón <b>Salir</b>; queda <code>LOGOUT</code> en la auditoría.</td><td><span class="p ok">Cumple</span></td></tr>
+</tbody></table>
+
+<h2>Identificación, directorio y autorización (secciones 6 y 8)</h2>
+<table><thead><tr><th style="width:30mm">Protocolo / requisito</th><th>Qué hace, en corto</th><th>Dónde está en la app</th><th style="width:20mm">Estado</th></tr></thead><tbody>
+<tr><td><b>Nomenclatura</b></td><td>Nombres con reglas fijas: <code>apellido.nombre</code>, <code>GRP_&lt;ÁREA&gt;_&lt;ROL&gt;</code>, <code>ROL_*</code>, <code>cli-&lt;app&gt;-&lt;entorno&gt;</code>, <code>recurso:acción</code>.</td><td>Pantalla <b>Usuarios</b> (cuentas, grupos, roles); token en <b>Mi cuenta</b> (<code>cli-blackwall-dev</code>, scopes); cuenta <code>svc-blackwall-sync</code>.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>LDAP / AD y federación</b></td><td>El directorio es la fuente de usuarios y grupos; el proveedor de identidad los consulta (<i>bind</i>) y convierte el grupo en rol.</td><td>Desplegable del login: «bind uid=… ✓ · grupo GRP_SOC_ANALISTA → ROL_ANALISTA». Pantalla <b>Usuarios</b> (grupo y rol por persona).</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>RBAC + mínimo privilegio</b></td><td>Cada rol tiene solo los permisos que necesita.</td><td>El <b>menú cambia por rol</b> (5 roles). Matriz 8.1 y scopes 8.2 en las láminas 4 y 5.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Denegar por defecto</b> (en el backend)</td><td>La API comprueba el permiso en <i>cada</i> endpoint; lo no permitido da <b>403</b>. No confía en lo que muestre la interfaz.</td><td>Como Irvin, escribe <code>#config</code> en la dirección: aparece <b>403 · Acceso denegado</b> aunque el menú no lo muestre.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Control por propiedad</b> (OWASP A01 · BOLA/IDOR)</td><td>Un usuario solo ve y edita lo que creó.</td><td>Entrar como <code>ejemplo.usuario</code> → <b>Mis casos</b>: ve 3 de 6. Un caso ajeno responde «no encontrado».</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>401 y 403</b></td><td>401: token malo o vencido. 403: token válido pero sin permiso.</td><td><b>Auditoría</b>: «401 token expirado», «403 requiere casos:borrar».</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Auditoría</b></td><td>Se registra quién hizo qué y si se permitió o se negó.</td><td>Pantalla <b>Auditoría</b> (Admin y Auditor): logins, bloqueos, denegaciones.</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>HTTPS / TLS</b> (RFC 9700)</td><td>El tráfico viaja cifrado.</td><td>La versión publicada (<code>https://blackwall-utp.netlify.app</code>) ya usa HTTPS real, pero solo protege la página. El cifrado entre app, Keycloak y directorio es del entorno real.</td><td><span class="p no">Pendiente</span></td></tr>
+</tbody></table>
+
+<h2>Pruebas de aceptación de la guía (sección 12)</h2>
+<table><thead><tr><th style="width:14mm">ID</th><th>Caso</th><th>Esperado</th><th>En el prototipo</th></tr></thead><tbody>
+<tr><td>CP-01</td><td>Login correcto con MFA (analista)</td><td>Acceso; el token trae <code>ROL_ANALISTA</code></td><td><span class="p ok">Pasa</span> · se ve en la demo y en Mi cuenta</td></tr>
+<tr><td>CP-02</td><td>5 contraseñas incorrectas</td><td>Bloqueo y evento en auditoría</td><td><span class="p ok">Pasa</span> · se ve en la demo y en Auditoría</td></tr>
+<tr><td>CP-03</td><td>Token expirado</td><td>401</td><td><span class="p ok">Pasa</span> · verificado en el motor</td></tr>
+<tr><td>CP-04</td><td>Token con firma alterada</td><td>401</td><td><span class="p ok">Pasa</span> · verificado (cambiar el rol dentro del token → «firma inválida»)</td></tr>
+<tr><td>CP-05</td><td>Usuario intenta borrar un caso</td><td>403</td><td><span class="p ok">Pasa</span> · verificado en el motor</td></tr>
+<tr><td>CP-06</td><td>Usuario pide un caso ajeno</td><td>403 o 404</td><td><span class="p ok">Pasa</span> · responde 404</td></tr>
+<tr><td>CP-07</td><td>Auditor intenta modificar un caso</td><td>403</td><td><span class="p ok">Pasa</span> · verificado en el motor</td></tr>
+<tr><td>CP-08</td><td>Analista abre la configuración</td><td>403</td><td><span class="p ok">Pasa</span> · se ve en la demo (<code>#config</code>)</td></tr>
+<tr><td>CP-09</td><td><code>redirect_uri</code> no registrada</td><td>Keycloak rechaza</td><td><span class="p no">Pendiente</span> · requiere Keycloak real</td></tr>
+<tr><td>CP-10</td><td>Wireshark sobre el login</td><td>Sin claves ni tokens en claro</td><td><span class="p no">Pendiente</span> · requiere HTTPS real</td></tr>
+</tbody></table>
+<div class="box al"><b>Qué decir con honestidad</b>«Los permisos, los tokens y el flujo están validados en un prototipo. Ocho de los diez casos de la guía ya pasan. Los dos que faltan, y el directorio y Keycloak reales con HTTPS, son lo que sigue.» No digas que es Keycloak real: la profesora lo va a distinguir.</div>
+
+<!-- ===================== 3 ===================== -->
+<h1>4 · Guion de 10 minutos</h1>
+<p>Si te dan menos tiempo, quédate solo con lo marcado con <span class="star">★</span>.</p>
+<table><thead><tr><th>Tiempo</th><th>Qué haces</th><th>Qué dices (idea)</th></tr></thead><tbody>
+<tr><td>0:00 – 1:00 <span class="star">★</span></td><td>Lámina 1</td><td>Qué es Blackwall y qué pide el proyecto: identificar, autenticar y autorizar</td></tr>
+<tr><td>1:00 – 2:30 <span class="star">★</span></td><td>Lámina 2 (arquitectura)</td><td>Navegador, app, Keycloak, directorio y API; qué hace cada uno</td></tr>
+<tr><td>2:30 – 3:15</td><td>Lámina 3 (nomenclatura)</td><td>Reglas de nombres y por qué (consistencia, sin correos)</td></tr>
+<tr><td>3:15 – 4:15 <span class="star">★</span></td><td>Láminas 4 y 5 (matriz)</td><td>Mínimo privilegio y denegar por defecto, con un ejemplo (admin no altera auditoría)</td></tr>
+<tr><td>4:15 – 8:30 <span class="star">★</span></td><td><b>Demo en vivo</b> (sección 5)</td><td>Login con TOTP, roles distintos, intento denegado, auditoría</td></tr>
+<tr><td>8:30 – 9:30</td><td>Lámina 7 (lo que sigue)</td><td>Directorio, Keycloak, HTTPS, pruebas; con fechas</td></tr>
+<tr><td>9:30 – 10:00</td><td>Cierre</td><td>Resumen en una frase y abrir preguntas</td></tr>
+</tbody></table>
+
+<!-- ===================== 4 ===================== -->
+<h1>5 · La demostración paso a paso</h1>
+<div class="box"><b>Antes de empezar</b>Abre <code>proyecto-final/sigi.html</code> (por <code>http://localhost/Desarrollo-Web-UTP/blackwall/proyecto-final/sigi.html</code>). La clave de <b>todas</b> las cuentas es <code>Utp-Acceso-2026!</code>. <b>No recargues la página</b> durante la demo. Sigue este orden: así la auditoría del paso 7 ya tendrá eventos interesantes.</div>
+
+<div class="paso"><h3>Paso 1 · El login y un error <span class="star">★</span></h3>
+<div class="dos"><figure><img src="img/01_login.png"><figcaption>Pantalla inicial.</figcaption></figure><figure><img src="img/02_error.png"><figcaption>Credenciales incorrectas.</figcaption></figure></div>
+<div class="fila"><b>Haz</b><span>Escribe <code>campbell.cesar</code> con una clave incorrecta y pulsa Entrar.</span></div>
+<div class="fila"><b>Muestra</b><span>El mensaje es genérico ("usuario o contraseña incorrectos") y dice los intentos restantes.</span></div>
+<div class="say">«El sistema no revela si falló el usuario o la clave, para no ayudar a un atacante. Además cuenta los intentos: al quinto se bloquea.»</div></div>
+
+<div class="paso"><h3>Paso 2 · Segundo factor y el flujo PKCE <span class="star">★</span></h3>
+<figure><img src="img/03_mfa.png"><figcaption>Verificación en dos pasos, con el detalle del protocolo desplegado.</figcaption></figure>
+<div class="fila"><b>Haz</b><span>Pulsa la tarjeta de <b>Cesar Campbell</b> (entra con su clave). Aparece el código TOTP. Despliega «Ver qué pasa por detrás» y pulsa <b>Autocompletar</b> y <b>Verificar</b>.</span></div>
+<div class="fila"><b>Muestra</b><span>En la lista se ven los pasos: <code>code_challenge</code> (S256), <code>state</code>, <code>nonce</code>, redirección con <code>code</code>, canje con <code>code_verifier</code> y validación del ID token.</span></div>
+<div class="say">«Usamos Authorization Code con PKCE, que es lo que exige la guía, y no los flujos prohibidos (Implicit y contraseña directa). El administrador y el auditor tienen segundo factor obligatorio. En el prototipo está simulado; en la versión real lo hará Keycloak.»</div></div>
+
+<div class="paso"><h3>Paso 3 · El administrador y los usuarios del directorio</h3>
+<div class="dos"><figure><img src="img/04_inicio_admin.png"><figcaption>Inicio del administrador.</figcaption></figure><figure><img src="img/05_usuarios.png"><figcaption>Usuarios, grupos y roles.</figcaption></figure></div>
+<div class="fila"><b>Haz</b><span>Muestra el Inicio y entra a <b>Usuarios</b>.</span></div>
+<div class="fila"><b>Muestra</b><span>Cada usuario con su <b>grupo</b> (<code>GRP_SOC_ANALISTA</code>) y su <b>rol</b>; la cuenta de servicio <code>svc-blackwall-sync</code> sin inicio de sesión; que el admin crea, edita y elimina.</span></div>
+<div class="say">«La nomenclatura se aplica en todo: usuarios <code>apellido.nombre</code>, grupos <code>GRP_ÁREA_ROL</code>, roles <code>ROL_*</code>. El rol viene del grupo del directorio, no de lo que diga el navegador.»</div></div>
+
+<div class="paso"><h3>Paso 4 · La analista: permisos de un rol operativo</h3>
+<div class="dos"><figure><img src="img/06_casos_analista.png"><figcaption>Casos vistos por Irvin Cruz (analista).</figcaption></figure><figure><img src="img/07_caso_modal.png"><figcaption>Cambiar estado y comentar.</figcaption></figure></div>
+<div class="fila"><b>Haz</b><span>Pulsa <b>Salir</b> y entra como <b>Irvin Cruz</b> (usa Autocompletar). Abre <b>Casos</b> y entra al caso INC-003.</span></div>
+<div class="fila"><b>Muestra</b><span>Puede cambiar estado y comentar, pero <b>no hay botón Borrar</b> ni menú de Auditoría o Configuración.</span></div>
+<div class="say">«El analista opera el día a día; no borra casos ni administra usuarios. Es mínimo privilegio.»</div></div>
+
+<div class="paso"><h3>Paso 5 · Un intento denegado <span class="star">★</span></h3>
+<figure><img src="img/08_denegado.png"><figcaption>La analista intenta abrir Configuración escribiendo la dirección.</figcaption></figure>
+<div class="fila"><b>Haz</b><span>Con Irvin dentro, escribe al final de la dirección <code>#config</code> (queda <code>…/sigi.html#config</code>) y pulsa Enter.</span></div>
+<div class="fila"><b>Muestra</b><span>Sale <b>403 Acceso denegado</b>, aunque la sección no estaba en el menú.</span></div>
+<div class="say">«Ocultar el botón no protege nada: cualquiera puede pedir la dirección. Por eso la API revisa los permisos en cada petición, y el intento queda registrado.»</div></div>
+
+<div class="paso"><h3>Paso 6 · El usuario: solo ve lo suyo</h3>
+<div class="dos"><figure><img src="img/09_usuario_casos.png"><figcaption>«Mis casos»: solo tres de seis.</figcaption></figure><figure><img src="img/10_usuario_editar.png"><figcaption>Edición limitada de su propio reporte.</figcaption></figure></div>
+<div class="fila"><b>Haz</b><span>Salir y entrar como <b>Usuario Ejemplo</b>. Abre un caso suyo y muestra que puede editar título y descripción.</span></div>
+<div class="fila"><b>Muestra</b><span>Ve solo sus casos (los otros no aparecen) y no puede cambiar estado ni severidad.</span></div>
+<div class="say">«Esto es control por propiedad: aunque tenga permiso de leer casos, solo accede a los que él creó. Evita la falla número uno de OWASP, el control de acceso roto.»</div></div>
+
+<div class="paso"><h3>Paso 7 · Bloqueo y auditoría <span class="star">★</span></h3>
+<figure><img src="img/11_auditoria.png"><figcaption>El auditor revisa quién hizo qué: bloqueo por 5 fallos e intentos denegados.</figcaption></figure>
+<div class="fila"><b>Haz</b><span>Cierra sesión. En el login escribe <code>ejemplo.usuario2</code> con una clave mala <b>5 veces</b> (aparece «cuenta bloqueada»). Luego entra como <b>Angel Galvez</b> (auditor) y abre <b>Auditoría</b>.</span></div>
+<div class="fila"><b>Muestra</b><span>El evento <code>LOCKOUT</code>, los intentos fallidos, y los <b>Denegado</b> de Irvin (<code>GET /config</code> y <code>DELETE</code>). Usa el filtro «Denegados».</span></div>
+<div class="say">«El auditor solo lee: quien audita no opera. El administrador también solo puede leer la auditoría, para no poder borrar su propia huella.»</div></div>
+
+<div class="paso"><h3>Opcional · El token y el invitado</h3>
+<div class="dos"><figure><img src="img/12_cuenta.png"><figcaption>Mi cuenta: token decodificado.</figcaption></figure><figure><img src="img/13_invitado.png"><figcaption>El invitado: solo cifras públicas.</figcaption></figure></div>
+<p class="sm">Si sobra tiempo: en <b>Mi cuenta → Ver mi token</b> muestra <code>iss</code>, <code>aud</code>, <code>exp</code>, <code>roles</code> y <code>scope</code>, y explica que el token <b>no lleva contraseñas</b>. Con <b>Moises Cordero</b> (invitado) muestra el rol con menos acceso.</p></div>
+
+<!-- ===================== 5 LÁMINAS ===================== -->
+<h1>6 · Láminas de apoyo</h1>
+<p>Cada lámina cabe en una página. Puedes proyectarlas desde este PDF o imprimirlas. Contienen lo que la guía pide en el documento de diseño (E1).</p>
+
+<div class="lamina a"><h2>Lámina 1 · Objetivo del proyecto</h2>
+<p style="font-size:12pt">Diseñar, implementar y demostrar un sistema donde una aplicación <b>identifique</b> a sus usuarios, los <b>autentique</b> contra un directorio mediante OpenID Connect y <b>autorice</b> sus operaciones según una matriz de roles.</p>
+<table><thead><tr><th>Identificar</th><th>Autenticar</th><th>Autorizar</th></tr></thead><tbody><tr><td><b>¿Quién dices que eres?</b><br>Usuario <code>apellido.nombre</code></td><td><b>¿Puedes probarlo?</b><br>Contraseña + código TOTP<br>OAuth 2.0 / OIDC con PKCE</td><td><b>¿Qué puedes hacer?</b><br>Rol → scopes<br>Verificado en el backend</td></tr></tbody></table>
+<h3>Aplicación de ejemplo: Blackwall</h3>
+<p>Sistema de gestión de incidentes de seguridad: se reportan incidentes, se analizan y se auditan. Roles: Administrador, Analista, Auditor, Usuario e Invitado.</p>
+<h3>Principios</h3>
+<ul><li><b>Mínimo privilegio</b>: cada rol recibe solo lo necesario.</li><li><b>Denegar por defecto</b>: lo no permitido explícitamente se rechaza.</li><li><b>Verificar en el backend</b>: la interfaz no es una barrera de seguridad.</li></ul></div>
+
+<div class="lamina"><h2>Lámina 2 · Arquitectura y flujo de autenticación</h2>
+<svg viewBox="0 0 820 330" width="100%" role="img" aria-label="Arquitectura">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a4d8c"/></marker></defs>
+<g font-size="12" text-anchor="middle">
+<rect x="15" y="125" width="130" height="64" rx="10" fill="#fff" stroke="#0a4d8c" stroke-width="1.6"/><text x="80" y="153" font-weight="700" fill="#003366">Navegador</text><text x="80" y="171" font-size="10" fill="#5d6878">usuario</text>
+<rect x="235" y="125" width="140" height="64" rx="10" fill="#fff" stroke="#0a4d8c" stroke-width="1.6"/><text x="305" y="153" font-weight="700" fill="#003366">App Blackwall</text><text x="305" y="171" font-size="10" fill="#5d6878">cliente OIDC</text>
+<rect x="455" y="30" width="150" height="64" rx="10" fill="#fff" stroke="#0a4d8c" stroke-width="1.6"/><text x="530" y="58" font-weight="700" fill="#003366">Keycloak</text><text x="530" y="76" font-size="10" fill="#5d6878">IdP · proyecto-accesos</text>
+<rect x="695" y="30" width="120" height="64" rx="10" fill="#fff" stroke="#0a4d8c" stroke-width="1.6"/><text x="755" y="58" font-weight="700" fill="#003366">Directorio</text><text x="755" y="76" font-size="10" fill="#5d6878">Samba AD / LDAP</text>
+<rect x="455" y="230" width="150" height="64" rx="10" fill="#fff" stroke="#0a4d8c" stroke-width="1.6"/><text x="530" y="258" font-weight="700" fill="#003366">API protegida</text><text x="530" y="276" font-size="10" fill="#5d6878">valida token y roles</text>
+<g stroke="#0a4d8c" stroke-width="1.7" fill="none" marker-end="url(#a)"><path d="M145 157H235"/><path d="M320 125L455 66"/><path d="M605 62H695"/><path d="M375 175L455 245"/></g>
+<path d="M455 42C330 -10 90 0 80 125" stroke="#0a4d8c" stroke-width="1.7" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M530 230V94" stroke="#0a4d8c" stroke-width="1.7" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<g font-size="10.5" fill="#18222e"><text x="190" y="180">1 pide recurso</text><text x="318" y="102" text-anchor="end">2 redirige + PKCE S256</text><text x="650" y="52">3 LDAP + TOTP</text><text x="250" y="48">4 code → redirect_uri</text><text x="372" y="236" text-anchor="end">6 Bearer token</text><text x="540" y="165" text-anchor="start">JWKS (firma)</text></g></g></svg>
+<ul><li><b>Keycloak</b> hace el login, comprueba al usuario contra el <b>directorio</b> y emite los tokens.</li><li>La <b>app</b> canjea el código (con el <code>code_verifier</code>) y valida el ID token (iss, aud, exp, nonce, firma).</li><li>La <b>API</b> valida firma, iss, aud, exp y scopes en cada endpoint.</li></ul></div>
+
+<div class="lamina"><h2>Lámina 3 · Nomenclatura de identificación</h2>
+<table><thead><tr><th>Elemento</th><th>Formato</th><th>Ejemplo en Blackwall</th></tr></thead><tbody>
+<tr><td>Usuario final</td><td><code>apellido.nombre</code></td><td><code>cruz.irvin</code> (homónimos: <code>cruz.irvin2</code>)</td></tr>
+<tr><td>Cuenta de servicio</td><td><code>svc-&lt;app&gt;-&lt;función&gt;</code></td><td><code>svc-blackwall-sync</code></td></tr>
+<tr><td>Grupo del directorio</td><td><code>GRP_&lt;ÁREA&gt;_&lt;ROL&gt;</code></td><td><code>GRP_SOC_ANALISTA</code></td></tr>
+<tr><td>Rol de aplicación</td><td><code>ROL_&lt;NOMBRE&gt;</code></td><td><code>ROL_AUDITOR</code></td></tr>
+<tr><td>Cliente OAuth/OIDC</td><td><code>cli-&lt;app&gt;-&lt;entorno&gt;</code></td><td><code>cli-blackwall-dev</code> (también <code>-qa</code>, <code>-prod</code>)</td></tr>
+<tr><td>Scope (permiso)</td><td><code>&lt;recurso&gt;:&lt;acción&gt;</code></td><td><code>casos:leer</code>, <code>casos:leer_propios</code></td></tr>
+</tbody></table>
+<p>Reglas: minúsculas (salvo grupos y roles), sin acentos, sin espacios y sin caracteres especiales. <b>Nunca</b> se usa el correo como identificador interno.</p>
+<h3>Cómo se mapea</h3>
+<p>El usuario pertenece a un <b>grupo</b> del directorio → Keycloak lo convierte en un <b>rol</b> → el rol se incluye como <i>claim</i> en el token → la API lo traduce en <b>scopes</b>.</p></div>
+
+<div class="lamina"><h2>Lámina 4 · Matriz de roles (8.1)</h2>
+<p class="sm">C crear · R leer · U actualizar · D borrar · * solo lo propio · — sin acceso</p>
+<table><thead><tr><th>Recurso</th><th>ADMIN</th><th>ANALISTA</th><th>AUDITOR</th><th>USUARIO</th><th>INVITADO</th></tr></thead><tbody>
+<tr><td>Usuarios del sistema</td><td>CRUD</td><td>R</td><td>R</td><td>—</td><td>—</td></tr>
+<tr><td>Casos de incidentes</td><td>CRUD</td><td>CRU</td><td>R</td><td>CR* (U limitado)</td><td>—</td></tr>
+<tr><td>Comentarios en casos</td><td>CRUD</td><td>CRU</td><td>R</td><td>CR* (en sus casos)</td><td>—</td></tr>
+<tr><td>Panel de estadísticas</td><td>R</td><td>R</td><td>R</td><td>R*</td><td>R público</td></tr>
+<tr><td>Registros de auditoría</td><td>R</td><td>—</td><td>R</td><td>—</td><td>—</td></tr>
+<tr><td>Configuración del sistema</td><td>RU</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table>
+<p>Está <b>aplicada en el backend</b> del prototipo: cada operación exige su scope y lo demás se deniega. Se probó con cada rol.</p></div>
+
+<div class="lamina"><h2>Lámina 5 · Scopes por rol y mínimo privilegio (8.2)</h2>
+<table><thead><tr><th>Rol</th><th>Necesidad funcional</th><th>Scopes</th><th>Justificación</th></tr></thead><tbody>
+<tr><td>ROL_ADMIN</td><td>Administrar cuentas y configuración</td><td><code>usuarios:admin config:admin casos:* comentarios:* auditoria:leer estadisticas:leer</code></td><td>Control total, pero solo <b>lee</b> la auditoría para no alterar su propia trazabilidad</td></tr>
+<tr><td>ROL_ANALISTA</td><td>Gestionar y resolver casos</td><td><code>casos:leer casos:escribir comentarios:escribir estadisticas:leer usuarios:leer</code></td><td>Opera el día a día; no borra casos ni administra usuarios</td></tr>
+<tr><td>ROL_AUDITOR</td><td>Revisar cumplimiento y trazabilidad</td><td><code>casos:leer auditoria:leer estadisticas:leer usuarios:leer</code></td><td>Solo lectura; separación de funciones</td></tr>
+<tr><td>ROL_USUARIO</td><td>Reportar incidentes propios</td><td><code>casos:crear casos:leer_propios casos:escribir_propios comentarios:escribir_propios estadisticas:leer_propios</code></td><td>Control por propiedad: solo registros donde es el creador</td></tr>
+<tr><td>ROL_INVITADO</td><td>Consultar información pública</td><td><code>estadisticas:publicas</code></td><td>Acceso mínimo, sin datos internos</td></tr>
+</tbody></table></div>
+
+<div class="lamina"><h2>Lámina 6 · Herramientas y justificación (5.1)</h2>
+<table><thead><tr><th>Herramienta</th><th>Función</th><th>Licencia / costo</th><th>Por qué</th><th>Alternativas</th></tr></thead><tbody>
+<tr><td>Keycloak</td><td>Proveedor de identidad (OIDC, OAuth 2.0)</td><td>Apache 2.0 · gratis</td><td>Referencia de código abierto; corre en contenedor; no depende de internet</td><td>Auth0, Okta, Entra ID</td></tr>
+<tr><td>Samba AD / OpenLDAP</td><td>Directorio de usuarios y grupos</td><td>GPLv3 / OpenLDAP PL</td><td>Simula un Active Directory sin licencias</td><td>Windows Server AD DS (180 días)</td></tr>
+<tr><td>PHP 8 (propuesta)</td><td>App cliente y API</td><td>Licencia PHP; librerías MIT/BSD</td><td>Ya se usa PHP + Apache en el curso</td><td>Python + Flask + Authlib</td></tr>
+<tr><td>Podman / Docker</td><td>Ejecutar Keycloak</td><td>Apache 2.0 / gratis en Linux</td><td>Despliegue reproducible</td><td>Instalación manual</td></tr>
+<tr><td>mkcert / OpenSSL</td><td>HTTPS local</td><td>BSD-3 / Apache 2.0</td><td>HTTPS exigido (RFC 9700)</td><td>Certificados manuales</td></tr>
+<tr><td>Bruno / Postman</td><td>Pruebas de la API</td><td>MIT / gratis</td><td>Automatizar casos y guardar evidencia</td><td>curl</td></tr>
+<tr><td>OWASP ZAP</td><td>Escaneo de seguridad</td><td>Apache 2.0</td><td>Estándar sin costo</td><td>Burp Community</td></tr>
+<tr><td>Wireshark</td><td>Verificar cifrado en tránsito</td><td>GPLv2</td><td>Evidencia técnica</td><td>tcpdump</td></tr>
+<tr><td>Git / GitHub</td><td>Control de versiones</td><td>Gratis</td><td>Evidencia de autoría y avance</td><td>GitLab</td></tr>
+</tbody></table>
+<p class="sm mut">Verifica las licencias y versiones vigentes antes de entregar el documento de diseño y cita las fuentes oficiales.</p></div>
+
+<div class="lamina"><h2>Lámina 7 · Lo que sigue</h2>
+<table><thead><tr><th>Semana</th><th>Actividad</th><th>Entregable</th></tr></thead><tbody>
+<tr><td>Hecho</td><td>Diseño, nomenclatura, arquitectura, matriz y <b>prototipo funcional</b> (simulado)</td><td>E1 casi listo</td></tr>
+<tr><td>2</td><td>Directorio real (OU por área, grupos, ≥5 usuarios, política de contraseñas) y Keycloak en HTTPS con federación</td><td>E2</td></tr>
+<tr><td>3</td><td>Login OIDC con PKCE en la app real, validación de tokens y MFA</td><td>E3</td></tr>
+<tr><td>4</td><td>API real con la matriz de roles y control por propiedad</td><td>E4</td></tr>
+<tr><td>5</td><td>Pruebas CP-01 a CP-10, OWASP ZAP, Wireshark y correcciones</td><td>E5</td></tr>
+<tr><td>6</td><td>Informe PDF y sustentación con demostración</td><td>E6</td></tr>
+</tbody></table>
+<div class="box"><b>Qué cambia del prototipo a lo real</b>El diseño y la lógica de permisos se mantienen; se reemplazan las partes simuladas (login, directorio, firma de tokens) por Keycloak, Samba/OpenLDAP y HTTPS reales.</div>
+<p>Se pedirá instalar contenedores (Podman) y herramientas; el equipo lo coordina antes de hacerlo.</p></div>
+
+<div class="lamina"><h2>Lámina 8 · Equipo y repositorio (primera evidencia)</h2>
+<p><b>Integrantes</b> (máximo 5):</p><div class="fill">Escribe aquí los nombres.</div>
+<p><b>Enlace al repositorio</b> (público o compartido con la docente):</p><div class="fill" style="min-height:12mm">https://github.com/…</div>
+<p><b>Uso de herramientas de IA:</b> el prototipo se desarrolló con apoyo de IA (Claude). Se declarará en el informe final, como exige la guía.</p></div>
+
+<!-- ===================== 6 ===================== -->
+<h1>7 · Preguntas que podrían hacerte</h1>
+<table><thead><tr><th>Pregunta</th><th>Respuesta corta</th></tr></thead><tbody>
+<tr><td>¿Esto es Keycloak real?</td><td>No. Hoy es un prototipo que simula Keycloak, el directorio y la API en el navegador para validar el flujo y los permisos. El siguiente paso es montarlos reales con HTTPS.</td></tr>
+<tr><td>¿Por qué PKCE?</td><td>Porque si alguien intercepta el código de autorización no puede canjearlo sin el <code>code_verifier</code> que solo tiene la app. Además, la guía prohíbe Implicit y contraseña directa.</td></tr>
+<tr><td>¿Qué diferencia hay entre 401 y 403?</td><td>401: no sé quién eres (o tu token no sirve). 403: sé quién eres, pero no tienes permiso.</td></tr>
+<tr><td>¿Por qué ocultar botones no basta?</td><td>Porque cualquiera puede hacer la petición a mano. La API verifica permisos en cada endpoint; la interfaz solo es comodidad.</td></tr>
+<tr><td>¿Qué es el control por propiedad?</td><td>Que un usuario solo accede a los registros que creó, comparando el <code>sub</code> del token con el dueño del caso. Evita el control de acceso roto de OWASP A01.</td></tr>
+<tr><td>¿De dónde sale el rol?</td><td>Del grupo del directorio: el usuario pertenece a <code>GRP_SOC_ANALISTA</code> y Keycloak lo mapea a <code>ROL_ANALISTA</code>. La app no confía en el rol que envíe el navegador.</td></tr>
+<tr><td>¿Por qué el token no lleva contraseñas?</td><td>Porque un JWT solo está codificado: cualquiera puede leerlo. Lo protege la firma, no el secreto.</td></tr>
+<tr><td>¿Por qué el admin no puede borrar la auditoría?</td><td>Mínimo privilegio y separación de funciones: así no puede alterar la huella de sus propias acciones.</td></tr>
+<tr><td>¿Usaron IA?</td><td>Sí, como apoyo para el prototipo y la documentación; lo declaramos y lo entendemos. (Prepárate para explicar cualquier parte.)</td></tr>
+<tr><td>¿Qué falta?</td><td>El entorno real (directorio, Keycloak, HTTPS), pruebas con evidencia, ZAP, Wireshark y el informe.</td></tr>
+</tbody></table>
+
+<!-- ===================== 7 ===================== -->
+<h1>8 · Lista de verificación antes de presentar</h1>
+<h2>La noche anterior</h2>
+<ul>
+<li>☐ Abrir <code>https://blackwall-utp.netlify.app</code> y comprobar que carga (es la versión publicada, con HTTPS).</li>
+<li>☐ Abrir <code>sigi.html</code> y hacer la demo completa <b>una vez</b>, en el orden de la sección 5.</li>
+<li>☐ Comprobar que Apache esté activo y que la dirección carga (<code>http://localhost/Desarrollo-Web-UTP/blackwall/proyecto-final/sigi.html</code>).</li>
+<li>☐ Llenar la lámina 8 (integrantes y enlace al repositorio).</li>
+<li>☐ Pensar con quién se comparte el repositorio y subir los archivos (haz los commits tú: yo no los hago sin que lo pidas).</li>
+<li>☐ Leer las preguntas de la sección 8 en voz alta.</li>
+</ul>
+<h2>Antes de entrar al salón</h2>
+<ul>
+<li>☐ Computadora cargada y cable de pantalla/adaptador.</li>
+<li>☐ La página abierta en una pestaña <b>nueva</b> (así empieza limpia) y zoom del navegador al 100%.</li>
+<li>☐ Este PDF abierto en otra ventana para las láminas.</li>
+<li>☐ Clave de todas las cuentas a mano: <code>Utp-Acceso-2026!</code>.</li>
+</ul>
+<h2>Plan B si algo falla</h2>
+<table><thead><tr><th>Problema</th><th>Qué hacer</th></tr></thead><tbody>
+<tr><td>La página no carga</td><td>Abre el archivo directamente (<code>file://</code> con la ruta de <code>sigi.html</code>); funciona igual, solo sin las tipografías de internet.</td></tr>
+<tr><td>Se recargó la página y se perdieron los datos</td><td>Es normal: se reinician. Repite desde el paso que necesites; la auditoría se vuelve a llenar con los intentos.</td></tr>
+<tr><td>El código TOTP no entra</td><td>Pulsa <b>Autocompletar</b>; el código cambia cada 30 s.</td></tr>
+<tr><td>Cuenta bloqueada sin querer</td><td>Espera 60 s, o entra como administrador (Cesar) a <b>Usuarios → Desbloquear</b>.</td></tr>
+<tr><td>Falla todo</td><td>Muestra las capturas de este PDF (sección 5): cuentan la misma historia.</td></tr>
+</tbody></table>
+
+<h2>Cuentas de la demostración</h2>
+<table><thead><tr><th>Persona</th><th>Usuario</th><th>Rol</th><th>Pide TOTP</th></tr></thead><tbody>
+<tr><td>Cesar Campbell</td><td><code>campbell.cesar</code></td><td>Administrador</td><td>Sí</td></tr>
+<tr><td>Irvin Cruz</td><td><code>cruz.irvin</code></td><td>Analista</td><td>Sí</td></tr>
+<tr><td>Nicole Pinto</td><td><code>pinto.nicole</code></td><td>Analista</td><td>Sí</td></tr>
+<tr><td>Angel Galvez</td><td><code>galvez.angel</code></td><td>Auditor</td><td>Sí</td></tr>
+<tr><td>Usuario Ejemplo / Dos (de ejemplo)</td><td><code>ejemplo.usuario</code>, <code>ejemplo.usuario2</code></td><td>Usuario</td><td>No</td></tr>
+<tr><td>Moises Cordero</td><td><code>cordero.moises</code></td><td>Invitado</td><td>No</td></tr>
+<tr><td>(Cuenta de servicio)</td><td><code>svc-blackwall-sync</code></td><td>Servicio</td><td>Sin inicio de sesión</td></tr>
+</tbody></table>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<!--
+    Generador de capturas para la guía de demostración.
+    Abre el laboratorio, ejecuta una escena, resalta las partes importantes
+    (recuadros numerados + oscurecer el resto) y publica en #datos la zona a recortar.
+    Uso: pruebas/capturas.html?escena=persona
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Capturas</title>
+<style>
+    html, body { margin: 0; overflow: hidden; background: #f1f4f8; }
+    iframe { border: 0; width: 100vw; height: 100vh; display: block; }
+    #datos { display: none; }
+</style>
+</head>
+<body>
+<iframe id="f" src="../index.php"></iframe>
+<pre id="datos"></pre>
+<script>
+const P1 = '.tablero > .panel:nth-child(1)';
+const P2 = '.tablero > .panel:nth-child(2)';
+const P3 = '.panel-guardia';
+const RES = ['.panel-guardia .recorrido', '.panel-guardia .explicacion'];
+
+/* b = posición del número: tl tr bl br (esquinas), l r t b (sobre el borde), lo ro (fuera, izquierda/derecha)
+   clic = muestra un cursor (true o [fracciónX, fracciónY]); pad = margen del recorte */
+const ESCENAS = {
+    general: {
+        acciones: async () => {},
+        recortes: [{ nombre: 'general', sel: ['.cabecera', '.historial'], marcas: [
+            { sel: P1, n: 1 }, { sel: P2, n: 2 }, { sel: P3, n: 3 },
+            { sel: '.selector-modo', n: 4, b: 'l' }, { sel: '#btnDemo', n: 5, b: 'b' }, { sel: '.historial', n: 6 }
+        ] }]
+    },
+    persona: {
+        acciones: async (z) => { await z.entrar('cesar'); },
+        recortes: [{ nombre: 'persona', sel: [P1], foco: true, marcas: [
+            { sel: '.persona[data-persona="cesar"]', n: 1, b: 'r', clic: true },
+            { sel: '#carne', n: 2, b: 'l' }
+        ] }]
+    },
+    puerta: {
+        acciones: async (z) => { await z.entrar('cesar'); },
+        recortes: [{ nombre: 'puerta', sel: [P2], foco: true, marcas: [
+            { sel: '.puerta[data-puerta="notas"]', n: 1, b: 'r', clic: [0.8, 0.22] },
+            { sel: '.puerta[data-puerta="notas"] .puerta-quien', n: 2, b: 'ro' }
+        ] }]
+    },
+    resultado: {
+        acciones: async (z) => { await z.entrar('cesar'); await z.abrir('notas'); },
+        recortes: [{ nombre: 'resultado', sel: [P3], pad: 10, marcas: [
+            { sel: '.recorrido', n: 1, b: 'ro' }, { sel: '.preguntas', n: 2, b: 'ro' },
+            { sel: '.veredicto', n: 3, b: 'ro' }, { sel: '.explicacion', n: 4, b: 'ro' },
+            { sel: '.contenido', n: 5, b: 'ro' }
+        ] }]
+    },
+    trucos: {
+        acciones: async (z) => { await z.entrar('angel'); },
+        recortes: [{ nombre: 'trucos', sel: ['.panel .subtitulo', '.trucos'], pad: 10, marcas: [
+            { sel: '#btnFalsificar', n: 1, b: 'lo' }, { sel: '#btnVencido', n: 2, b: 'ro' },
+            { sel: '#btnSinCarne', n: 3, b: 'lo' }, { sel: '#btnNuevo', n: 4, b: 'ro' }
+        ] }]
+    },
+    permiso: {
+        acciones: async (z) => { await z.entrar('nicole'); await z.abrir('notas'); },
+        recortes: [{ nombre: 'permiso', sel: RES, foco: true, pad: 10, marcas: [
+            { sel: '.pregunta[data-i="3"]', n: 1, b: 'ro' }, { sel: '.veredicto', n: 2, b: 'ro' }
+        ] }]
+    },
+    falsa: {
+        acciones: async (z) => { await z.entrar('angel'); z.falsificar(); await z.abrir('notas'); },
+        recortes: [
+            { nombre: 'falsa-carne', sel: ['#carne'], pad: 12, marcas: [
+                { sel: '.carne-rol', n: 1, b: 'ro' }, { sel: '.carne-estado', n: 2, b: 'lo' }
+            ] },
+            { nombre: 'falsa-resultado', sel: RES, foco: true, pad: 10, marcas: [
+                { sel: '.pregunta[data-i="1"]', n: 3, b: 'ro' }, { sel: '.veredicto', n: 4, b: 'ro' }
+            ] }
+        ]
+    },
+    vencido: {
+        acciones: async (z) => { await z.entrar('angel', true); await z.abrir('perfil'); },
+        recortes: [{ nombre: 'vencido', sel: RES, foco: true, pad: 10, marcas: [
+            { sel: '.pregunta[data-i="2"]', n: 1, b: 'ro' }, { sel: '.veredicto', n: 2, b: 'ro' }
+        ] }]
+    },
+    sincarne: {
+        acciones: async (z) => { z.sinCarne(); await z.abrir('perfil'); },
+        recortes: [{ nombre: 'sincarne', sel: RES, foco: true, pad: 10, marcas: [
+            { sel: '.pregunta[data-i="0"]', n: 1, b: 'ro' }, { sel: '.veredicto', n: 2, b: 'ro' }
+        ] }]
+    },
+    tradicional: {
+        acciones: async (z) => { z.ponerModo('tradicional'); await z.entrar('angel'); z.falsificar(); await z.abrir('notas'); },
+        recortes: [
+            { nombre: 'trad-interruptor', sel: ['.selector-modo'], pad: 10, marcas: [
+                { sel: '.selector-modo [data-modo="tradicional"]', n: 1, b: 'lo', clic: [0.72, 0.12] }
+            ] },
+            { nombre: 'trad-resultado', sel: [P3], pad: 10, marcas: [
+                { sel: ['.pregunta[data-i="1"]', '.pregunta[data-i="3"]'], n: 2, b: 'ro' },
+                { sel: '.veredicto', n: 3, b: 'ro' }, { sel: '.alerta-zt', n: 4, b: 'ro' },
+                { sel: '.contenido', n: 5, b: 'ro' }
+            ] }
+        ]
+    },
+    dentro: {
+        acciones: async (z, d) => { await z.entrar('cesar'); d.querySelector('.carne-dentro').open = true; },
+        recortes: [{ nombre: 'dentro', sel: ['#carne'], pad: 12, marcas: [
+            { sel: '.carne-dentro pre', n: 1, b: 'ro', m: 2 }, { sel: '.carne-crudo', n: 2, b: 'ro', m: 2 }
+        ] }]
+    },
+    demo: {
+        acciones: async (z, d) => {
+            d.getElementById('btnDemo').click();
+            d.querySelector('.punto[data-paso="5"]').click();
+        },
+        recortes: [{ nombre: 'demo', sel: ['#demo'], pad: 10, marcas: [
+            { sel: ['#demoNum', '#demoTitulo'], n: 1, b: 'tl' }, { sel: '.demo-cuerpo', n: 2, b: 'tr' },
+            { sel: '#demoPuntos', n: 3, b: 'ro' }, { sel: '#demoEjecutar', n: 4, b: 'b', clic: true },
+            { sel: '#demoSiguiente', n: 5, b: 'b' }
+        ] }]
+    }
+};
+
+const CSS = `
+    .aviso { display: none !important; }
+    *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important;
+                             transition-duration: 0s !important; transition-delay: 0s !important; }
+    .zt-capa { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 9999; }
+    .zt-caja { position: absolute; border: 4px solid #d946ef; border-radius: 12px;
+               box-shadow: 0 0 0 5px rgba(217, 70, 239, .25), 0 0 18px rgba(217, 70, 239, .35); }
+    .zt-num { position: absolute; width: 38px; height: 38px; box-sizing: border-box; display: grid; place-items: center;
+              border-radius: 50%; background: #c026d3; color: #fff; border: 3px solid #fff;
+              font: 800 18px/1 system-ui, sans-serif; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+    .zt-clic { position: absolute; width: 40px; height: 40px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+`;
+const CURSOR = '<svg viewBox="0 0 24 24" width="40" height="40"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function rectDe(d, sel) {
+    const lista = (Array.isArray(sel) ? sel : [sel]).map((s) => d.querySelector(s)).filter(Boolean);
+    if (!lista.length) throw new Error('No existe: ' + sel);
+    const rs = lista.map((e) => e.getBoundingClientRect());
+    const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top));
+    return { x, y, w: Math.max(...rs.map((r) => r.right)) - x, h: Math.max(...rs.map((r) => r.bottom)) - y };
+}
+
+function posNumero(c, b) {
+    const R = 19, G = 4;
+    const centro = {
+        tl: [c.x, c.y], tr: [c.x + c.w, c.y], bl: [c.x, c.y + c.h], br: [c.x + c.w, c.y + c.h],
+        l: [c.x, c.y + c.h / 2], r: [c.x + c.w, c.y + c.h / 2], t: [c.x + c.w / 2, c.y], b: [c.x + c.w / 2, c.y + c.h],
+        lo: [c.x - G - R, c.y + c.h / 2], ro: [c.x + c.w + G + R, c.y + c.h / 2]
+    }[b || 'tl'];
+    return [centro[0] - R, centro[1] - R];
+}
+
+function marcar(d, w, recorte) {
+    const capa = d.createElement('div');
+    capa.className = 'zt-capa';
+    const ancho = d.documentElement.scrollWidth, alto = d.documentElement.scrollHeight;
+    capa.style.width = ancho + 'px';
+    capa.style.height = alto + 'px';
+    const sx = w.scrollX, sy = w.scrollY, M = 7;
+    const extras = [];
+    let huecos = '';
+
+    for (const m of recorte.marcas) {
+        const r = rectDe(d, m.sel);
+        const mm = m.m ?? M;
+        const c = { x: r.x - mm, y: r.y - mm, w: r.w + 2 * mm, h: r.h + 2 * mm };
+        huecos += `<rect x="${c.x + sx}" y="${c.y + sy}" width="${c.w}" height="${c.h}" rx="12" fill="black"/>`;
+
+        const caja = d.createElement('div');
+        caja.className = 'zt-caja';
+        Object.assign(caja.style, { left: c.x + sx + 'px', top: c.y + sy + 'px', width: c.w + 'px', height: c.h + 'px' });
+        capa.appendChild(caja);
+
+        if (m.clic) {
+            const cur = d.createElement('div');
+            cur.className = 'zt-clic';
+            cur.innerHTML = CURSOR;
+            const [fx, fy] = Array.isArray(m.clic) ? m.clic : [0.62, 0.45];
+            Object.assign(cur.style, { left: r.x + r.w * fx + sx + 'px', top: r.y + r.h * fy + sy + 'px' });
+            capa.appendChild(cur);
+            extras.push(cur);
+        }
+        const num = d.createElement('div');
+        num.className = 'zt-num';
+        num.textContent = m.n;
+        const [nx, ny] = posNumero(c, m.b);
+        Object.assign(num.style, { left: nx + sx + 'px', top: ny + sy + 'px' });
+        capa.appendChild(num);
+        extras.push(num, caja);
+    }
+
+    d.body.appendChild(capa);
+    return { extras, huecos, capa, ancho, alto, sx, sy };
+}
+
+/* Oscurece solo la zona del recorte, dejando "huecos" iluminados en las marcas */
+function oscurecer(marcado, zona, id) {
+    const { huecos, capa, ancho, alto, sx, sy } = marcado;
+    const svg = `<svg width="${ancho}" height="${alto}" style="position:absolute;left:0;top:0">
+        <defs><mask id="zt-m${id}"><rect x="${zona.x + sx}" y="${zona.y + sy}" width="${zona.w}" height="${zona.h}" fill="white"/>${huecos}</mask></defs>
+        <rect width="${ancho}" height="${alto}" fill="rgba(15,23,42,.42)" mask="url(#zt-m${id})"/></svg>`;
+    capa.insertAdjacentHTML('afterbegin', svg);
+}
+
+document.getElementById('f').onload = async () => {
+    const w = document.getElementById('f').contentWindow, d = w.document;
+    const escena = ESCENAS[new URLSearchParams(location.search).get('escena') || 'general'];
+    const estilo = d.createElement('style');
+    estilo.textContent = CSS;
+    d.head.appendChild(estilo);
+
+    await escena.acciones(w.zt, d);
+    await esperar(1500);
+    w.scrollTo(0, 0);
+
+    const salida = {};
+    for (const [i, recorte] of escena.recortes.entries()) {
+        const marcado = marcar(d, w, recorte);
+        const extras = marcado.extras;
+        const base = rectDe(d, recorte.sel);
+        const todos = [base, ...extras.map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; })];
+        const P = recorte.pad ?? 16;
+        let x = Math.min(...todos.map((r) => r.x)) - P, y = Math.min(...todos.map((r) => r.y)) - P;
+        let x2 = Math.max(...todos.map((r) => r.x + r.w)) + P, y2 = Math.max(...todos.map((r) => r.y + r.h)) + P;
+        x = Math.max(0, x); y = Math.max(0, y);
+        x2 = Math.min(w.innerWidth, x2); y2 = Math.min(w.innerHeight, y2);
+        salida[recorte.nombre] = { x: Math.round(x), y: Math.round(y), w: Math.round(x2 - x), h: Math.round(y2 - y) };
+        if (recorte.foco) oscurecer(marcado, salida[recorte.nombre], i);
+    }
+    document.getElementById('datos').textContent = JSON.stringify(salida);
+    document.title = 'LISTO';
+};
+</script>
+</body>
+</html>

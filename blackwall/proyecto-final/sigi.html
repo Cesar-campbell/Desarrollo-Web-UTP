@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwall · Gestión de incidentes</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23003366' stroke-width='6' stroke-dasharray='38.5 11.5' transform='rotate(-80 32 32)'/%3E%3Cpath d='M26.5 31v-3.5a5.5 5.5 0 0 1 11 0V31' fill='none' stroke='%23003366' stroke-width='2.8' stroke-linecap='round'/%3E%3Crect x='23.5' y='30.5' width='17' height='13' rx='2.5' fill='%23003366'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#003366;--azul2:#0a4d8c;--soft:#e8f0f9;--bg:#f1f4f8;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--ok:#16803c;--okc:#e6f6ec;--no:#c62828;--noc:#fdecec;--al:#b45309;--alc:#fff4e2;
+ --mono:"JetBrains Mono",ui-monospace,"DejaVu Sans Mono",Consolas,monospace;--font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Ubuntu,sans-serif;--r:12px;--sh:0 1px 2px #10223c0f,0 8px 24px #10223c0d}
+*{box-sizing:border-box}html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+.mut{color:var(--mut)}.mono{font-family:var(--mono)}.sm{font-size:.85rem}
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-.2em}
+.btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--azul);color:#fff;border:1px solid var(--azul);border-radius:9px;padding:.55rem 1rem;font-weight:600;cursor:pointer;transition:background .15s,transform .05s}
+.btn:hover{background:var(--azul2)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:#fff;color:var(--azul);border-color:var(--line)}.btn.sec:hover{border-color:var(--azul2);background:var(--soft)}
+.btn.no{background:var(--no);border-color:var(--no)}.btn.s{padding:.3rem .7rem;font-size:.82rem}.btn.w{width:100%;justify-content:center}
+input,select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:9px;padding:.55rem .75rem;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--azul2);box-shadow:0 0 0 3px #0a4d8c22}
+textarea{resize:vertical;min-height:5rem}
+label{display:block;font-size:.72rem;font-weight:700;margin:.9rem 0 .3rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--azul)}
+.pill{display:inline-flex;align-items:center;gap:.3rem;padding:.1rem .6rem;border-radius:99px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okc);color:var(--ok)}.pill.no{background:var(--noc);color:var(--no)}.pill.al{background:var(--alc);color:var(--al)}.pill.mut{background:var(--soft);color:var(--azul2)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.2rem}
+.card>h3,.ct{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700;margin-bottom:.8rem}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}.stack>*+*{margin-top:1rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:.65rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);background:#f8fafc;white-space:nowrap}
+tbody tr{transition:.15s}tbody tr:hover{background:#f8fafc}.tw{overflow-x:auto}
+pre{margin:0;background:#0b1622;color:#cfe0f2;border-radius:10px;padding:.9rem;font:.76rem/1.6 var(--mono);overflow:auto;white-space:pre-wrap;word-break:break-all}
+code{font-family:var(--mono);font-size:.86em;background:var(--soft);padding:.05rem .35rem;border-radius:5px}
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+body.in #login{display:none}#app{display:none}body.in #app{display:grid}
+.brand{position:relative;background:linear-gradient(160deg,#002a55,#0a4d8c);color:#fff;padding:clamp(2rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.brand::before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/100% 3rem,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/3rem 100%;mask:linear-gradient(120deg,#000,transparent 75%)}
+.brand>*{position:relative}
+.brand .lg{display:flex;align-items:center;gap:.8rem;font-weight:800;font-size:1.25rem;letter-spacing:.14em}
+.brand .lg span{display:grid;place-items:center;width:3rem;height:3rem}
+.brand .eslo{font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:1rem}
+.brand h1{font-size:clamp(2rem,3.6vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:30rem}
+.brand p{opacity:.85;max-width:28rem;margin-top:1rem}
+.brand .foot{font-size:.78rem;opacity:.7}
+.lbox{padding:clamp(1.5rem,5vw,4rem);max-width:32rem;width:100%;margin:auto;animation:fUp .5s both}
+.lbox h2{font-size:1.7rem;letter-spacing:-.02em}
+.err{margin-top:.9rem;padding:.65rem .85rem;border-radius:9px;background:var(--noc);color:var(--no);font-size:.88rem;animation:shake .4s}
+.err.ok{background:var(--okc);color:var(--ok);animation:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.otp{margin:.9rem 0;padding:1rem;border-radius:11px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:.9rem;font-size:.85rem;border:1px dashed var(--azul2)}
+.otp b{display:block;font:700 1.7rem var(--mono);letter-spacing:.18em;color:var(--azul)}
+.acc{margin-top:1.4rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.acc .ct{margin-bottom:.5rem}
+.acc div.g{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.acc button{display:flex;align-items:center;gap:.6rem;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;cursor:pointer;transition:.15s}
+.acc button:hover{border-color:var(--azul2);background:var(--soft);transform:translateY(-1px)}
+.acc b{display:block;font-size:.84rem;line-height:1.2}.acc small{color:var(--mut);font-size:.72rem}
+.av{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;font-size:.78rem;flex-shrink:0}
+.flow{margin-top:1rem;font-size:.82rem}.flow summary{cursor:pointer;color:var(--azul2);font-weight:600}
+.flow ol{margin:.6rem 0 0;padding:0;list-style:none;display:grid;gap:.35rem;font:.72rem/1.4 var(--mono);max-height:14rem;overflow:auto}
+.flow li{padding:.35rem .55rem;border-left:3px solid var(--line);background:#f8fafc;word-break:break-all}.flow li.ok{border-color:var(--ok)}.flow li.no{border-color:var(--no)}
+.proto{margin-top:1rem;font-size:.74rem;color:var(--mut)}
+@keyframes fUp{from{opacity:0;transform:translateY(12px)}}
+/* ---------- app ---------- */
+#app{grid-template-columns:15.5rem 1fr;grid-template-rows:auto 1fr;grid-template-areas:"side top" "side view";min-height:100vh}
+#side{grid-area:side;background:var(--azul);color:#cfe0f2;padding:1rem .8rem;display:flex;flex-direction:column;gap:.15rem;position:sticky;top:0;height:100vh}
+#side .lg{display:flex;align-items:center;gap:.6rem;color:#fff;font-weight:800;letter-spacing:.12em;font-size:.95rem;padding:.3rem .5rem 1.2rem}
+#side .lg span{display:grid;place-items:center;width:2.4rem;height:2.4rem}
+#side button{display:flex;align-items:center;gap:.7rem;background:none;border:0;color:inherit;padding:.6rem .7rem;border-radius:8px;cursor:pointer;text-align:left;position:relative;transition:background .15s,padding .15s}
+#side button:hover{background:#ffffff14;padding-left:1rem}
+#side button.on{background:#ffffff1f;color:#fff;font-weight:600}
+#side button.on::before{content:"";position:absolute;left:0;top:.5rem;bottom:.5rem;width:3px;border-radius:3px;background:#fff}
+.top{grid-area:top;display:flex;align-items:center;gap:1rem;padding:.7rem clamp(1rem,2.5vw,2rem);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top h1{font-size:1.05rem;margin-right:auto;font-weight:700}
+.timer{font:.78rem var(--mono);padding:.25rem .6rem;border:1px solid var(--line);border-radius:99px;color:var(--mut);display:flex;gap:.4rem;align-items:center}
+.who{display:flex;flex-direction:column;line-height:1.2;font-size:.84rem}.who b{font-weight:600}
+#view{grid-area:view;padding:clamp(1rem,2.5vw,2rem);min-width:0}
+#view.enter>*{animation:fUp .4s ease both}#view.enter>*:nth-child(2){animation-delay:.06s}#view.enter>*:nth-child(3){animation-delay:.12s}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.vt h2{font-size:1.45rem;letter-spacing:-.02em}.vt p{color:var(--mut);font-size:.9rem;margin-top:.15rem}
+.hero{padding:1.5rem;border-radius:var(--r);background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;margin-bottom:1rem;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-3rem;top:-3rem;width:12rem;height:12rem;border-radius:50%;border:2rem solid #ffffff12}
+.hero h2{font-size:1.6rem;letter-spacing:-.02em}.hero p{opacity:.9;margin-top:.3rem;max-width:42rem}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem;margin-bottom:1rem}
+.quick button{display:flex;align-items:center;gap:.8rem;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem;cursor:pointer;text-align:left;font-weight:600;color:var(--azul);transition:.2s;box-shadow:var(--sh)}
+.quick button:hover{border-color:var(--azul2);transform:translateY(-3px)}
+.quick .ic{width:1.6rem;height:1.6rem}
+.bar{display:grid;grid-template-columns:7rem 1fr 2rem;gap:.6rem;align-items:center;font-size:.85rem;margin:.4rem 0}
+.bar div{background:var(--soft);border-radius:99px;height:.7rem}.bar i{display:block;height:100%;border-radius:99px;background:var(--azul2);transform-origin:left;animation:grow .8s both}
+@keyframes grow{from{transform:scaleX(0)}}
+.tools{display:flex;gap:.6rem;margin-bottom:.9rem;flex-wrap:wrap}.tools input{max-width:20rem}.tools select{max-width:12rem}
+.empty{padding:2rem;text-align:center;color:var(--mut)}
+.com{padding:.5rem .75rem;border-left:3px solid var(--azul2);background:var(--soft);margin:.4rem 0;border-radius:6px;font-size:.88rem;display:flex;justify-content:space-between;gap:.6rem;align-items:flex-start}
+.denied{text-align:center;padding:3rem 1rem}.denied .big{font-size:3.5rem;font-weight:800;color:var(--no);letter-spacing:-.04em}
+#modal{position:fixed;inset:0;background:#06121fa0;display:grid;place-items:center;z-index:50;padding:1rem}
+#modal .box{background:#fff;border-radius:var(--r);box-shadow:0 20px 60px #0006;padding:1.5rem;width:100%;max-width:34rem;max-height:90vh;overflow:auto;animation:fUp .3s both}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%);z-index:60;display:grid;gap:.4rem;width:min(30rem,92vw)}
+#toast div{padding:.7rem 1rem;border-radius:10px;font-size:.85rem;box-shadow:0 8px 24px #0004;animation:fUp .3s both;background:#fff;border-left:5px solid var(--ok)}#toast div.no{border-color:var(--no)}
+@media(max-width:900px){#login{grid-template-columns:1fr}.brand{padding:1.5rem}.brand p{display:none}
+ #app{grid-template-columns:1fr;grid-template-areas:"top" "side" "view";grid-template-rows:auto auto 1fr}#side{position:static;height:auto;flex-direction:row;overflow-x:auto;align-items:center}#side .lg{display:none}#side button{white-space:nowrap}.who{display:none}.acc div.g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <div class="brand">
+    <div class="lg"><span id="icLogo"></span>BLACKWALL</div>
+    <div><div class="eslo">Nadie cruza sin ser verificado</div><h1>Gestión de incidentes de seguridad</h1><p>Reporta, analiza y da seguimiento a incidentes. Cada persona ve y hace solo lo que su rol permite.</p></div>
+    <div class="foot">Universidad Tecnológica de Panamá · FISC · Ciberseguridad II</div>
+  </div>
+  <div class="lbox">
+    <h2>Iniciar sesión</h2>
+    <p class="mut sm">Tu identidad se valida con Keycloak contra el directorio.</p>
+    <form id="fCred" autocomplete="off">
+      <label for="u">Usuario</label><input id="u" placeholder="apellido.nombre" required autofocus>
+      <label for="p">Contraseña</label><input id="p" type="password" required>
+      <button class="btn w" style="margin-top:1.1rem" id="bLogin">Entrar</button>
+    </form>
+    <form id="fMfa" hidden autocomplete="off">
+      <h3 style="margin-top:1rem">Verificación en dos pasos</h3>
+      <p class="mut sm">Escribe el código de 6 dígitos de tu app autenticadora.</p>
+      <div class="otp"><div><span class="mut">Código actual (simulado)</span><b id="otp">------</b><span class="mut" id="otpT"></span></div><button type="button" class="btn sec s" id="bFill">Autocompletar</button></div>
+      <input id="c" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos" required>
+      <button class="btn w" style="margin-top:1rem">Verificar</button>
+      <button type="button" class="btn sec w" style="margin-top:.5rem" id="bBack">Volver</button>
+    </form>
+    <div id="lerr"></div>
+    <div class="acc"><div class="ct">Cuentas de demostración · un clic para entrar (clave <code>Utp-Acceso-2026!</code>)</div><div class="g" id="chips"></div></div>
+    <details class="flow"><summary>Ver qué pasa por detrás (OIDC + PKCE)</summary><ol id="flowLog"><li>Aún no has iniciado sesión.</li></ol></details>
+    <p class="proto">Entorno de demostración: Keycloak, el directorio y la API están simulados en el navegador.</p>
+  </div>
+</section>
+
+<!-- ================= APLICACIÓN ================= -->
+<div id="app">
+  <nav id="side"></nav>
+  <header class="top">
+    <h1 id="vtitle"></h1>
+    <span class="timer" title="Tiempo de vida del token de acceso"><span id="icClock"></span><span id="timer">--:--</span></span>
+    <div class="av" id="av"></div><div class="who"><b id="wName"></b><span class="mut" id="wRole"></span></div>
+    <button class="btn sec s" id="bOut"></button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="modal" hidden></div><div id="toast"></div>
+
+<script>
+/* ---------- Íconos ---------- */
+const IC={
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ folder:'<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',
+ log:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ sliders:'<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/>',
+ out:'<path d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4M16 8l4 4-4 4M20 12H9"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const LOGO=z=>`<svg width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#e8f0f9" stroke-width="5" stroke-dasharray="42 12.45" transform="rotate(-80 32 32)"/><circle cx="32" cy="32" r="16" fill="#0a4d8c"/><path d="M26.5 31v-3.5a5.5 5.5 0 0 1 11 0V31" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="23.5" y="30.5" width="17" height="13" rx="2.5" fill="#fff"/><circle cx="32" cy="36" r="2" fill="#0a4d8c"/><rect x="31.2" y="37" width="1.6" height="3.6" rx=".6" fill="#0a4d8c"/></svg>`;
+document.getElementById('icLogo').innerHTML=LOGO(48);document.getElementById('icClock').innerHTML=ic('clock');document.getElementById('bOut').innerHTML=ic('out')+' Salir';
+
+/* =====================================================================
+   MOTOR SIMULADO: directorio (LDAP/AD) + Keycloak + API
+   ===================================================================== */
+const CLIENT='cli-blackwall-dev', ISS='https://idp.local/realms/proyecto-accesos', REDIRECT='https://app.local/callback', SECRET='demo-firma';
+const enc=new TextEncoder(), $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,n);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0)));
+async function sha256(s){return crypto.subtle?crypto.subtle.digest('SHA-256',enc.encode(s)):enc.encode(btoa(s))}
+const PW='Utp-Acceso-2026!';
+const GRUPOS={GRP_TI_ADMIN:'ROL_ADMIN',GRP_SOC_ANALISTA:'ROL_ANALISTA',GRP_CUM_AUDITOR:'ROL_AUDITOR',GRP_USR_USUARIO:'ROL_USUARIO',GRP_PUB_INVITADO:'ROL_INVITADO'};
+const RL={ROL_ADMIN:'Administrador',ROL_ANALISTA:'Analista',ROL_AUDITOR:'Auditor',ROL_USUARIO:'Usuario',ROL_INVITADO:'Invitado'};
+const mfaObligatorio=r=>r==='ROL_ADMIN'||r==='ROL_AUDITOR';
+const mk=(n,g,mfa)=>({n,g,r:GRUPOS[g]||'ROL_SERVICIO',ou:g.split('_')[1].toLowerCase(),mfa});
+const DIR={
+ 'campbell.cesar':mk('Cesar Campbell','GRP_TI_ADMIN',true),'cruz.irvin':mk('Irvin Cruz','GRP_SOC_ANALISTA',true),'pinto.nicole':mk('Nicole Pinto','GRP_SOC_ANALISTA',true),'galvez.angel':mk('Angel Galvez','GRP_CUM_AUDITOR',true),
+ 'ejemplo.usuario':mk('Usuario Ejemplo','GRP_USR_USUARIO',false),'ejemplo.usuario2':mk('Usuario Ejemplo Dos','GRP_USR_USUARIO',false),
+ 'cordero.moises':mk('Moises Cordero','GRP_PUB_INVITADO',false),
+ 'svc-blackwall-sync':{...mk('Cuenta de servicio (sincronización)','GRP_TI_SERVICIO',false),svc:true}};
+const SCOPES={
+ ROL_ADMIN:['usuarios:admin','config:admin','casos:leer','casos:escribir','casos:borrar','comentarios:escribir','comentarios:borrar','auditoria:leer','estadisticas:leer'],
+ ROL_ANALISTA:['casos:leer','casos:escribir','comentarios:escribir','estadisticas:leer','usuarios:leer'],
+ ROL_AUDITOR:['casos:leer','auditoria:leer','estadisticas:leer','usuarios:leer'],
+ ROL_USUARIO:['casos:crear','casos:leer_propios','casos:escribir_propios','comentarios:escribir_propios','estadisticas:leer_propios'],
+ ROL_INVITADO:['estadisticas:publicas'],ROL_SERVICIO:[]};
+const DESC={ROL_ADMIN:'Administras cuentas y configuración. Solo lees la auditoría, así no puedes alterar tu propia huella.',ROL_ANALISTA:'Gestionas y resuelves casos de seguridad. No borras casos ni administras usuarios.',ROL_AUDITOR:'Revisas cumplimiento y trazabilidad. Solo lectura: quien audita no opera.',ROL_USUARIO:'Reportas incidentes y consultas el estado de los tuyos.',ROL_INVITADO:'Consultas información pública.'};
+const DB={
+ casos:[
+  {id:'INC-001',t:'Correo de phishing a docentes',d:'Varios docentes recibieron un enlace falso de "actualizar contraseña".',sev:'alta',est:'abierto',own:'ejemplo.usuario'},
+  {id:'INC-002',t:'Laptop extraviada en laboratorio',d:'Equipo del lab 2 no aparece desde el viernes.',sev:'media',est:'en_analisis',own:'ejemplo.usuario2'},
+  {id:'INC-003',t:'Acceso no autorizado al servidor de notas',d:'Inicios de sesión desde una IP externa a las 3:12 a. m.',sev:'critica',est:'en_analisis',own:'cruz.irvin'},
+  {id:'INC-004',t:'Malware detectado en sala 3',d:'El antivirus aisló un ejecutable sospechoso.',sev:'alta',est:'resuelto',own:'ejemplo.usuario'},
+  {id:'INC-005',t:'Fuerza bruta contra el portal',d:'Más de 400 intentos fallidos en 10 minutos.',sev:'media',est:'abierto',own:'ejemplo.usuario2'},
+  {id:'INC-006',t:'USB sospechosa encontrada',d:'Hallada en el pasillo del edificio 1.',sev:'baja',est:'resuelto',own:'ejemplo.usuario'}],seq:7,cseq:3,
+ com:{'INC-001':[{id:1,u:'cruz.irvin',x:'Se bloqueó el dominio del enlace.'}],'INC-003':[{id:2,u:'cruz.irvin',x:'Se rotaron las credenciales del servicio.'}]},
+ audit:[],cfg:{tokenMin:5,bloqueoSeg:60,maxIntentos:5},fails:{},locked:{},codes:{},refresh:new Set(),pw:{}};
+const S={uid:null,tok:null,claims:null,flow:[],view:'inicio'};
+let pend=null;
+const getPw=u=>DB.pw[u]?.cur??PW;
+function audit(u,ev,res,det=''){DB.audit.unshift({t:new Date().toLocaleTimeString('es-PA'),u,ev,res,det});DB.audit.length=Math.min(DB.audit.length,300)}
+function F(msg,k=''){S.flow.push({msg,k});const o=$('#flowLog');if(o){o.innerHTML=S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('');o.scrollTop=1e6}}
+function otp(uid,st=Math.floor(Date.now()/30000)){let h=2166136261;for(const ch of uid+':'+st){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return String((h>>>0)%1000000).padStart(6,'0')}
+async function sign(p){const h=b64u(enc.encode(JSON.stringify({alg:'RS256',typ:'JWT'}))),b=b64u(enc.encode(JSON.stringify(p)));return h+'.'+b+'.'+b64u(await sha256(h+'.'+b+SECRET))}
+async function verifyJwt(t,{aud,nonce}={}){
+  const a=String(t||'').split('.');if(a.length!==3)return{ok:false,why:'token ausente o malformado'};
+  if(b64u(await sha256(a[0]+'.'+a[1]+SECRET))!==a[2])return{ok:false,why:'firma inválida'};
+  let c;try{c=JSON.parse(unb64u(a[1]))}catch{return{ok:false,why:'payload ilegible'}}
+  if(c.iss!==ISS)return{ok:false,why:'iss incorrecto'};if(aud&&c.aud!==aud)return{ok:false,why:'aud incorrecto'};
+  if(c.exp<=Date.now()/1000)return{ok:false,why:'token expirado'};if(nonce&&c.nonce!==nonce)return{ok:false,why:'nonce no coincide'};
+  return{ok:true,claims:c};
+}
+async function issueTokens(uid,nonce,ttl=DB.cfg.tokenMin*60){
+  const u=DIR[uid],now=Math.floor(Date.now()/1000),base={iss:ISS,aud:CLIENT,sub:'u-'+uid,preferred_username:uid,iat:now,exp:now+ttl};
+  const access=await sign({...base,groups:[u.g],roles:[u.r],scope:SCOPES[u.r].join(' '),nonce}),id=await sign({...base,name:u.n,nonce}),refresh=rnd(24);
+  DB.refresh.add(refresh);return{access,id,refresh,exp:now+ttl};
+}
+function failInc(uid){
+  if(!DIR[uid]){audit(uid||'?','LOGIN','DENY','usuario inexistente');return{r:'bad',left:null}}
+  const n=DB.fails[uid]=(DB.fails[uid]||0)+1;
+  if(n>=DB.cfg.maxIntentos){DB.locked[uid]=Date.now()+DB.cfg.bloqueoSeg*1000;DB.fails[uid]=0;audit(uid,'LOCKOUT','DENY',`${DB.cfg.maxIntentos} fallos: bloqueo ${DB.cfg.bloqueoSeg}s`);return{r:'locked',s:DB.cfg.bloqueoSeg}}
+  audit(uid,'LOGIN','DENY',`credencial incorrecta (${n}/${DB.cfg.maxIntentos})`);return{r:'bad',left:DB.cfg.maxIntentos-n};
+}
+function checkCreds(uid,pw){
+  const u=DIR[uid],lk=DB.locked[uid];
+  if(u?.svc){audit(uid,'LOGIN','DENY','cuenta de servicio: sin inicio interactivo');return{r:'svc'}}
+  if(lk&&lk>Date.now())return{r:'locked',s:Math.ceil((lk-Date.now())/1000)};
+  if(u&&pw===getPw(uid))return DB.fails[uid]=0,{r:'ok'};
+  return failInc(uid);
+}
+/* Política de contraseñas (NIST 800-63B): ≥12 caracteres y sin reutilizar las últimas 5 */
+function validarClave(nueva,hist=[]){if(nueva.length<12)return'Debe tener al menos 12 caracteres.';if(hist.slice(-5).includes(nueva))return'No puedes reutilizar ninguna de tus últimas 5 contraseñas.';return null}
+function cambiarClave(uid,act,nueva){
+  if(act!==getPw(uid))return'La contraseña actual no es correcta.';
+  const h=DB.pw[uid]?.hist||[PW],e=validarClave(nueva,h);if(e)return e;
+  DB.pw[uid]={cur:nueva,hist:[...h,nueva].slice(-5)};audit(uid,'PWD_CHANGE','ALLOW','cambio de contraseña');return null;
+}
+async function loginStart(uid,pw){
+  S.flow=[];
+  const v=b64u(crypto.getRandomValues(new Uint8Array(32))),c=b64u(await sha256(v)),state=rnd(10),nonce=rnd(10);
+  F(`App → Keycloak: GET /auth?response_type=code&client_id=${CLIENT}&redirect_uri=${REDIRECT}&code_challenge=${c.slice(0,14)}…&code_challenge_method=S256&state=${state}&nonce=${nonce}`);
+  F('Keycloak: redirect_uri coincide exactamente con la registrada ✓','ok');
+  const r=checkCreds(uid,pw);
+  if(r.r==='svc'){F('Keycloak: las cuentas de servicio no inician sesión de forma interactiva','no');return{err:'Las cuentas de servicio no tienen inicio de sesión interactivo.'}}
+  if(r.r==='locked'){F('Keycloak: cuenta bloqueada temporalmente','no');return{err:`Cuenta bloqueada temporalmente. Intenta de nuevo en ${r.s} s.`}}
+  if(r.r!=='ok'){F('Keycloak → directorio (LDAP bind): credenciales rechazadas','no');return{err:'Usuario o contraseña incorrectos.'+(r.left!=null?` Intentos restantes: ${r.left}.`:'')}}
+  const u=DIR[uid];F(`Keycloak → directorio: bind uid=${uid} ✓ · grupo ${u.g} → ${u.r}`,'ok');
+  pend={uid,v,c,state,nonce};
+  if(u.mfa){F('Keycloak: pide segundo factor (TOTP)','ok');return{mfa:true}}
+  F('Keycloak: este rol no exige TOTP (recomendado)');return finishLogin();
+}
+async function loginMfa(code){
+  const ok=code===otp(pend.uid)||code===otp(pend.uid,Math.floor(Date.now()/30000)-1);
+  if(!ok){const r=failInc(pend.uid);F('Keycloak: código TOTP incorrecto','no');if(r.r==='locked'){pend=null;return{err:`Cuenta bloqueada ${r.s} s.`,back:true}}return{err:`Código incorrecto. Intentos restantes: ${r.left}.`}}
+  F('Keycloak: TOTP válido ✓','ok');return finishLogin();
+}
+async function finishLogin(){
+  const{uid,v,c,state,nonce}=pend,code=rnd(20);DB.codes[code]={uid,c,nonce};
+  F(`Keycloak → App: 302 ${REDIRECT}?code=${code.slice(0,8)}…&state=${state}`);F('App: el state recibido coincide con el enviado ✓ (anti-CSRF)','ok');
+  const rec=DB.codes[code];delete DB.codes[code];
+  if(b64u(await sha256(v))!==rec.c){F('Keycloak: el code_verifier no corresponde','no');return{err:'PKCE falló'}}
+  F('App → Keycloak: POST /token (code + code_verifier). SHA256(verifier) == challenge ✓','ok');
+  const tk=await issueTokens(uid,nonce);F(`Keycloak → App: id_token + access_token (${DB.cfg.tokenMin} min) + refresh_token (rotación)`,'ok');
+  const idv=await verifyJwt(tk.id,{aud:CLIENT,nonce});if(!idv.ok){F('App: ID token inválido: '+idv.why,'no');return{err:idv.why}}
+  F('App valida el ID token: iss ✓ aud ✓ exp ✓ nonce ✓ firma ✓ → crea su sesión','ok');
+  S.uid=uid;S.tok=tk;S.claims=(await verifyJwt(tk.access)).claims;pend=null;audit(uid,'LOGIN','ALLOW',DIR[uid].r+(DIR[uid].mfa?' + TOTP':''));return{ok:true};
+}
+async function refreshTok(){
+  if(!S.tok||!DB.refresh.has(S.tok.refresh))return false;
+  DB.refresh.delete(S.tok.refresh);S.tok=await issueTokens(S.uid,S.claims.nonce);S.claims=(await verifyJwt(S.tok.access)).claims;
+  audit(S.uid,'REFRESH','ALLOW','refresh token rotado');return true;
+}
+
+/* =====================================================================
+   API protegida: valida el token y aplica RBAC en CADA endpoint
+   (denegar por defecto, control por propiedad)
+   ===================================================================== */
+const SEV=['baja','media','alta','critica'],EST=['abierto','en_analisis','resuelto'];
+async function api(m,path,tok,body={}){
+  const v=await verifyJwt(tok,{aud:CLIENT});
+  if(!v.ok){audit('?',`${m} ${path}`,'DENY','401 '+v.why);return{status:401,body:{error:'unauthorized',detalle:v.why}}}
+  const c=v.claims,me=c.preferred_username,sc=c.scope.split(' '),has=s=>sc.includes(s);
+  const D=why=>{audit(me,`${m} ${path}`,'DENY','403 '+why);return{status:403,body:{error:'forbidden',detalle:why}}};
+  const O=(b,st=200,log=false)=>{if(log)audit(me,`${m} ${path}`,'ALLOW',String(st));return{status:st,body:b}};
+  const NF=()=>({status:404,body:{error:'not_found',detalle:'No encontrado'}}),BAD=d=>({status:400,body:{error:'bad_request',detalle:d}});let r;
+  /* ----- casos ----- */
+  if(path==='/casos'&&m==='GET'){if(has('casos:leer'))return O(DB.casos);if(has('casos:leer_propios'))return O(DB.casos.filter(x=>x.own===me));return D('requiere casos:leer')}
+  if(path==='/casos'&&m==='POST'){
+    if(!(has('casos:escribir')||has('casos:crear')))return D('requiere casos:crear');
+    if(!body.t?.trim()||body.t.length>120)return BAD('El título es obligatorio (máx. 120 caracteres).');
+    const n={id:'INC-'+String(DB.seq++).padStart(3,'0'),t:body.t.trim(),d:body.d||'',sev:SEV.includes(body.sev)?body.sev:'media',est:'abierto',own:me};
+    DB.casos.push(n);return O(n,201,true);
+  }
+  if(r=path.match(/^\/casos\/([\w-]+)$/)){
+    const k=DB.casos.find(x=>x.id===r[1]);
+    if(m==='GET'){if(!k)return NF();if(has('casos:leer')||(has('casos:leer_propios')&&k.own===me))return O({...k,com:DB.com[k.id]||[]});return has('casos:leer_propios')?NF():D('requiere casos:leer')}
+    if(m==='PUT'){
+      if(has('casos:escribir')){if(!k)return NF();if(EST.includes(body.est))k.est=body.est;if(SEV.includes(body.sev))k.sev=body.sev;return O(k,200,true)}
+      if(has('casos:escribir_propios')){                         // "U limitado": solo su caso, abierto, y solo título/descripción
+        if(!k||k.own!==me)return NF();if(k.est!=='abierto')return D('solo puedes editar casos abiertos');
+        if(body.est||body.sev)return D('no puedes cambiar estado ni severidad');
+        if(!body.t?.trim())return BAD('El título es obligatorio.');k.t=body.t.trim();k.d=body.d||'';return O(k,200,true);
+      }
+      return D('requiere casos:escribir');
+    }
+    if(m==='DELETE'){if(!has('casos:borrar'))return D('requiere casos:borrar');if(!k)return NF();DB.casos=DB.casos.filter(x=>x!==k);delete DB.com[k.id];return O({ok:true},200,true)}
+  }
+  if(r=path.match(/^\/casos\/([\w-]+)\/comentarios(?:\/(\d+))?$/)){
+    const k=DB.casos.find(x=>x.id===r[1]),cid=r[2]&&+r[2];
+    if(m==='POST'&&!cid){
+      if(has('comentarios:escribir')){}else if(has('comentarios:escribir_propios')){if(!k||k.own!==me)return NF()}else return D('requiere comentarios:escribir');
+      if(!k)return NF();if(!body.x?.trim())return BAD('El comentario no puede estar vacío.');
+      (DB.com[k.id]=DB.com[k.id]||[]).push({id:DB.cseq++,u:me,x:body.x.trim()});return O({ok:true},201,true);
+    }
+    const lista=DB.com[r[1]]||[],cm=lista.find(x=>x.id===cid);
+    if(m==='PUT'&&cid){if(!has('comentarios:escribir'))return D('requiere comentarios:escribir');if(!cm)return NF();cm.x=String(body.x||'').trim()||cm.x;return O(cm,200,true)}
+    if(m==='DELETE'&&cid){if(!has('comentarios:borrar'))return D('requiere comentarios:borrar');if(!cm)return NF();DB.com[r[1]]=lista.filter(x=>x!==cm);return O({ok:true},200,true)}
+  }
+  /* ----- usuarios (directorio) ----- */
+  if(path==='/usuarios'&&m==='GET'){if(!(has('usuarios:leer')||has('usuarios:admin')))return D('requiere usuarios:leer');
+    return O(Object.entries(DIR).map(([id,u])=>({id,n:u.n,g:u.g,r:u.r,ou:u.ou,mfa:u.mfa,svc:!!u.svc,bloq:(DB.locked[id]||0)>Date.now()})))}
+  if(path==='/usuarios'&&m==='POST'){
+    if(!has('usuarios:admin'))return D('requiere usuarios:admin');
+    if(!/^[a-z]+\.[a-z]+\d*$/.test(body.id||''))return BAD('Usuario con formato apellido.nombre (minúsculas, sin acentos ni espacios).');
+    if(DIR[body.id])return BAD('Ese usuario ya existe. Si hay homónimos, agrega un número (perez.juan2).');
+    if(!body.n?.trim())return BAD('El nombre es obligatorio.');if(!GRUPOS[body.g])return BAD('Grupo no válido.');
+    const e=validarClave(body.pw||'');if(e)return BAD(e);
+    DIR[body.id]=mk(body.n.trim(),body.g,mfaObligatorio(GRUPOS[body.g])||!!body.mfa);DB.pw[body.id]={cur:body.pw,hist:[body.pw]};return O({ok:true},201,true);
+  }
+  if(r=path.match(/^\/usuarios\/([\w.-]+)(\/desbloquear)?$/)){
+    const id=r[1],u=DIR[id];
+    if(!has('usuarios:admin'))return D('requiere usuarios:admin');if(!u)return NF();
+    if(r[2]&&m==='POST'){delete DB.locked[id];DB.fails[id]=0;return O({ok:true},200,true)}
+    if(m==='PUT'){
+      if(id===me)return BAD('No puedes modificar tu propia cuenta.');if(!GRUPOS[body.g])return BAD('Grupo no válido.');if(!body.n?.trim())return BAD('El nombre es obligatorio.');
+      DIR[id]=mk(body.n.trim(),body.g,mfaObligatorio(GRUPOS[body.g])||!!body.mfa);return O({ok:true},200,true);
+    }
+    if(m==='DELETE'){if(id===me)return BAD('No puedes eliminar tu propia cuenta.');if(u.svc)return BAD('La cuenta de servicio no se elimina desde aquí.');delete DIR[id];return O({ok:true},200,true)}
+  }
+  /* ----- auditoría, configuración, estadísticas ----- */
+  if(path==='/auditoria'&&m==='GET'){if(!has('auditoria:leer'))return D('requiere auditoria:leer');return O(DB.audit)}
+  if(path==='/config'&&m==='GET'){if(!has('config:admin'))return D('requiere config:admin');return O(DB.cfg)}
+  if(path==='/config'&&m==='PUT'){if(!has('config:admin'))return D('requiere config:admin');const t=+body.tokenMin;if(!(t>=5&&t<=15))return BAD('La vida del token debe estar entre 5 y 15 minutos.');
+    DB.cfg={tokenMin:t,bloqueoSeg:Math.max(10,+body.bloqueoSeg||60),maxIntentos:Math.max(3,+body.maxIntentos||5)};return O(DB.cfg,200,true)}
+  if(path==='/estadisticas'&&m==='GET'){
+    const cnt=l=>({total:l.length,estado:EST.map(e=>[e,l.filter(x=>x.est===e).length]),sev:SEV.map(e=>[e,l.filter(x=>x.sev===e).length])});
+    if(has('estadisticas:leer'))return O({...cnt(DB.casos),alcance:'todos los casos'});
+    if(has('estadisticas:leer_propios'))return O({...cnt(DB.casos.filter(x=>x.own===me)),alcance:'tus casos'});
+    if(has('estadisticas:publicas'))return O({publico:true,total:DB.casos.length,resueltos:DB.casos.filter(x=>x.est==='resuelto').length,alcance:'datos públicos'});
+    return D('requiere estadisticas:*');
+  }
+  return NF();
+}
+async function call(m,p,b){if(S.tok&&S.claims.exp-Date.now()/1000<15)await refreshTok();return api(m,p,S.tok?.access,b)}
+const must=r=>{if(r.status>=400)throw r;return r};
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+const sc=()=>S.claims?S.claims.scope.split(' '):[],has=s=>sc().includes(s);
+const NAV=[['inicio','home','Inicio',()=>true],['casos','folder','Casos',()=>has('casos:leer')||has('casos:leer_propios')],['usuarios','users','Usuarios',()=>has('usuarios:leer')||has('usuarios:admin')],['auditoria','log','Auditoría',()=>has('auditoria:leer')],['config','sliders','Configuración',()=>has('config:admin')],['cuenta','user','Mi cuenta',()=>true]];
+const TITULO={inicio:'Inicio',casos:'Casos',usuarios:'Usuarios',auditoria:'Auditoría',config:'Configuración',cuenta:'Mi cuenta'};
+const badge=s=>({critica:'no',alta:'no',media:'al',baja:'ok',abierto:'al',en_analisis:'mut',resuelto:'ok'}[s]||'mut');
+const pill=(t,k)=>`<span class="pill ${k}">${t}</span>`;
+const txt=s=>String(s).replace('_',' ');
+function toast(res,ok='Listo'){const g=res.status<400,d=document.createElement('div');d.className=g?'':'no';d.textContent=g?ok:(res.body?.detalle||res.body?.error||'No se pudo completar');$('#toast').appendChild(d);setTimeout(()=>d.remove(),3800)}
+function modal(h){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="box">${h}</div>`;m.onclick=e=>{if(e.target===m)m.hidden=true}}
+const closeM=()=>{$('#modal').hidden=true};
+const head=(t,sub,btn='')=>`<div class="vt"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><div>${btn}</div></div>`;
+const iniciales=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+
+function enterApp(){
+  document.body.classList.add('in');const u=DIR[S.uid];
+  $('#wName').textContent=u.n;$('#wRole').textContent=RL[u.r];$('#av').textContent=iniciales(u.n);
+  $('#side').innerHTML='<div class="lg"><span>'+LOGO(38)+'</span>BLACKWALL</div>'+NAV.filter(n=>n[3]()).map(n=>`<button data-v="${n[0]}">${ic(n[1])}<span>${n[2]}</span></button>`).join('');
+  location.hash='inicio';go('inicio',true);
+}
+/* Cada vista pide sus datos a la API. Si el servidor responde 403/401 se muestra aquí, aunque la sección no esté en el menú. */
+async function render(){
+  const v=VIEWS[S.view]?S.view:'inicio';$('#vtitle').textContent=TITULO[v]||'';
+  try{$('#view').innerHTML=await VIEWS[v]()}
+  catch(e){
+    if(e.status===401){salir('Tu sesión expiró. Inicia sesión de nuevo.');return}
+    $('#view').innerHTML=e.status===403?`<div class="card denied"><div class="big">403</div><h2>Acceso denegado</h2><p class="mut" style="margin:.5rem 0 1.2rem">${esc(e.body.detalle)}. El intento quedó registrado en la auditoría.</p><button class="btn" data-v="inicio">Volver al inicio</button></div>`
+    :`<div class="card denied"><h2>Algo salió mal</h2><p class="mut">${esc(e.body?.detalle||'Error inesperado')}</p></div>`;
+  }
+}
+async function go(v,first){
+  S.view=v;document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const el=$('#view');el.classList.remove('enter');await render();void el.offsetWidth;el.classList.add('enter');if(!first)window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(S.tok&&v&&v!==S.view)go(VIEWS[v]?v:'inicio')});
+
+const ACCIONES={ROL_ADMIN:[['users','Gestionar usuarios','usuarios'],['log','Ver auditoría','auditoria'],['sliders','Configuración','config'],['folder','Ver casos','casos']],
+ ROL_ANALISTA:[['folder','Ver casos','casos'],['plus','Reportar incidente',null,'nuevo'],['users','Ver usuarios','usuarios']],
+ ROL_AUDITOR:[['log','Revisar auditoría','auditoria'],['folder','Ver casos','casos'],['users','Ver usuarios','usuarios']],
+ ROL_USUARIO:[['plus','Reportar incidente',null,'nuevo'],['folder','Mis casos','casos']],ROL_INVITADO:[]};
+const VIEWS={
+ async inicio(){
+  const u=DIR[S.uid],st=must(await call('GET','/estadisticas')).body;
+  const bars=l=>l.map(([k,n])=>`<div class="bar"><span>${txt(k)}</span><div><i style="width:${Math.max(6,n*16)}%"></i></div><b>${n}</b></div>`).join('');
+  const q=ACCIONES[u.r]||[];
+  return`<div class="hero"><h2>Hola, ${esc(u.n.split(' ')[0])}</h2><p>${DESC[u.r]}</p></div>
+  ${q.length?`<div class="quick">${q.map(([i,t,v,a])=>`<button ${v?`data-v="${v}"`:`data-a="${a}"`}>${ic(i)}${t}</button>`).join('')}</div>`:''}
+  <div class="card"><h3>Estadísticas · ${esc(st.alcance)}</h3>${st.publico?`<p>Casos registrados: <b>${st.total}</b> · Casos resueltos: <b>${st.resueltos}</b></p>`:`<div class="g2"><div><p>Total de casos: <b>${st.total}</b></p><div class="ct" style="margin-top:.7rem">Por estado</div>${bars(st.estado)}</div><div><div class="ct">Por severidad</div>${bars(st.sev)}</div></div>`}</div>`;
+ },
+ async casos(){
+  S.casosData=must(await call('GET','/casos')).body;const own=!has('casos:leer'),nuevo=has('casos:escribir')||has('casos:crear');
+  return head(own?'Mis casos':'Casos de incidentes',own?'Aquí ves los incidentes que reportaste.':'Todos los incidentes registrados.',nuevo?`<button class="btn" data-a="nuevo">${ic('plus')} Reportar incidente</button>`:'')+
+  `<div class="card"><div class="tools"><input id="fq" placeholder="Buscar por título o ID…"><select id="fe"><option value="">Todos los estados</option>${EST.map(e=>`<option value="${e}">${txt(e)}</option>`).join('')}</select></div><div class="tw"><table><thead><tr><th>ID</th><th>Título</th><th>Severidad</th><th>Estado</th>${own?'':'<th>Reporta</th>'}<th></th></tr></thead><tbody id="tb">${filasCasos()}</tbody></table></div></div>`;
+ },
+ async usuarios(){
+  const l=must(await call('GET','/usuarios')).body,adm=has('usuarios:admin');
+  return head('Usuarios',adm?'Administra las cuentas. Cada usuario pertenece a un grupo del directorio y de él recibe su rol.':'Usuarios del directorio (solo lectura).',adm?`<button class="btn" data-a="unuevo">${ic('plus')} Nuevo usuario</button>`:'')+
+  `<div class="card tw"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Grupo</th><th>Rol</th><th>2 pasos</th><th>Estado</th>${adm?'<th></th>':''}</tr></thead><tbody>${l.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.n)}</td><td class="mono sm">${u.g}</td><td>${RL[u.r]||'Servicio'}</td><td>${u.mfa?pill('activo','ok'):pill('no','mut')}</td><td>${u.svc?pill('servicio','al'):u.bloq?pill('bloqueado','no'):pill('activo','ok')}</td>
+  ${adm?`<td style="white-space:nowrap">${u.svc||u.id===S.uid?'':`<button class="btn sec s" data-a="uedit" data-id="${u.id}">Editar</button> `}${u.bloq?`<button class="btn s" data-a="unlock" data-id="${u.id}">Desbloquear</button> `:''}${u.svc||u.id===S.uid?'':`<button class="btn no s" data-a="udel" data-id="${u.id}">Eliminar</button>`}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+ },
+ async auditoria(){
+  S.audData=must(await call('GET','/auditoria')).body;
+  return head('Auditoría','Quién hizo qué, qué se permitió y qué se denegó.',`<button class="btn sec s" data-a="recargar">Actualizar</button>`)+
+  `<div class="card"><div class="tools"><input id="aq" placeholder="Buscar por usuario o evento…"><select id="ar"><option value="">Todos los resultados</option><option value="ALLOW">Permitidos</option><option value="DENY">Denegados</option></select></div><div class="tw"><table><thead><tr><th>Hora</th><th>Usuario</th><th>Evento</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody id="atb">${filasAud()}</tbody></table></div></div>`;
+ },
+ async config(){
+  const c=must(await call('GET','/config')).body;
+  return head('Configuración','Parámetros de seguridad del sistema.')+`<div class="card" style="max-width:32rem"><label>Vida del token de acceso (minutos, entre 5 y 15)</label><input id="cT" type="number" value="${c.tokenMin}"><label>Intentos fallidos antes de bloquear</label><input id="cI" type="number" value="${c.maxIntentos}"><label>Duración del bloqueo (segundos)</label><input id="cB" type="number" value="${c.bloqueoSeg}"><button class="btn" style="margin-top:1.1rem" data-a="guardarcfg">Guardar cambios</button></div>`;
+ },
+ async cuenta(){
+  const u=DIR[S.uid],red=x=>x.slice(0,18)+'…[redactado]…'+x.slice(-5);
+  return head('Mi cuenta','Tus datos, tu sesión y tu contraseña.',`<button class="btn no s" data-a="salir">Cerrar sesión</button>`)+
+  `<div class="g2"><div class="stack"><div class="card"><h3>Perfil</h3><table><tbody><tr><td class="mut">Nombre</td><td>${esc(u.n)}</td></tr><tr><td class="mut">Usuario</td><td class="mono">${S.uid}</td></tr><tr><td class="mut">Rol</td><td>${RL[u.r]}</td></tr><tr><td class="mut">Grupo</td><td class="mono">${u.g}</td></tr><tr><td class="mut">Verificación en dos pasos</td><td>${u.mfa?pill('activa','ok'):pill('no activa','mut')}</td></tr></tbody></table></div>
+  <div class="card"><h3>Cambiar contraseña</h3><label>Actual</label><input id="pA" type="password" autocomplete="off"><label>Nueva (mínimo 12 caracteres)</label><input id="pN" type="password" autocomplete="off"><button class="btn" style="margin-top:1rem" data-a="clave">Cambiar contraseña</button><p class="mut sm" style="margin-top:.6rem">No puedes reutilizar tus últimas 5 contraseñas. Tras 5 intentos fallidos al iniciar sesión la cuenta se bloquea un tiempo.</p></div></div>
+  <div class="stack"><div class="card"><h3>Mi sesión</h3><p class="sm">Permisos (scopes) de tu token:</p><div style="margin:.5rem 0 .8rem;display:flex;flex-wrap:wrap;gap:.35rem">${sc().map(s=>`<code>${s}</code>`).join('')||'<span class="mut">Ninguno</span>'}</div><button class="btn sec s" data-a="refrescar">Renovar token</button>
+  <details class="flow"><summary>Ver mi token y cómo inicié sesión</summary><pre style="margin-top:.6rem">${esc(JSON.stringify(S.claims,null,2))}</pre><p class="mut mono" style="font-size:.72rem;margin:.5rem 0">${red(S.tok.access)}</p><ol>${S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('')}</ol></details></div></div></div>`;
+ }
+};
+function filasCasos(){
+  const q=($('#fq')?.value||'').toLowerCase(),e=$('#fe')?.value||'',own=!has('casos:leer');
+  const l=S.casosData.filter(k=>(!e||k.est===e)&&(!q||(k.t+' '+k.id).toLowerCase().includes(q)));
+  return l.map(k=>`<tr><td class="mono">${k.id}</td><td>${esc(k.t)}</td><td>${pill(k.sev,badge(k.sev))}</td><td>${pill(txt(k.est),badge(k.est))}</td>${own?'':`<td class="mono sm">${k.own}</td>`}<td style="white-space:nowrap"><button class="btn sec s" data-a="ver" data-id="${k.id}">Abrir</button>${has('casos:borrar')?` <button class="btn no s" data-a="borrar" data-id="${k.id}">Borrar</button>`:''}</td></tr>`).join('')||`<tr><td colspan="6" class="empty">No hay casos que coincidan.</td></tr>`;
+}
+function filasAud(){
+  const q=($('#aq')?.value||'').toLowerCase(),r=$('#ar')?.value||'';
+  return S.audData.filter(a=>(!r||a.res===r)&&(!q||(a.u+' '+a.ev+' '+a.det).toLowerCase().includes(q))).map(a=>`<tr><td class="mono sm">${a.t}</td><td class="mono sm">${esc(a.u)}</td><td class="mono sm">${esc(a.ev)}</td><td>${pill(a.res==='ALLOW'?'Permitido':'Denegado',a.res==='ALLOW'?'ok':'no')}</td><td class="sm">${esc(a.det)}</td></tr>`).join('')||`<tr><td colspan="5" class="empty">Sin eventos.</td></tr>`;
+}
+
+/* ---------- Formularios (modales) ---------- */
+const formCaso=()=>`<h3 style="margin-bottom:.4rem">Reportar incidente</h3><label>Título</label><input id="nT" maxlength="120" placeholder="¿Qué pasó?"><label>Descripción</label><textarea id="nD" rows="3"></textarea><label>Severidad</label><select id="nS"><option>baja</option><option selected>media</option><option>alta</option><option>critica</option></select><div style="margin-top:1.1rem;display:flex;gap:.5rem"><button class="btn" data-a="crear">Reportar</button><button class="btn sec" data-a="cerrar">Cancelar</button></div>`;
+const formUser=(id,u)=>{const e=!!id;return`<h3 style="margin-bottom:.4rem">${e?'Editar usuario':'Nuevo usuario'}</h3>
+ <label>Usuario (apellido.nombre)</label><input id="uI" value="${e?id:''}" ${e?'disabled':''} placeholder="perez.juan">
+ <label>Nombre completo</label><input id="uN" value="${e?esc(u.n):''}">
+ <label>Grupo del directorio</label><select id="uG">${Object.entries(GRUPOS).map(([g,r])=>`<option value="${g}" ${e&&u.g===g?'selected':''}>${g} → ${RL[r]}</option>`).join('')}</select>
+ ${e?'':`<label>Contraseña inicial (mínimo 12 caracteres)</label><input id="uP" type="password" autocomplete="off">`}
+ <label style="display:flex;gap:.5rem;align-items:center;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--ink)"><input type="checkbox" id="uM" ${e&&u.mfa?'checked':''}> Verificación en dos pasos <span class="mut sm">(obligatoria para administrador y auditor)</span></label>
+ <div style="margin-top:1.1rem;display:flex;gap:.5rem"><button class="btn" data-a="${e?'uguardar':'ucrear'}" data-id="${id||''}">${e?'Guardar':'Crear usuario'}</button><button class="btn sec" data-a="cerrar">Cancelar</button></div>`};
+async function abrirCaso(id){
+  const r=await call('GET','/casos/'+id);if(r.status!==200)return toast(r);const k=r.body;
+  const full=has('casos:escribir'),mio=!full&&has('casos:escribir_propios')&&k.own===S.uid&&k.est==='abierto',puedeCom=has('comentarios:escribir')||has('comentarios:escribir_propios');
+  modal(`<h3 style="margin-bottom:.2rem">${k.id} · ${esc(k.t)}</h3><p style="margin:.5rem 0">${pill(k.sev,badge(k.sev))} ${pill(txt(k.est),badge(k.est))} <span class="mut sm">reportado por <span class="mono">${k.own}</span></span></p><p class="mut">${esc(k.d)||'Sin descripción.'}</p>
+  ${full?`<div class="g2" style="gap:.6rem"><div><label>Estado</label><select id="eE">${EST.map(e=>`<option value="${e}" ${k.est===e?'selected':''}>${txt(e)}</option>`).join('')}</select></div><div><label>Severidad</label><select id="eS">${SEV.map(e=>`<option ${k.sev===e?'selected':''}>${e}</option>`).join('')}</select></div></div><button class="btn s" style="margin-top:.6rem" data-a="estado" data-id="${k.id}">Guardar cambios</button>`:''}
+  ${mio?`<label>Editar mi reporte</label><input id="mT" value="${esc(k.t)}"><textarea id="mD" rows="2" style="margin-top:.4rem">${esc(k.d)}</textarea><button class="btn s" style="margin-top:.6rem" data-a="miedit" data-id="${k.id}">Guardar</button>`:''}
+  <div class="ct" style="margin:1.2rem 0 .3rem">Comentarios</div>${k.com.map(c=>`<div class="com"><span><b class="mono">${c.u}</b> ${esc(c.x)}</span><span style="white-space:nowrap">${has('comentarios:escribir')?`<button class="btn sec s" data-a="cedit" data-id="${k.id}" data-c="${c.id}" data-x="${esc(c.x)}">Editar</button> `:''}${has('comentarios:borrar')?`<button class="btn no s" data-a="cdel" data-id="${k.id}" data-c="${c.id}">Borrar</button>`:''}</span></div>`).join('')||'<p class="mut sm">Sin comentarios.</p>'}
+  ${puedeCom?`<input id="cX" placeholder="Escribe un comentario" style="margin-top:.6rem"><button class="btn s" style="margin-top:.5rem" data-a="comentar" data-id="${k.id}">Comentar</button>`:''}
+  <div style="margin-top:1.2rem"><button class="btn sec" data-a="cerrar">Cerrar</button></div>`);
+}
+
+/* ---------- Eventos ---------- */
+async function entrar(u,p){
+  $('#u').value=u;$('#p').value=p;$('#lerr').innerHTML='';$('#bLogin').disabled=true;
+  const r=await loginStart(u.trim().toLowerCase(),p);$('#bLogin').disabled=false;
+  if(r.err)$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;
+  else if(r.mfa){$('#fCred').hidden=true;$('#fMfa').hidden=false;$('#c').value='';$('#c').focus()}else enterApp();
+}
+$('#fCred').onsubmit=e=>{e.preventDefault();entrar($('#u').value,$('#p').value)};
+$('#fMfa').onsubmit=async e=>{e.preventDefault();$('#lerr').innerHTML='';const r=await loginMfa($('#c').value.trim());if(r.err){$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;if(r.back)volverCred()}else enterApp()};
+$('#bFill').onclick=()=>{$('#c').value=otp(pend.uid);$('#c').focus()};
+function volverCred(){pend=null;$('#fMfa').hidden=true;$('#fCred').hidden=false;$('#p').value='';$('#u').focus()}
+$('#bBack').onclick=volverCred;
+$('#chips').innerHTML=Object.entries(DIR).filter(([,d])=>!d.svc).map(([u,d])=>`<button type="button" data-u="${u}"><span class="av">${iniciales(d.n)}</span><span><b>${d.n}</b><small>${RL[d.r]}</small></span></button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('[data-u]');if(b){$('#fCred').hidden=false;$('#fMfa').hidden=true;entrar(b.dataset.u,getPw(b.dataset.u))}};
+$('#side').onclick=e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.v;if(S.view===b.dataset.v)go(b.dataset.v)}};
+$('#bOut').onclick=()=>salir();
+function salir(msg){
+  if(S.tok){DB.refresh.delete(S.tok.refresh);audit(S.uid,'LOGOUT','ALLOW','sesión revocada en Keycloak y en la app')}
+  S.uid=S.tok=S.claims=null;document.body.classList.remove('in');history.replaceState(null,'',location.pathname);closeM();
+  $('#lerr').innerHTML=`<div class="err ok">${msg||'Sesión cerrada. Tu sesión se revocó en Keycloak y en la aplicación.'}</div>`;volverCred();$('#u').value='';S.flow=[];$('#flowLog').innerHTML='<li>Aún no has iniciado sesión.</li>';
+}
+document.addEventListener('input',e=>{if(e.target.id==='fq'||e.target.id==='fe')$('#tb').innerHTML=filasCasos();if(e.target.id==='aq'||e.target.id==='ar')$('#atb').innerHTML=filasAud()});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a],[data-v]');if(!b)return;
+  if(b.dataset.v&&!b.dataset.a){closeM();location.hash=b.dataset.v;if(S.view===b.dataset.v)go(b.dataset.v);return}
+  const a=b.dataset.a,id=b.dataset.id,done=async(r,m)=>{toast(r,m);if(r.status<400){closeM();await render()}};
+  if(a==='cerrar')closeM();
+  if(a==='nuevo')modal(formCaso());
+  if(a==='crear')done(await call('POST','/casos',{t:$('#nT').value,d:$('#nD').value,sev:$('#nS').value}),'Incidente reportado');
+  if(a==='ver')abrirCaso(id);
+  if(a==='estado')done(await call('PUT','/casos/'+id,{est:$('#eE').value,sev:$('#eS').value}),'Caso actualizado');
+  if(a==='miedit')done(await call('PUT','/casos/'+id,{t:$('#mT').value,d:$('#mD').value}),'Reporte actualizado');
+  if(a==='borrar'&&confirm('¿Borrar el caso '+id+'? Esta acción no se puede deshacer.'))done(await call('DELETE','/casos/'+id),'Caso borrado');
+  if(a==='comentar'){const r=await call('POST',`/casos/${id}/comentarios`,{x:$('#cX').value});toast(r,'Comentario agregado');if(r.status<400)abrirCaso(id)}
+  if(a==='cedit'){const x=prompt('Editar comentario',b.dataset.x);if(x!=null){const r=await call('PUT',`/casos/${id}/comentarios/${b.dataset.c}`,{x});toast(r,'Comentario editado');if(r.status<400)abrirCaso(id)}}
+  if(a==='cdel'&&confirm('¿Borrar este comentario?')){const r=await call('DELETE',`/casos/${id}/comentarios/${b.dataset.c}`);toast(r,'Comentario borrado');if(r.status<400)abrirCaso(id)}
+  if(a==='unuevo')modal(formUser());
+  if(a==='uedit')modal(formUser(id,DIR[id]));
+  if(a==='ucrear')done(await call('POST','/usuarios',{id:$('#uI').value.trim(),n:$('#uN').value,g:$('#uG').value,pw:$('#uP').value,mfa:$('#uM').checked}),'Usuario creado');
+  if(a==='uguardar')done(await call('PUT','/usuarios/'+id,{n:$('#uN').value,g:$('#uG').value,mfa:$('#uM').checked}),'Usuario actualizado');
+  if(a==='udel'&&confirm('¿Eliminar al usuario '+id+'?'))done(await call('DELETE','/usuarios/'+id),'Usuario eliminado');
+  if(a==='unlock')done(await call('POST',`/usuarios/${id}/desbloquear`),'Cuenta desbloqueada');
+  if(a==='recargar')render();
+  if(a==='guardarcfg')done(await call('PUT','/config',{tokenMin:$('#cT').value,maxIntentos:$('#cI').value,bloqueoSeg:$('#cB').value}),'Configuración guardada');
+  if(a==='refrescar'){toast({status:await refreshTok()?200:401},'Token renovado');render()}
+  if(a==='salir')salir();
+  if(a==='clave'){const er=cambiarClave(S.uid,$('#pA').value,$('#pN').value);toast({status:er?400:200,body:{detalle:er}},'Contraseña cambiada');if(!er)$('#pA').value=$('#pN').value=''}
+});
+setInterval(async()=>{
+  if(S.tok){const s=Math.max(0,Math.floor(S.claims.exp-Date.now()/1000));$('#timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s<10)await refreshTok()}
+  if(pend){$('#otp').textContent=otp(pend.uid);$('#otpT').textContent=` cambia en ${30-Math.floor(Date.now()/1000)%30} s`}
+},1000);
+</script>
+</body>
+</html>

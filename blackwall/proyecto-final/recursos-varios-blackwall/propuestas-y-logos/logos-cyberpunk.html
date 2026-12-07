@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwall · Logos cyberpunk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--cy:#00e5ff;--mg:#ff2a6d;--ye:#f5e642;--fg:#fff;--wall:#12365e}
+  *{box-sizing:border-box}
+  body{margin:0;background:#05080f;color:#cfe9f3;font-family:"JetBrains Mono",ui-monospace,monospace;padding:2rem 1.25rem 3rem;
+       background-image:linear-gradient(rgba(0,229,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.035) 1px,transparent 1px);background-size:32px 32px}
+  h1{margin:0 0 .3rem;font:900 1.5rem Orbitron,system-ui,sans-serif;letter-spacing:.14em;color:#fff}
+  h1 b{color:var(--cy)}
+  p.sub{margin:0 0 2rem;font-size:.8rem;color:#7fa3b3}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:1.5rem;max-width:1100px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  /* Tarjeta con esquinas cortadas, asimétrica */
+  .op{position:relative;border:1px solid rgba(0,229,255,.4);padding:1rem 1rem 1.1rem;background:#070d18;
+      clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px))}
+  .op h2{margin:0 0 .8rem;font-size:.75rem;letter-spacing:.2em;color:var(--ye);text-transform:uppercase;font-weight:600}
+  .tile{display:flex;align-items:center;gap:1rem;padding:1.1rem 1rem;position:relative;overflow:hidden}
+  .tile+.tile{margin-top:.6rem}
+  .osc{background:#04070d;
+       background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+  .cla{--cy:#0089a0;--mg:#d4145a;--ye:#b8860b;--fg:#0b1b2e;--wall:#003366;background:#e8f0f9;color:#0b1b2e}
+  .marca{font:900 1.5rem/1 Orbitron,"Rajdhani",system-ui,sans-serif;letter-spacing:.16em;color:var(--fg);
+         text-shadow:-1.5px 0 var(--mg),1.5px 0 var(--cy)}
+  .eslo{margin-top:.45rem;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .eslo::before{content:"// ";color:var(--cy)}
+  .mini{display:flex;gap:.7rem;align-items:center;margin-top:.8rem;font-size:.7rem;color:#7fa3b3}
+  svg{display:block;flex:none}
+  /* Micro-interacción: glitch al pasar el cursor */
+  @media(prefers-reduced-motion:no-preference){
+    .tile:hover .marca{animation:gl .35s steps(2) 2}
+    .tile:hover svg:first-child{animation:gs .35s steps(2) 2}
+  }
+  @keyframes gl{0%{transform:translate(0)}25%{transform:translate(-3px,1px);text-shadow:3px 0 var(--mg),-3px 0 var(--cy)}50%{transform:translate(2px,-1px)}100%{transform:translate(0)}}
+  @keyframes gs{0%{transform:translate(0)}25%{transform:translate(2px,0) skewX(-6deg)}50%{transform:translate(-2px,0)}100%{transform:translate(0)}}
+</style>
+</head>
+<body>
+<h1>BLACK<b>WALL</b> // LOGOS</h1>
+<p class="sub">Pasa el cursor sobre cada logo para ver el glitch. Cada uno se ve sobre fondo oscuro, sobre la paleta clara de la UTP y a tamaño de pestaña.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <clipPath id="clEscudo"><path d="M32 3l27 11v24L32 61 5 38V14z"/></clipPath>
+    <clipPath id="clSlice"><rect x="0" y="30" width="64" height="5"/></clipPath>
+    <path id="gB" fill-rule="evenodd" d="M21 15h16l5 5v7l-4 4 5 4v8l-6 6H21zM28 21h7l1 2v3l-1 2h-7zM28 34h8l1 2v4l-1 2h-8z"/>
+
+    <!-- A · B glitch con aberración cromática -->
+    <symbol id="la" viewBox="0 0 64 64">
+      <path d="M4 4h46l10 10v46H14L4 50z" fill="none" style="stroke:var(--cy)" stroke-width="2.5"/>
+      <use href="#gB" style="fill:var(--mg)" transform="translate(-2.5 0)"/>
+      <use href="#gB" style="fill:var(--cy)" transform="translate(2.5 0)"/>
+      <use href="#gB" style="fill:var(--fg)"/>
+      <g clip-path="url(#clSlice)"><use href="#gB" style="fill:var(--ye)" transform="translate(5 0)"/></g>
+      <path d="M8 56h10M46 8h10" style="stroke:var(--ye)" stroke-width="2.5"/>
+    </symbol>
+
+    <!-- B · Muro que se disuelve en píxeles (brecha) -->
+    <symbol id="lb" viewBox="0 0 64 64">
+      <rect x="4" y="6" width="26" height="12" style="fill:var(--wall)"/><rect x="34" y="6" width="26" height="12" style="fill:var(--wall)"/>
+      <rect x="4" y="22" width="14" height="12" style="fill:var(--wall)"/><rect x="46" y="22" width="14" height="12" style="fill:var(--wall)"/>
+      <rect x="4" y="38" width="26" height="12" style="fill:var(--wall)"/><rect x="34" y="38" width="26" height="12" style="fill:var(--wall)"/>
+      <rect x="4" y="54" width="14" height="6" style="fill:var(--wall)"/><rect x="22" y="54" width="20" height="6" style="fill:var(--wall)"/><rect x="46" y="54" width="14" height="6" style="fill:var(--wall)"/>
+      <g style="fill:var(--cy)"><rect x="22" y="24" width="5" height="5"/><rect x="30" y="22" width="4" height="4"/><rect x="36" y="28" width="5" height="5"/><rect x="26" y="31" width="4" height="4"/><rect x="40" y="22" width="3" height="3"/></g>
+      <rect x="21" y="40" width="3" height="3" style="fill:var(--mg)"/>
+      <path d="M2 36h60" style="stroke:var(--ye)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    </symbol>
+
+    <!-- C · Escudo de franjas con desfase (scanlines) -->
+    <symbol id="lc" viewBox="0 0 64 64">
+      <g clip-path="url(#clEscudo)">
+        <rect x="0" y="6"  width="64" height="6" style="fill:var(--cy)"/>
+        <rect x="6" y="15" width="64" height="6" style="fill:var(--cy)"/>
+        <rect x="-5" y="24" width="64" height="6" style="fill:var(--mg)"/>
+        <rect x="0" y="33" width="64" height="6" style="fill:var(--cy)"/>
+        <rect x="-6" y="42" width="64" height="6" style="fill:var(--cy)"/>
+        <rect x="4" y="51" width="64" height="6" style="fill:var(--cy)" opacity=".7"/>
+      </g>
+      <path d="M32 3l27 11v24L32 61 5 38V14z" fill="none" style="stroke:var(--fg)" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- D · Ojo de vigilancia con marco HUD -->
+    <symbol id="ld" viewBox="0 0 64 64">
+      <path d="M4 20V4h16M44 4h16v16M60 44v16H44M20 60H4V44" fill="none" style="stroke:var(--cy)" stroke-width="3"/>
+      <path d="M32 13l19 19-19 19-19-19z" fill="none" style="stroke:var(--fg)" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="6" style="fill:var(--mg)"/>
+      <circle cx="32" cy="32" r="2" style="fill:var(--fg)"/>
+      <path d="M8 32h12M44 32h12" style="stroke:var(--ye)" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+
+<!-- A -->
+<div class="op">
+  <h2>A · B glitch</h2>
+  <div class="tile osc"><svg width="72" height="72"><use href="#la"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="tile cla"><svg width="72" height="72"><use href="#la"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="mini"><svg width="16" height="16"><use href="#la"/></svg><svg width="32" height="32"><use href="#la"/></svg> pestaña / botón</div>
+</div>
+
+<!-- B -->
+<div class="op">
+  <h2>B · Muro en brecha</h2>
+  <div class="tile osc"><svg width="72" height="72"><use href="#lb"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="tile cla"><svg width="72" height="72"><use href="#lb"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="mini"><svg width="16" height="16"><use href="#lb"/></svg><svg width="32" height="32"><use href="#lb"/></svg> pestaña / botón</div>
+</div>
+
+<!-- C -->
+<div class="op">
+  <h2>C · Escudo scanline</h2>
+  <div class="tile osc"><svg width="72" height="72"><use href="#lc"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="tile cla"><svg width="72" height="72"><use href="#lc"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="mini"><svg width="16" height="16"><use href="#lc"/></svg><svg width="32" height="32"><use href="#lc"/></svg> pestaña / botón</div>
+</div>
+
+<!-- D -->
+<div class="op">
+  <h2>D · Ojo HUD</h2>
+  <div class="tile osc"><svg width="72" height="72"><use href="#ld"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="tile cla"><svg width="72" height="72"><use href="#ld"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+  <div class="mini"><svg width="16" height="16"><use href="#ld"/></svg><svg width="32" height="32"><use href="#ld"/></svg> pestaña / botón</div>
+</div>
+
+</div>
+</body>
+</html>

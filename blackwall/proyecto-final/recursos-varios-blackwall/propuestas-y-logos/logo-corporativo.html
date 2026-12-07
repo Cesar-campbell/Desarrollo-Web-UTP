@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwall · Logo corporativo</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#05080f;color:#cfe9f3;font-family:"JetBrains Mono",ui-monospace,monospace;padding:2rem 1.25rem 3rem}
+  h1{margin:0 0 .3rem;font:900 1.4rem Orbitron,system-ui,sans-serif;letter-spacing:.14em;color:#fff}
+  p.sub{margin:0 0 1.75rem;font-size:.8rem;color:#7fa3b3;max-width:60ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;max-width:1000px}
+  .t{padding:1.5rem 1rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.9rem;position:relative}
+  .t small{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+  .t svg{width:100%;max-width:300px;height:auto}
+  .eslo{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase}
+  /* Tres versiones por variables */
+  .neg{background:#fff;color:#000;--pl:#000;--tx:#fff;--ln:#000;--ho:#000;--hf:#000;--pst:#000}      /* negro sobre blanco, como la hoja de ejemplo */
+  .pos{background:#000;color:#fff;--pl:#000;--tx:#fff;--ln:#fff;--ho:#fff;--hf:#000;--pst:#fff}      /* blanco sobre negro */
+  .neo{background:#060b14;color:#cfe9f3;--pl:#07101c;--tx:#fff;--ln:#00e5ff;--ho:#00e5ff;--hf:#ff2a6d;--pst:#00e5ff}
+  .marca{font:900 23px Orbitron,system-ui,sans-serif;fill:var(--tx);letter-spacing:3px}
+  .sub2{font:600 7px "JetBrains Mono",monospace;fill:var(--tx);letter-spacing:3.4px;opacity:.85}
+</style>
+</head>
+<body>
+<h1>BLACKWALL // CORP</h1>
+<p class="sub">Logo corporativo original, inspirado en el estilo de placa con hexágonos conectados. Tres versiones: negro sobre blanco, blanco sobre negro y neón.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Hexágono de punta arriba centrado en 0,0 -->
+    <symbol id="hx" viewBox="-10 -10 20 20"><path d="M0-9L7.8-4.5V4.5L0 9L-7.8 4.5V-4.5Z"/></symbol>
+
+    <!-- Logo horizontal completo -->
+    <symbol id="logo" viewBox="0 0 260 124">
+      <!-- Conexiones -->
+      <g fill="none" style="stroke:var(--ln)" stroke-width="2" stroke-linecap="round">
+        <path d="M130 24V40M130 84V100"/>
+        <path d="M106 14H120M140 14H154"/>
+        <path d="M106 110H120M140 110H154"/>
+      </g>
+      <!-- Hexágonos superiores -->
+      <g style="fill:var(--hf);stroke:var(--ho)" stroke-width="2" stroke-linejoin="round">
+        <use href="#hx" x="120" y="4" width="20" height="20" style="fill:var(--hf)"/>
+        <use href="#hx" x="92"  y="6" width="16" height="16"/>
+        <use href="#hx" x="152" y="6" width="16" height="16"/>
+        <use href="#hx" x="120" y="100" width="20" height="20"/>
+        <use href="#hx" x="92"  y="102" width="16" height="16"/>
+        <use href="#hx" x="152" y="102" width="16" height="16"/>
+      </g>
+      <!-- Placa con esquinas cortadas -->
+      <polygon class="pl" points="10,52 22,40 238,40 250,52 250,72 238,84 22,84 10,72" style="fill:var(--pl);stroke:var(--pst)" stroke-width="3" stroke-linejoin="round"/>
+      <text class="marca" x="130" y="64" text-anchor="middle" textLength="205" lengthAdjust="spacingAndGlyphs">BLACKWALL</text>
+      <text class="sub2" x="130" y="77" text-anchor="middle">ACCESO · SEGURO</text>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+  <div class="t neg"><svg viewBox="0 0 260 124"><use href="#logo"/></svg><small>Negro sobre blanco</small></div>
+  <div class="t pos"><svg viewBox="0 0 260 124"><use href="#logo"/></svg><small>Blanco sobre negro</small></div>
+  <div class="t neo"><svg viewBox="0 0 260 124"><use href="#logo"/></svg><small>Neón cyberpunk</small><div class="eslo" style="color:#00e5ff">// Nadie cruza sin ser verificado</div></div>
+</div>
+</body>
+</html>

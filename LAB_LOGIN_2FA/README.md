@@ -26,6 +26,7 @@ LAB_LOGIN_2FA/
 ├── codigo.php                Fase 2: pide el código antes de entrar
 ├── dashboard.php             Zona protegida
 ├── privilegios.php           Privilegios de las cuentas de MySQL y el comando para verlos
+├── hash.php                  Interfaz para generar el hash (Argon2id y bcrypt) y validarlo (solo con sesión 2)
 ├── logout.php                Cierra sesión (solo POST con token CSRF)
 ├── Modelo/
 │   ├── conexion.php          Clase DB (PDO, una instancia por cuenta)
@@ -41,7 +42,7 @@ LAB_LOGIN_2FA/
 │   └── Autenticador2FA.php       Envuelve la librería de la guía: secreto, dirección otpauth://, validar código
 ├── Utilidades/CSRFProtection.php Tokens anti-CSRF (la clase entregada por la profesora)
 ├── css/estilo.css
-└── js/                       registro.js, ver-clave.js, codigo.js, qr.js, qrcode.js
+└── js/                       registro.js, ver-clave.js, codigo.js, qr.js, qrcode.js, copiar.js
 ```
 
 ## Flujo
@@ -81,7 +82,7 @@ Comando para ver los privilegios: `SHOW GRANTS FOR 'login_app'@'localhost';` (la
 | Código QR (Google Authenticator) | `activar.php`, `js/qr.js`, `Clases/Autenticador2FA.php` |
 | Login y código antes de entrar | `login.php`, `codigo.php` |
 | Otra sesión que confirma la fase del código | `inicio.php` (`iniciarFase1`, `completarAcceso`) |
-| Interfaz para generar y validar el hash (POO) | `HasheadorInterface`, `HasheadorBase`, `HasheadorArgon2`, `HasheadorBcrypt` |
+| Interfaz para generar y validar el hash (POO) | `HasheadorInterface`, `HasheadorBase`, `HasheadorArgon2`, `HasheadorBcrypt`; pantalla en `hash.php` (botones Generar y Validar) |
 | Token anti-CSRF | `Utilidades/CSRFProtection.php` en todos los formularios y en `verificar.php` |
 | Tablas que registran datos | `usuarios`, `intentos_login` |
 | CSS y valor agregado | `css/estilo.css` sobre `extras/brave-style.css` (medidor de fuerza, validación en vivo, ver contraseña, QR animado) |

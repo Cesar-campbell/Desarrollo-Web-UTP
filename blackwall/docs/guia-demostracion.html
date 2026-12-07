@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía de demostración · Zero Trust paso a paso</title>
+<style>
+    @page {
+        size: A4;
+        margin: 13mm 13mm 15mm;
+        @bottom-left { content: "Zero Trust, paso a paso · Guía de demostración"; font: 7.5pt "Noto Sans", sans-serif; color: #8a94a3; }
+        @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Noto Sans", sans-serif; color: #8a94a3; }
+    }
+    @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+
+    :root {
+        --azul: #003366; --azul-2: #0a4d8c; --azul-claro: #e8f0f9;
+        --gris: #5d6878; --borde: #dbe2ea; --fondo: #f3f6fa;
+        --marca: #c026d3; --marca-claro: #fae8ff;
+        --ok: #16803c; --ok-claro: #e6f6ec; --no: #c62828; --no-claro: #fdecec;
+        --naranja: #b45309; --naranja-claro: #fff4e2;
+    }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; font-family: "Noto Sans", "DejaVu Sans", system-ui, sans-serif; font-size: 10pt; line-height: 1.45; color: #18222e; }
+    p { margin: .35em 0; }
+    code { font-family: "DejaVu Sans Mono", monospace; font-size: .86em; background: var(--fondo); padding: .05em .35em; border-radius: 4px; }
+    b { color: #0f1d2c; }
+
+    .pagina { break-before: page; }
+    .bloque { break-inside: avoid; }
+
+    /* ---------- Portada compacta ---------- */
+    .hero {
+        margin: -13mm -13mm 0; padding: 12mm 15mm 9mm;
+        background: linear-gradient(135deg, #002147 0%, #003366 55%, #0a4d8c 100%); color: #fff;
+        position: relative; overflow: hidden;
+    }
+    .hero::after {
+        content: ""; position: absolute; right: -30mm; top: -30mm; width: 95mm; height: 95mm; border-radius: 50%;
+        background: radial-gradient(circle, rgba(251, 191, 36, .22) 0%, rgba(251, 191, 36, 0) 70%);
+    }
+    .hero-top { display: flex; align-items: center; gap: 4mm; }
+    .logo { display: inline-grid; place-items: center; width: 13mm; height: 13mm; border-radius: 3mm; background: #fff; color: var(--azul); font-weight: 800; font-size: 12pt; }
+    .hero-top span { font-size: 9pt; opacity: .85; line-height: 1.35; }
+    .hero h1 { margin: 5mm 0 1.5mm; font-size: 27pt; line-height: 1.1; }
+    .hero .sub { font-size: 12pt; opacity: .92; margin: 0; }
+    .hero-pie { display: flex; gap: 3mm; flex-wrap: wrap; margin-top: 6mm; }
+    .chip-hero { display: inline-flex; align-items: center; gap: 2mm; padding: 1.6mm 3.5mm; border-radius: 99px; background: rgba(255, 255, 255, .13); font-size: 8.8pt; border: 1px solid rgba(255, 255, 255, .22); }
+    .chip-hero code { background: rgba(255, 255, 255, .92); color: var(--azul); font-weight: 700; }
+    .chip-hero.dorado { background: #fbbf24; color: #3d2600; border-color: #fbbf24; font-weight: 700; }
+
+    .idea4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 5mm 0 0; }
+    .idea4 div { background: var(--azul-claro); border-radius: 3mm; padding: 2.5mm 3mm; display: flex; align-items: center; gap: 2.5mm; font-weight: 700; color: var(--azul); font-size: 9.2pt; }
+    .idea4 span { display: grid; place-items: center; width: 7mm; height: 7mm; flex-shrink: 0; border-radius: 50%; background: var(--azul); color: #fff; font-size: 9pt; }
+    .idea-frase { margin: 4mm 0 0; font-size: 10.5pt; }
+
+    /* ---------- Encabezado de paso ---------- */
+    .paso-cab { display: flex; align-items: center; gap: 3.5mm; margin: 0 0 2.5mm; }
+    .paso-n {
+        display: grid; place-items: center; width: 12.5mm; height: 12.5mm; flex-shrink: 0; border-radius: 50%;
+        background: var(--azul); background-clip: padding-box; color: #fff; font-weight: 800; font-size: 15pt;
+        border: 1.1mm solid #d6e4f5;
+    }
+    .paso-etq { margin: 0; font-size: 7.8pt; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--marca); }
+    .paso-cab h2 { margin: 0; font-size: 16pt; color: var(--azul); line-height: 1.15; }
+    h3 { margin: 4mm 0 2mm; font-size: 11.5pt; color: var(--azul); }
+
+    .haz {
+        display: flex; align-items: flex-start; gap: 2.5mm; margin: 0 0 3.5mm;
+        padding: 2.3mm 3.5mm; border-radius: 2.5mm; background: var(--marca-claro); border-left: 1.3mm solid var(--marca);
+        font-size: 9.6pt;
+    }
+    .haz svg { width: 5mm; height: 5mm; flex-shrink: 0; margin-top: .2mm; }
+    .haz .flecha { color: var(--marca); font-weight: 800; padding: 0 .6mm; }
+
+    /* ---------- Capturas ---------- */
+    .captura { display: block; width: 100%; border-radius: 3mm; border: 1px solid #cfd8e3; box-shadow: 0 1.5mm 5mm rgba(16, 34, 60, .14); }
+    figure { margin: 0; break-inside: avoid; }
+    figcaption { margin-top: 1.8mm; font-size: 8pt; color: var(--gris); text-align: center; }
+
+    .fila { display: grid; gap: 6mm; align-items: start; }
+    .fila-2 { grid-template-columns: 1fr 1fr; }
+    .fila-img-ley { grid-template-columns: 1.15fr 1fr; }
+    .fila-img-ley-ancha { grid-template-columns: 1.35fr 1fr; }
+
+    /* ---------- Leyenda numerada ---------- */
+    .leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2.4mm; }
+    .leyenda li { display: flex; gap: 2.6mm; align-items: flex-start; font-size: 9.3pt; line-height: 1.4; }
+    .m {
+        display: grid; place-items: center; width: 6.4mm; height: 6.4mm; flex-shrink: 0; border-radius: 50%;
+        background: var(--marca); color: #fff; font-weight: 800; font-size: 8.8pt; border: .6mm solid #fff;
+        box-shadow: 0 .4mm 1.2mm rgba(0, 0, 0, .3);
+    }
+    .leyenda b { display: block; color: var(--azul); }
+    .leyenda-horiz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4mm 5mm; margin-top: 3.5mm; }
+
+    .clave {
+        display: flex; gap: 2.8mm; align-items: flex-start; margin-top: 4mm; padding: 2.8mm 3.5mm;
+        border-radius: 2.5mm; background: var(--azul-claro); font-size: 9.3pt; break-inside: avoid;
+    }
+    .clave svg { width: 5.2mm; height: 5.2mm; flex-shrink: 0; color: #ca8a04; }
+    .clave.naranja { background: var(--naranja-claro); }
+    .clave.verde { background: var(--ok-claro); }
+
+    .tag { display: inline-block; padding: .2mm 2.2mm; border-radius: 99px; font-weight: 700; font-size: 8.2pt; color: #fff; white-space: nowrap; }
+    .t-ok { background: var(--ok); } .t-no { background: var(--no); } .t-na { background: var(--naranja); }
+    .colores { display: flex; flex-direction: column; gap: 1.8mm; margin-top: 4mm; padding-top: 3.5mm; border-top: 1px dashed var(--borde); font-size: 9pt; }
+
+    .separador { height: 0; border-top: 1px solid var(--borde); margin: 6mm 0 5mm; }
+    .sub-tit { display: flex; align-items: center; gap: 2mm; margin: 0 0 2mm; font-weight: 800; color: var(--azul); font-size: 11pt; }
+    .sub-tit .tag { font-size: 7.8pt; }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.9pt; margin-top: 2mm; border: 1px solid var(--borde); border-radius: 2.5mm; overflow: hidden; }
+    th { background: var(--azul); color: #fff; text-align: left; padding: 1.9mm 2.6mm; font-weight: 700; }
+    td { padding: 1.7mm 2.6mm; border-top: 1px solid var(--borde); }
+    tr:nth-child(even) td { background: #f8fafc; }
+    td.n { color: var(--gris); font-weight: 700; width: 6mm; }
+
+    /* ================= Anexo: herramientas ================= */
+    .paso-n.icono { font-size: 11pt; letter-spacing: -.5px; }
+    .intro { font-size: 10pt; color: #2b3746; margin: 0 0 4mm; }
+
+    .flujo-h { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 0; margin: 2mm 0 1mm; }
+    .caja-h { border: .5mm solid var(--azul-2); border-radius: 3mm; padding: 2.6mm 3mm; background: #fff; text-align: center; }
+    .caja-h b { display: block; color: var(--azul); font-size: 10pt; }
+    .caja-h small { display: block; color: var(--gris); font-size: 8pt; margin-top: .6mm; }
+    .caja-h .chips { display: flex; justify-content: center; gap: 1.2mm; margin-top: 1.6mm; flex-wrap: wrap; }
+    .caja-h.centro { background: var(--azul); border-color: var(--azul); }
+    .caja-h.centro b, .caja-h.centro small { color: #fff; }
+    .flecha-h { display: flex; flex-direction: column; align-items: center; padding: 0 2mm; font-size: 7.3pt; color: var(--gris); line-height: 1.2; text-align: center; }
+    .flecha-h span { font-size: 15pt; color: var(--marca); line-height: 1; }
+    .vuelta { text-align: center; font-size: 8pt; color: var(--gris); margin: 1.5mm 0 5mm; }
+    .vuelta b { color: var(--marca); }
+
+    .mini-chip { display: inline-block; padding: .3mm 1.8mm; border-radius: 99px; font-size: 7.2pt; font-weight: 800; color: #fff; }
+
+    .herrs { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+    .herr { border: 1px solid var(--borde); border-radius: 3mm; padding: 3mm 3.4mm; background: #fff; box-shadow: 0 .8mm 2.5mm rgba(16, 34, 60, .07); break-inside: avoid; display: flex; flex-direction: column; }
+    .herr-cab { display: flex; align-items: center; gap: 2.6mm; margin-bottom: 1.6mm; }
+    .herr-logo { display: grid; place-items: center; width: 10mm; height: 10mm; border-radius: 2.4mm; color: #fff; font-weight: 800; font-size: 9pt; flex-shrink: 0; }
+    .herr-cab b { display: block; font-size: 10.5pt; color: var(--azul); line-height: 1.2; }
+    .herr-cab small { color: var(--gris); font-size: 8pt; }
+    .herr p { margin: .6mm 0; font-size: 8.8pt; line-height: 1.38; }
+    .herr .archivo { margin-top: auto; padding-top: 1.6mm; font-size: 7.8pt; color: var(--gris); }
+    .herr .archivo code { font-size: 7.6pt; }
+
+    .codigo { margin: 1.8mm 0 0; padding: 2mm 2.6mm; border-radius: 2mm; background: #0f1b2a; color: #dbe3ec;
+              font: 7.4pt/1.42 "DejaVu Sans Mono", monospace; white-space: pre; overflow: hidden; }
+    .codigo .c { color: #7f93a8; } .codigo .k { color: #c792ea; } .codigo .s { color: #a5d6a7; }
+    .codigo .f { color: #82aaff; } .codigo .t { color: #f07178; } .codigo .a { color: #ffcb6b; } .codigo .n { color: #f78c6c; }
+
+    .otras { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 2mm; }
+    .otra { display: flex; align-items: center; gap: 2mm; padding: 1.6mm 3mm; border-radius: 99px; background: var(--fondo); border: 1px solid var(--borde); font-size: 8.4pt; }
+    .otra b { color: var(--azul); }
+
+    /* Ventanas: terminal y navegador */
+    .ventana { border-radius: 3mm; overflow: hidden; border: 1px solid #c9d3df; box-shadow: 0 1.5mm 5mm rgba(16, 34, 60, .14); break-inside: avoid; }
+    .ventana-barra { display: flex; align-items: center; gap: 1.6mm; padding: 1.8mm 3mm; background: #e6ebf1; border-bottom: 1px solid #d3dbe5; font-size: 7.8pt; color: #4a5565; }
+    .ventana-barra i { width: 2.6mm; height: 2.6mm; border-radius: 50%; display: inline-block; }
+    .ventana-barra i:nth-child(1) { background: #ff5f57; } .ventana-barra i:nth-child(2) { background: #febc2e; } .ventana-barra i:nth-child(3) { background: #28c840; }
+    .ventana-barra .titulo { margin-left: 2mm; font-weight: 700; }
+    .url { flex: 1; margin-left: 2mm; padding: .8mm 3mm; border-radius: 99px; background: #fff; border: 1px solid #d3dbe5; font-family: "DejaVu Sans Mono", monospace; font-size: 7.4pt; color: #2b3746; }
+    .terminal { margin: 0; padding: 3mm 3.5mm; background: #111827; color: #e5e7eb; font: 7.6pt/1.5 "DejaVu Sans Mono", monospace; white-space: pre-wrap; word-break: break-all; }
+    .terminal .p { color: #4ade80; font-weight: 700; } .terminal .cmd { color: #fff; font-weight: 700; }
+    .terminal .ok { color: #86efac; } .terminal .err { color: #fca5a5; font-weight: 700; } .terminal .dim { color: #9ca3af; }
+    .terminal .hl { color: #fde68a; }
+    .mi { display: inline-grid; place-items: center; width: 4.6mm; height: 4.6mm; border-radius: 50%; background: var(--marca); color: #fff;
+          font: 800 7pt/1 "Noto Sans", sans-serif; border: .4mm solid #fff; vertical-align: -.8mm; margin-left: 1.5mm; }
+    .ventana img { display: block; width: 100%; }
+    .leyenda strong { color: #0f1d2c; }
+</style>
+</head>
+<body>
+
+<!-- ================= PÁGINA 1 ================= -->
+<header class="hero">
+    <div class="hero-top">
+        <span class="logo">UTP</span>
+        <span>Universidad Tecnológica de Panamá<br>Facultad de Ingeniería de Sistemas Computacionales</span>
+    </div>
+    <h1>Guía de demostración</h1>
+    <p class="sub">Laboratorio "Zero Trust, paso a paso": cómo usarlo, con capturas reales</p>
+    <div class="hero-pie">
+        <span class="chip-hero">Abrir en el navegador: <code>localhost/Desarrollo-Web-UTP/blackwall/</code></span>
+        <span class="chip-hero dorado">Duración: unos 10 minutos</span>
+    </div>
+</header>
+
+<p class="idea-frase"><b>La idea:</b> la universidad es un edificio y en <b>cada puerta</b> hay un guardia. Para dejarte pasar, siempre hace estas 4 preguntas, en orden:</p>
+<div class="idea4">
+    <div><span>1</span>¿Trae carné?</div>
+    <div><span>2</span>¿Es auténtico?</div>
+    <div><span>3</span>¿Sigue vigente?</div>
+    <div><span>4</span>¿Tiene permiso aquí?</div>
+</div>
+
+<h3 style="margin-top:5mm">Así se ve la pantalla</h3>
+<figure class="bloque" style="width:92%;margin:0 auto">
+    <img class="captura" src="img/guia/general.png" alt="Pantalla principal del laboratorio">
+</figure>
+<ol class="leyenda leyenda-horiz">
+    <li><span class="m">1</span><div><b>¿Quién eres?</b>Elige una persona y mira su carné.</div></li>
+    <li><span class="m">2</span><div><b>Elige una puerta</b>Los lugares protegidos.</div></li>
+    <li><span class="m">3</span><div><b>El guardia revisa</b>Las 4 preguntas y el resultado.</div></li>
+    <li><span class="m">4</span><div><b>Tradicional / Zero Trust</b>Cambia el modelo de seguridad.</div></li>
+    <li><span class="m">5</span><div><b>Demo guiada</b>El guion para presentar.</div></li>
+    <li><span class="m">6</span><div><b>Historial</b>Todos los intentos.</div></li>
+</ol>
+
+<!-- ================= PÁGINA 2: pasos 1 y 2 ================= -->
+<section class="pagina">
+    <div class="fila fila-2">
+        <div class="bloque">
+            <div class="paso-cab"><span class="paso-n">1</span><div><p class="paso-etq">Paso 1</p><h2>Elige quién eres</h2></div></div>
+            <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span><b>Haz esto:</b> clic en <b>Cesar Campbell</b>.</span></p>
+            <figure><img class="captura" src="img/guia/persona.png" alt="Elegir persona"></figure>
+            <ol class="leyenda" style="margin-top:4mm">
+                <li><span class="m">1</span><div><b>La persona queda marcada</b>Hay tres: Profesor, Secretaría y Estudiante.</div></li>
+                <li><span class="m">2</span><div><b>Recibe su carné digital</b>Muestra si está vigente, cuánto le queda (2 minutos) y su sello, que lo hace infalsificable.</div></li>
+            </ol>
+        </div>
+        <div class="bloque">
+            <div class="paso-cab"><span class="paso-n">2</span><div><p class="paso-etq">Paso 2</p><h2>Elige una puerta</h2></div></div>
+            <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span><b>Haz esto:</b> clic en <b>Calificaciones</b>.</span></p>
+            <figure><img class="captura" src="img/guia/puerta.png" alt="Elegir puerta"></figure>
+            <ol class="leyenda" style="margin-top:4mm">
+                <li><span class="m">1</span><div><b>Cada clic es una petición nueva</b>El navegador presenta el carné y el guardia lo revisa desde cero.</div></li>
+                <li><span class="m">2</span><div><b>Quién puede abrirla</b>Calificaciones: solo Profesor. Matrícula: solo Secretaría. Mi perfil: todos.</div></li>
+            </ol>
+            <div class="clave">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span>El orden siempre es el mismo: <b>1</b> persona → <b>2</b> puerta → <b>3</b> mirar al guardia.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 3: paso 3 ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n">3</span><div><p class="paso-etq">Paso 3</p><h2>Mira cómo revisa el guardia</h2></div></div>
+    <p class="haz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#c026d3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#c026d3" stroke-width="2"/></svg>
+        <span><b>Observa:</b> el resultado aparece solo en la columna 3, pregunta por pregunta.</span></p>
+    <div class="fila fila-img-ley">
+        <figure><img class="captura" src="img/guia/resultado.png" alt="Resultado del guardia"></figure>
+        <div>
+            <ol class="leyenda">
+                <li><span class="m">1</span><div><b>El recorrido</b>Persona → Guardia → Puerta. Si la línea verde llega a la puerta y el candado se abre, pasó.</div></li>
+                <li><span class="m">2</span><div><b>Las 4 preguntas</b>Se responden una por una con "Sí" o "No".</div></li>
+                <li><span class="m">3</span><div><b>El resultado</b>En grande y con colores. A la derecha, el código HTTP que envió el servidor.</div></li>
+                <li><span class="m">4</span><div><b>La explicación</b>Qué pasó, en palabras sencillas, y el principio de Zero Trust aplicado.</div></li>
+                <li><span class="m">5</span><div><b>Lo que hay detrás de la puerta</b>Solo aparece si el guardia dejó pasar.</div></li>
+            </ol>
+            <div class="colores">
+                <div><span class="tag t-ok">Verde</span> Puede pasar <span style="color:var(--gris)">(HTTP 200)</span></div>
+                <div><span class="tag t-no">Rojo</span> No puede pasar <span style="color:var(--gris)">(HTTP 401 o 403)</span></div>
+                <div><span class="tag t-na">Naranja</span> Pasó… pero no debía <span style="color:var(--gris)">(solo en modo tradicional)</span></div>
+            </div>
+            <div class="clave">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span><b>Qué decir:</b> "Aunque Cesar es profesor, el guardia lo revisó igual. Eso es <b>nunca confiar, siempre verificar</b>."</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 4: pasos 4 y 5 ================= -->
+<section class="pagina">
+    <div class="bloque">
+        <div class="paso-cab"><span class="paso-n">4</span><div><p class="paso-etq">Paso 4</p><h2>Prueba con alguien sin permiso</h2></div></div>
+        <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+            <span><b>Haz esto:</b> clic en <b>Nicole Pinto</b> <span class="flecha">→</span> clic en <b>Calificaciones</b>.</span></p>
+        <div class="fila fila-img-ley">
+            <figure><img class="captura" src="img/guia/permiso.png" alt="Sin permiso"></figure>
+            <div>
+                <ol class="leyenda">
+                    <li><span class="m">1</span><div><b>Falla la pregunta 4</b>Su carné es auténtico y vigente (preguntas 1 a 3: "Sí"), pero Nicole es Secretaría.</div></li>
+                    <li><span class="m">2</span><div><b>No puede pasar</b>HTTP 403: "sé quién eres, pero no tienes permiso aquí".</div></li>
+                </ol>
+                <div class="clave">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                    <span><b>Mínimo privilegio:</b> cada persona abre solo lo que necesita. Prueba también Nicole <span class="flecha">→</span> <b>Matrícula</b>: ahí sí pasa.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="separador"></div>
+
+    <div class="bloque">
+        <div class="paso-cab"><span class="paso-n">5</span><div><p class="paso-etq">Paso 5</p><h2>Conoce los botones de trampa</h2></div></div>
+        <p class="haz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#c026d3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="#c026d3" stroke-width="2"/></svg>
+            <span><b>Dónde están:</b> en la columna 1, debajo del carné ("Pon a prueba al guardia").</span></p>
+        <div class="fila fila-img-ley">
+            <figure><img class="captura" src="img/guia/trucos.png" alt="Botones de trampa"></figure>
+            <ol class="leyenda">
+                <li><span class="m">1</span><div><b>Falsificar mi rol</b>Cambia el rol del carné sin poder rehacer el sello.</div></li>
+                <li><span class="m">2</span><div><b>Usar carné vencido</b>Un carné auténtico que ya caducó.</div></li>
+                <li><span class="m">3</span><div><b>Ir sin carné</b>Intentar pasar sin identificarse.</div></li>
+                <li><span class="m">4</span><div><b>Carné nuevo</b>Vuelve a un carné original y vigente.</div></li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 5: paso 6 ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n">6</span><div><p class="paso-etq">Paso 6</p><h2>Haz trampa: falsifica el carné</h2></div></div>
+    <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span><b>Haz esto:</b> clic en <b>Angel Galvez</b> <span class="flecha">→</span> <b>Falsificar: hacerme Profesor</b> <span class="flecha">→</span> <b>Calificaciones</b>.</span></p>
+    <div class="fila fila-img-ley">
+        <div>
+            <figure><img class="captura" src="img/guia/falsa-carne.png" alt="Carné alterado"><figcaption>El carné después de hacer trampa</figcaption></figure>
+            <figure style="margin-top:5mm"><img class="captura" src="img/guia/falsa-resultado.png" alt="Resultado con carné alterado"><figcaption>Lo que responde el guardia</figcaption></figure>
+        </div>
+        <div>
+            <ol class="leyenda">
+                <li><span class="m">1</span><div><b>El rol cambió</b>"Estudiante" aparece tachado y ahora dice "Profesor".</div></li>
+                <li><span class="m">2</span><div><b>Carné ALTERADO</b>Los datos cambiaron, pero el sello sigue siendo el original.</div></li>
+                <li><span class="m">3</span><div><b>Falla la pregunta 2</b>El guardia recalcula el sello con su clave secreta: no coincide con los datos.</div></li>
+                <li><span class="m">4</span><div><b>No puede pasar</b>HTTP 401: no se puede confiar en ese carné.</div></li>
+            </ol>
+            <div class="clave">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span><b>Qué decir:</b> "El sello es como el holograma de un carné. Angel cambió el texto, pero no puede fabricar un sello nuevo porque la clave secreta solo la tiene el servidor."</span>
+            </div>
+            <div class="clave verde">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#16803c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                <span>Principio aplicado: <b>asumir que hay intrusos</b>.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 6: paso 7 ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n">7</span><div><p class="paso-etq">Paso 7</p><h2>Dos trampas más</h2></div></div>
+    <div class="fila fila-2" style="margin-top:3mm">
+        <div class="bloque">
+            <p class="sub-tit">Carné vencido <span class="tag t-no">Pregunta 3</span></p>
+            <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span><b>Usar carné vencido</b> <span class="flecha">→</span> <b>Mi perfil</b>.</span></p>
+            <figure><img class="captura" src="img/guia/vencido.png" alt="Carné vencido"></figure>
+            <ol class="leyenda" style="margin-top:4mm">
+                <li><span class="m">1</span><div><b>Falla la pregunta 3</b>El carné es auténtico, pero venció hace 60 segundos.</div></li>
+                <li><span class="m">2</span><div><b>No puede pasar</b>Aunque Angel sí tiene permiso para ver su perfil.</div></li>
+            </ol>
+        </div>
+        <div class="bloque">
+            <p class="sub-tit">Sin carné <span class="tag t-no">Pregunta 1</span></p>
+            <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span><b>Ir sin carné</b> <span class="flecha">→</span> <b>Mi perfil</b>.</span></p>
+            <figure><img class="captura" src="img/guia/sincarne.png" alt="Sin carné"></figure>
+            <ol class="leyenda" style="margin-top:4mm">
+                <li><span class="m">1</span><div><b>Falla la pregunta 1</b>No presentó ningún carné. La persona aparece como "Desconocido".</div></li>
+                <li><span class="m">2</span><div><b>No puede pasar</b>Nadie entra sin identificarse, aunque ya esté dentro de la red.</div></li>
+            </ol>
+        </div>
+    </div>
+    <div class="clave">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span>Fíjate en que el guardia <b>se detiene en el primer "No"</b>: las preguntas siguientes aparecen con un guion porque ya no hace falta hacerlas.</span>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 7: paso 8 ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n">8</span><div><p class="paso-etq">Paso 8 · El momento clave</p><h2>Compara con la seguridad tradicional</h2></div></div>
+    <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span><b>Haz esto:</b> clic en <b>Tradicional</b> (arriba) <span class="flecha">→</span> <b>Angel Galvez</b> <span class="flecha">→</span> <b>Falsificar</b> <span class="flecha">→</span> <b>Calificaciones</b>.</span></p>
+    <div class="fila fila-img-ley">
+        <figure><img class="captura" src="img/guia/trad-resultado.png" alt="Resultado en modo tradicional"></figure>
+        <div>
+            <figure><img class="captura" src="img/guia/trad-interruptor.png" alt="Interruptor de modo"><figcaption>El interruptor, arriba a la derecha</figcaption></figure>
+            <ol class="leyenda" style="margin-top:4mm">
+                <li><span class="m">1</span><div><b>Cambia a Tradicional</b>La pantalla se vuelve naranja para que se note.</div></li>
+                <li><span class="m">2</span><div><b>"No se pregunta"</b>El guardia solo revisa si trae carné y cree lo que dice.</div></li>
+                <li><span class="m">3</span><div><b>Pasó… pero no debía</b>Con el mismo carné falso, ahora sí entra (HTTP 200).</div></li>
+                <li><span class="m">4</span><div><b>El aviso</b>Dice que Zero Trust lo habría bloqueado y por qué.</div></li>
+                <li><span class="m">5</span><div><b>Datos expuestos</b>Angel ve las notas de todos los estudiantes.</div></li>
+            </ol>
+            <div class="clave naranja">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span><b>Qué decir:</b> "Así funcionan muchos sistemas: revisan solo en la entrada. Por eso existe Zero Trust."<br>Al terminar, vuelve a <b>Zero Trust</b>.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PÁGINA 8: paso 9 + resumen ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n">9</span><div><p class="paso-etq">Paso 9</p><h2>Presenta con la Demo guiada</h2></div></div>
+    <p class="haz"><svg viewBox="0 0 24 24"><path d="M4 2v18l5-5 3.5 7.5 3-1.4L12 13.6h7z" fill="#fff" stroke="#c026d3" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span><b>Haz esto:</b> clic en el botón amarillo <b>Demo guiada</b>. En cada paso: lee el texto, pulsa <b>Ejecutar paso</b> y luego <b>Siguiente</b>.</span></p>
+    <figure><img class="captura" src="img/guia/demo.png" alt="Panel de la demo guiada"></figure>
+    <ol class="leyenda leyenda-horiz">
+        <li><span class="m">1</span><div><b>Paso y título</b>Son 10 pasos en total.</div></li>
+        <li><span class="m">2</span><div><b>Qué decir</b>El texto para leer en voz alta.</div></li>
+        <li><span class="m">3</span><div><b>Puntos</b>Salta a cualquier paso.</div></li>
+        <li><span class="m">4</span><div><b>Ejecutar paso</b>Lo hace todo solo: persona, trampa y puerta.</div></li>
+        <li><span class="m">5</span><div><b>Siguiente</b>Avanza. Con el teclado: ← → y Enter.</div></li>
+    </ol>
+
+    <h3 style="margin-top:7mm">Resumen: lo que debe pasar en cada prueba</h3>
+    <table>
+        <tr><th></th><th>Quién / qué</th><th>Puerta</th><th>Resultado</th><th>El guardia se detiene en…</th></tr>
+        <tr><td class="n">1</td><td>Cesar (Profesor)</td><td>Calificaciones</td><td><span class="tag t-ok">Pasa · 200</span></td><td>—</td></tr>
+        <tr><td class="n">2</td><td>Nicole (Secretaría)</td><td>Calificaciones</td><td><span class="tag t-no">No pasa · 403</span></td><td>Pregunta 4: sin permiso</td></tr>
+        <tr><td class="n">3</td><td>Nicole (Secretaría)</td><td>Matrícula</td><td><span class="tag t-ok">Pasa · 200</span></td><td>—</td></tr>
+        <tr><td class="n">4</td><td>Angel (Estudiante)</td><td>Calificaciones</td><td><span class="tag t-no">No pasa · 403</span></td><td>Pregunta 4: sin permiso</td></tr>
+        <tr><td class="n">5</td><td>Angel con carné falsificado</td><td>Calificaciones</td><td><span class="tag t-no">No pasa · 401</span></td><td>Pregunta 2: sello no coincide</td></tr>
+        <tr><td class="n">6</td><td>Angel con carné vencido</td><td>Mi perfil</td><td><span class="tag t-no">No pasa · 401</span></td><td>Pregunta 3: vencido</td></tr>
+        <tr><td class="n">7</td><td>Sin carné</td><td>Mi perfil</td><td><span class="tag t-no">No pasa · 401</span></td><td>Pregunta 1: sin carné</td></tr>
+        <tr><td class="n">8</td><td>Tradicional + carné falsificado</td><td>Calificaciones</td><td><span class="tag t-na">Pasó sin deber · 200</span></td><td>Solo hace la pregunta 1</td></tr>
+    </table>
+
+    <div class="clave verde" style="margin-top:6mm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16803c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span style="font-size:10.2pt"><b>Para cerrar:</b> Zero Trust se resume en tres ideas: <b>verificar siempre</b>, en cada puerta; dar el <b>mínimo privilegio</b>; y <b>asumir que hay intrusos</b>, por eso se revisan el sello y el vencimiento.</span>
+    </div>
+</section>
+
+
+<!-- ================= ANEXO 1: herramientas ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n icono">&lt;/&gt;</span><div><p class="paso-etq">Anexo</p><h2>Herramientas que usamos</h2></div></div>
+    <p class="intro">El laboratorio está hecho <b>sin frameworks ni librerías externas</b>: solo las herramientas básicas de la web. Así trabajan juntas cada vez que haces clic en una puerta:</p>
+
+    <div class="flujo-h">
+        <div class="caja-h">
+            <b>Navegador</b><small>Lo que ves y tocas</small>
+            <div class="chips"><span class="mini-chip" style="background:#e34f26">HTML</span><span class="mini-chip" style="background:#1572b6">CSS</span><span class="mini-chip" style="background:#d4b106">JS</span></div>
+        </div>
+        <div class="flecha-h"><span>→</span>petición HTTP<br>+ carné</div>
+        <div class="caja-h centro">
+            <b>Apache HTTP Server</b><small>Recibe la petición y la pasa a PHP</small>
+        </div>
+        <div class="flecha-h"><span>→</span>archivo<br>.php</div>
+        <div class="caja-h">
+            <b>PHP-FPM · PHP</b><small>El guardia: revisa y decide</small>
+            <div class="chips"><span class="mini-chip" style="background:#777bb4">PHP</span></div>
+        </div>
+    </div>
+    <p class="vuelta"><b>←</b> La respuesta vuelve al navegador en formato <b>JSON</b> y JavaScript la dibuja en pantalla, sin recargar la página <b>←</b></p>
+
+    <div class="herrs">
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#d22128">Ap</span><div><b>Apache HTTP Server</b><small>Servidor web · versión 2.4.68</small></div></div>
+            <p><b>Qué es:</b> el programa que recibe las peticiones del navegador y entrega las páginas.</p>
+            <p><b>En el lab:</b> publica la carpeta del proyecto en <code>localhost</code> y pasa los archivos <code>.php</code> a PHP-FPM para que se ejecuten.</p>
+            <div class="codigo"><span class="c"># Encender Apache y PHP</span>
+<span class="f">sudo</span> systemctl start httpd php-fpm</div>
+            <p class="archivo">Carpeta: <code>/var/www/html/Desarrollo-Web-UTP/blackwall/</code></p>
+        </div>
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#777bb4">PHP</span><div><b>PHP + PHP-FPM</b><small>Lenguaje del servidor · versión 8.5.9</small></div></div>
+            <p><b>Qué es:</b> el lenguaje que corre en el servidor. El usuario nunca ve su código.</p>
+            <p><b>En el lab:</b> es el guardia. Entrega el carné, lo sella con la clave secreta y responde las 4 preguntas.</p>
+            <div class="codigo"><span class="k">function</span> <span class="f">sellar</span>(<span class="k">string</span> $datos): <span class="k">string</span> {
+    <span class="k">return</span> <span class="f">b64url_codificar</span>(<span class="f">hash_hmac</span>(<span class="s">'sha256'</span>, $datos, CLAVE_SECRETA, <span class="n">true</span>));
+}</div>
+            <p class="archivo">Archivos: <code>config.php</code> <code>entrar.php</code> <code>guardia.php</code> <code>puerta.php</code></p>
+        </div>
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#e34f26">HTML</span><div><b>HTML5</b><small>Estructura de la página</small></div></div>
+            <p><b>Qué es:</b> el lenguaje que define qué hay en la página: títulos, botones, tarjetas, tablas.</p>
+            <p><b>En el lab:</b> las tres columnas, las personas, las puertas y los íconos (dibujados con SVG).</p>
+            <div class="codigo"><span class="t">&lt;button</span> <span class="a">class</span>=<span class="s">"puerta"</span> <span class="a">data-puerta</span>=<span class="s">"notas"</span><span class="t">&gt;</span>
+    <span class="t">&lt;b&gt;</span>Calificaciones<span class="t">&lt;/b&gt;</span>
+<span class="t">&lt;/button&gt;</span></div>
+            <p class="archivo">Archivo: <code>index.php</code></p>
+        </div>
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#1572b6">CSS</span><div><b>CSS3</b><small>Diseño y colores</small></div></div>
+            <p><b>Qué es:</b> el lenguaje que define cómo se ve: colores, tamaños, posiciones y animaciones.</p>
+            <p><b>En el lab:</b> el azul UTP, las 3 columnas (Grid), las animaciones de las preguntas y el cambio a naranja en modo tradicional.</p>
+            <div class="codigo"><span class="f">.tablero</span> { <span class="a">display</span>: grid; }      <span class="c">/* 3 columnas */</span>
+<span class="f">.modo-tradicional</span> { <span class="a">--acento</span>: var(--alerta); }</div>
+            <p class="archivo">Archivo: <code>estilo.css</code></p>
+        </div>
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#f7df1e;color:#1f1f1f">JS</span><div><b>JavaScript</b><small>Interactividad en el navegador</small></div></div>
+            <p><b>Qué es:</b> el lenguaje que hace que la página reaccione a los clics sin recargarse.</p>
+            <p><b>En el lab:</b> envía el carné en cada petición con <code>fetch()</code>, anima las respuestas y maneja la demo guiada.</p>
+            <div class="codigo">headers[<span class="s">'X-Carne'</span>] = estado.carne;  <span class="c">// presenta el carné</span>
+<span class="k">const</span> res = <span class="k">await</span> <span class="f">fetch</span>(<span class="s">`puerta.php?puerta=${id}`</span>, { headers });</div>
+            <p class="archivo">Dentro de: <code>index.php</code></p>
+        </div>
+        <div class="herr">
+            <div class="herr-cab"><span class="herr-logo" style="background:#2f3a48">{ }</span><div><b>JSON</b><small>Formato de datos</small></div></div>
+            <p><b>Qué es:</b> una forma sencilla de escribir datos como texto, que entienden PHP y JavaScript.</p>
+            <p><b>En el lab:</b> los datos del carné y todas las respuestas del guardia viajan en JSON.</p>
+            <div class="codigo">{ <span class="s">"pasa"</span>: <span class="n">false</span>, <span class="s">"http"</span>: <span class="n">401</span>,
+  <span class="s">"motivo"</span>: <span class="s">"No presentó carné."</span> }</div>
+            <p class="archivo">Lo generan <code>entrar.php</code> y <code>puerta.php</code></p>
+        </div>
+    </div>
+</section>
+
+<!-- ================= ANEXO 2: en acción ================= -->
+<section class="pagina">
+    <div class="paso-cab"><span class="paso-n icono">&gt;_</span><div><p class="paso-etq">Anexo</p><h2>Las herramientas en acción</h2></div></div>
+    <p class="intro">Capturas y salidas reales del equipo donde corre el laboratorio (Nobara Linux).</p>
+
+    <div class="ventana">
+        <div class="ventana-barra"><i></i><i></i><i></i><span class="titulo">Terminal</span></div>
+<pre class="terminal"><span class="p">$</span> <span class="cmd">httpd -v</span>
+Server version: <span class="hl">Apache/2.4.68 (Fedora Linux)</span><span class="mi">1</span>
+<span class="p">$</span> <span class="cmd">php -v</span>
+<span class="hl">PHP 8.5.9</span> (cli) (built: Jul 28 2026 13:06:52) (NTS gcc x86_64)<span class="mi">2</span>
+<span class="p">$</span> <span class="cmd">systemctl is-active httpd php-fpm</span>
+<span class="ok">active</span>
+<span class="ok">active</span><span class="mi">3</span>
+<span class="p">$</span> <span class="cmd">curl -i "localhost/Desarrollo-Web-UTP/blackwall/puerta.php?puerta=notas"</span>
+<span class="err">HTTP/1.1 401 Unauthorized</span><span class="mi">4</span>
+<span class="dim">Date: Tue, 06 Oct 2026 01:53:22 GMT</span>
+Server: <span class="hl">Apache/2.4.68 (Fedora Linux)</span> <span class="dim">…</span>
+X-Powered-By: <span class="hl">PHP/8.5.9</span>
+Content-Type: <span class="hl">application/json; charset=utf-8</span><span class="mi">5</span>
+
+{"pasa":false,"http":401,"fallo":"carne","motivo":"No presentó carné.", <span class="dim">…</span>}</pre>
+    </div>
+    <ol class="leyenda leyenda-horiz" style="margin-top:3mm">
+        <li><span class="m">1</span><div><b>Apache instalado</b>Versión del servidor web.</div></li>
+        <li><span class="m">2</span><div><b>PHP instalado</b>Versión del lenguaje.</div></li>
+        <li><span class="m">3</span><div><b>Ambos encendidos</b>Si dice <code>inactive</code>, hay que iniciarlos.</div></li>
+        <li><span class="m">4</span><div><b>Petición sin carné</b>El guardia (PHP) responde 401.</div></li>
+        <li><span class="m">5</span><div><b>La respuesta es JSON</b>Apache la entrega y PHP la generó.</div></li>
+    </ol>
+
+    <h3 style="margin-top:6mm">La misma respuesta, vista en el navegador</h3>
+    <div class="ventana">
+        <div class="ventana-barra"><i></i><i></i><i></i><span class="url">localhost/Desarrollo-Web-UTP/blackwall/puerta.php?puerta=notas</span></div>
+        <img src="img/guia/json.png" alt="Respuesta JSON en el navegador">
+    </div>
+
+    <div class="fila" style="grid-template-columns: 74mm 1fr; margin-top:6mm; align-items:center">
+        <figure><img class="captura" src="img/guia/dentro.png" alt="El carné por dentro"></figure>
+        <div>
+            <h3 style="margin-top:0">El carné por dentro</h3>
+            <p style="font-size:9.3pt;margin:0 0 3mm">En la pantalla, debajo del carné, haz clic en <b>"Ver el carné por dentro"</b>.</p>
+            <ol class="leyenda">
+                <li><span class="m">1</span><div><b>Los datos, en JSON</b>Quién es, su rol y cuándo vence (en segundos desde 1970). Cualquiera puede leerlos.</div></li>
+                <li><span class="m">2</span><div><b>El carné real que viaja</b>Los datos codificados en <strong>Base64</strong> (morado), un punto y el <strong>sello</strong> (celeste), calculado con <strong>HMAC-SHA256</strong> y la clave secreta del servidor.</div></li>
+            </ol>
+            <p style="font-size:8.6pt;color:var(--gris);margin-top:4mm"><b style="color:var(--azul)">Otras herramientas:</b></p>
+            <div class="otras">
+                <span class="otra"><b>Nobara Linux 44</b> sistema operativo</span>
+                <span class="otra"><b>VS Code</b> editor de código</span>
+                <span class="otra"><b>Brave</b> navegador</span>
+                <span class="otra"><b>Python 3</b> pruebas automáticas</span>
+                <span class="otra"><b>Git</b> control de versiones</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+</body>
+</html>

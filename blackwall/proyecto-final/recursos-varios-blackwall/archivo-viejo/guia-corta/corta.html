@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>SIGI · Guía corta</title>
+<style>
+@page{size:A4;margin:13mm 14mm 15mm 14mm;@bottom-center{content:"SIGI · Guía corta · " counter(page) " de 3";font:8pt "DejaVu Sans",sans-serif;color:#7b8794}}
+:root{--azul:#003366;--azul2:#0a4d8c;--soft:#e8f0f9;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--ok:#16803c;--okc:#e6f6ec;--no:#c62828;--noc:#fdecec;--al:#b45309;--alc:#fff4e2}
+*{box-sizing:border-box}html{font-size:10pt}
+body{margin:0;font-family:"Inter","Segoe UI","DejaVu Sans",sans-serif;color:var(--ink);line-height:1.45}
+h1,h2,p{margin:0}
+.top{background:linear-gradient(135deg,#002a55,#0a4d8c);color:#fff;border-radius:3mm;padding:6mm 7mm;margin-bottom:5mm}
+.top h1{font-size:19pt;letter-spacing:-.02em}.top p{opacity:.9;margin-top:1.5mm;font-size:10pt}
+h2{font-size:12pt;color:var(--azul);margin:4.5mm 0 2mm;padding-bottom:1mm;border-bottom:2px solid var(--soft)}
+p{margin:0 0 2mm}ul{margin:0 0 2.5mm;padding-left:5mm}li{margin:.7mm 0}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:var(--soft);padding:0 1.2mm;border-radius:1mm}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:3mm}
+.tres div{border:1.5px solid var(--azul);border-radius:2.5mm;padding:3mm}.tres b{display:block;color:var(--azul);font-size:11pt}.tres small{color:var(--mut);display:block;font-size:8.3pt}
+table{width:100%;border-collapse:collapse;font-size:8.6pt;margin:0 0 3mm}
+th,td{border:1px solid var(--line);padding:1.3mm 2mm;text-align:left;vertical-align:top}
+th{background:var(--azul);color:#fff;font-size:8pt}tr{break-inside:avoid}tbody tr:nth-child(even) td{background:#f8fafc}
+.box{border-left:3px solid var(--azul2);background:var(--soft);padding:2.2mm 3.5mm;border-radius:0 2mm 2mm 0;margin:0 0 3mm;font-size:9pt;break-inside:avoid}
+.box.al{border-color:var(--al);background:var(--alc)}.box.ok{border-color:var(--ok);background:var(--okc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+figure{margin:0;break-inside:avoid}figure img{width:100%;border:1px solid var(--line);border-radius:1.5mm;display:block}
+figcaption{font-size:8.2pt;margin-top:1mm}figcaption b{color:var(--azul)}
+.pg{break-before:page}
+.chip{display:inline-block;background:var(--soft);color:var(--azul2);border-radius:5mm;padding:0 2mm;font-size:8pt;font-weight:700}
+</style></head><body>
+
+<div class="top"><h1>SIGI · Cómo funciona, en corto</h1><p>Aplicación de gestión de incidentes de seguridad donde cada persona entra con su usuario y solo puede hacer lo que su rol permite.</p></div>
+
+<h2>La idea en tres pasos</h2>
+<div class="tres">
+<div><b>1 · Identificar</b>Dices quién eres.<small>Usuario <code>apellido.nombre</code></small></div>
+<div><b>2 · Autenticar</b>Lo demuestras.<small>Contraseña + código TOTP de 6 dígitos</small></div>
+<div><b>3 · Autorizar</b>El sistema decide qué puedes hacer.<small>Según tu rol (RBAC)</small></div>
+</div>
+
+<h2>Qué pasa cuando alguien inicia sesión</h2>
+<ul>
+<li>La app <b>no recibe tu contraseña</b>: te manda a <b>Keycloak</b>, que la comprueba contra el <b>directorio</b> (Active Directory/LDAP) y pide el código TOTP.</li>
+<li>Keycloak devuelve a la app un <b>código</b> de un solo uso, y la app lo cambia por un <b>token</b> con tu rol y tus permisos. Esto se llama <b>OpenID Connect con PKCE</b>.</li>
+<li>Cada vez que haces algo, la <b>API revisa el token</b> y decide si te deja o no. Si no: <b>403 Acceso denegado</b>, y queda registrado.</li>
+</ul>
+<div class="box"><b>Lo más importante a recordar:</b> los permisos se verifican <b>en el servidor, en cada petición</b>. Ocultar un botón no protege nada; por eso, aunque escribas la dirección de una página prohibida, el servidor responde 403.</div>
+
+<h2>Los cinco roles</h2>
+<table><thead><tr><th>Rol</th><th>Quién (demo)</th><th>Qué puede hacer</th></tr></thead><tbody>
+<tr><td><b>Administrador</b></td><td>Cesar Campbell</td><td>Gestiona usuarios y configuración; todo sobre casos; solo <b>lee</b> la auditoría</td></tr>
+<tr><td><b>Analista</b></td><td>Irvin Cruz, Nicole Pinto</td><td>Ve y trabaja casos y comentarios; no borra casos ni administra usuarios</td></tr>
+<tr><td><b>Auditor</b></td><td>Angel Galvez</td><td>Solo lectura: casos, usuarios y auditoría</td></tr>
+<tr><td><b>Usuario</b></td><td>(cuentas de ejemplo)</td><td>Reporta incidentes y ve <b>solo los suyos</b></td></tr>
+<tr><td><b>Invitado</b></td><td>Moises Cordero</td><td>Solo cifras públicas</td></tr>
+</tbody></table>
+<p style="font-size:8.6pt;color:var(--mut)">Además hay una <b>cuenta de servicio</b> (<code>svc-sigi-sync</code>) que no puede iniciar sesión. Clave de todas las cuentas de demostración: <code>Utp-Acceso-2026!</code></p>
+
+<!-- ============ PÁGINA 2 ============ -->
+<div class="pg"></div>
+<h2 style="margin-top:0">Recorrido rápido por la aplicación</h2>
+<div class="grid">
+<figure><img src="../guia-presentacion/img/03_mfa.png"><figcaption><b>1. Login con segundo factor.</b> Tras la clave, se pide el código TOTP. Abajo se ve el flujo del protocolo paso a paso.</figcaption></figure>
+<figure><img src="../guia-presentacion/img/05_usuarios.png"><figcaption><b>2. Usuarios (administrador).</b> Cada usuario tiene un grupo y de él recibe su rol. El admin crea, edita y elimina.</figcaption></figure>
+<figure><img src="../guia-presentacion/img/06_casos_analista.png"><figcaption><b>3. Casos (analista).</b> Lista con búsqueda y filtro. Puede cambiar estado y comentar, pero no borrar.</figcaption></figure>
+<figure><img src="../guia-presentacion/img/09_usuario_casos.png"><figcaption><b>4. «Mis casos» (usuario).</b> Solo ve los que él reportó: el sistema compara el dueño del caso con su identidad.</figcaption></figure>
+<figure><img src="../guia-presentacion/img/08_denegado.png"><figcaption><b>5. Acceso denegado.</b> La analista intentó abrir Configuración escribiendo <code>#config</code>: el servidor responde 403.</figcaption></figure>
+<figure><img src="../guia-presentacion/img/11_auditoria.png"><figcaption><b>6. Auditoría (auditor).</b> Muestra quién hizo qué, el bloqueo por 5 fallos y los intentos denegados.</figcaption></figure>
+</div>
+
+<!-- ============ PÁGINA 3 ============ -->
+<div class="pg"></div>
+<h2 style="margin-top:0">Las cositas de seguridad que conviene saber</h2>
+<table><thead><tr><th>Qué</th><th>Cómo funciona, en una línea</th></tr></thead><tbody>
+<tr><td><b>TOTP</b></td><td>Código de 6 dígitos que cambia cada 30 s. Es obligatorio para Admin y Auditor.</td></tr>
+<tr><td><b>PKCE</b></td><td>Evita que alguien que intercepte el código de login pueda usarlo: la app guarda un secreto que solo ella conoce.</td></tr>
+<tr><td><b>Token de acceso</b></td><td>Vive entre 5 y 15 minutos. Si se roba, sirve poco. Se renueva con un <i>refresh token</i> que se invalida al usarse (rotación).</td></tr>
+<tr><td><b>Bloqueo de cuenta</b></td><td>Tras 5 intentos fallidos la cuenta se bloquea un rato y se registra en auditoría.</td></tr>
+<tr><td><b>Contraseñas</b></td><td>Mínimo 12 caracteres y no se pueden reutilizar las últimas 5.</td></tr>
+<tr><td><b>Mínimo privilegio</b></td><td>Cada rol recibe solo lo necesario. Lo que no está permitido, se niega por defecto.</td></tr>
+<tr><td><b>Control por propiedad</b></td><td>Un usuario solo accede a lo que él creó; los casos ajenos ni siquiera aparecen (404).</td></tr>
+<tr><td><b>401 vs 403</b></td><td>401: no sé quién eres (o tu token no sirve). 403: sé quién eres, pero no tienes permiso.</td></tr>
+<tr><td><b>Cerrar sesión</b></td><td>Revoca la sesión en Keycloak y en la app, no solo la oculta.</td></tr>
+</tbody></table>
+
+<h2>Dónde estamos y qué sigue</h2>
+<div class="grid">
+<div class="box ok"><b>Ya tenemos</b><ul style="margin:1mm 0 0;padding-left:4mm"><li>Diseño: nomenclatura, arquitectura, matriz de roles y herramientas</li><li>Prototipo funcional con login, roles, 403 y auditoría</li><li>Los 5 roles con cuentas de demostración</li></ul></div>
+<div class="box al"><b>Falta (versión real)</b><ul style="margin:1mm 0 0;padding-left:4mm"><li>Keycloak y directorio reales, con HTTPS</li><li>Pruebas con evidencia, ZAP y Wireshark</li><li>Informe final</li></ul></div>
+</div>
+<div class="box"><b>Para decirlo con honestidad:</b> hoy Keycloak, el directorio y la API están <b>simulados en el navegador</b> para validar el diseño y los permisos. Lo siguiente es llevarlo a un entorno real. Además, la guía pide declarar el uso de IA: el prototipo se hizo con apoyo de Claude.</div>
+<p style="font-size:8.6pt;color:var(--mut)">Para ver la app: <code>proyecto-final/sigi.html</code> · Para la explicación completa: <code>Guia-SIGI-Explicada.pdf</code> · Para presentar el avance: <code>Guia-Presentacion-Avance.pdf</code></p>
+</body></html>

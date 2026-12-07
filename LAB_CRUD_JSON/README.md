@@ -55,6 +55,7 @@ El `<head>` de `index.html` incluye `charset`, `viewport`, `author`, `descriptio
 
 - PDO con sentencias preparadas (sin inyección SQL) en búsqueda, insert, update y delete.
 - Validación en el cliente (JS) y en el servidor (PHP); el código no se puede repetir.
+- Lista blanca de caracteres en `Codigo` (letras sin tilde, números, guion) y `Producto` (letras, números, espacios, punto, guion), en JS y en PHP.
 - La tabla escapa el texto antes de pintarlo (sin XSS).
 
 ## Rúbrica

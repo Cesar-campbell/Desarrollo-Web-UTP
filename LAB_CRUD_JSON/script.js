@@ -13,6 +13,9 @@ const btnGuardar  = document.getElementById('btnGuardar');
 const btnCancelar = document.getElementById('btnCancelar');
 const alertaForm  = document.getElementById('alertaForm');
 const campos      = ['Codigo', 'Producto', 'Precio', 'Cantidad'];
+// Las mismas listas blancas que en Modelo/Productos.php
+const PATRON_CODIGO   = /^[A-Za-z0-9-]+$/;
+const PATRON_PRODUCTO = /^[\p{L}\p{M}\p{N} .-]+$/u;
 
 // Última lista cargada (para editar sin otra petición y para paginar)
 let productos = [];
@@ -29,7 +32,7 @@ function esc(t) {
 
 // ---------- Estado del formulario: Guardar / Modificar ----------
 function modoFormulario(accion) {
-    switch (accion) {
+    switch (accion) {    //Este seria el switch que usamos en el JS
         case 'Modificar':
             document.getElementById('tituloForm').textContent = 'Editar producto';
             btnGuardar.textContent = 'Actualizar';
@@ -88,8 +91,13 @@ function validarCliente() {
     const errores = {};
     const minimo = accionActual() === 'Guardar' ? 1 : 0;
 
-    if (!form.Codigo.value.trim())   errores.Codigo   = 'El código es obligatorio.';
-    if (!form.Producto.value.trim()) errores.Producto = 'El nombre del producto es obligatorio.';
+    const codigo = form.Codigo.value.trim();
+    if (!codigo)                          errores.Codigo = 'El código es obligatorio.';
+    else if (!PATRON_CODIGO.test(codigo)) errores.Codigo = 'El código solo admite letras sin tilde, números y guion.';
+
+    const nombre = form.Producto.value.trim();
+    if (!nombre)                            errores.Producto = 'El nombre del producto es obligatorio.';
+    else if (!PATRON_PRODUCTO.test(nombre)) errores.Producto = 'El producto solo admite letras, números, espacios, punto y guion.';
 
     const precio = form.Precio.value.trim();
     if (precio === '' || isNaN(precio) || Number(precio) < 0) {
@@ -118,7 +126,7 @@ async function enviar(formData) {
     return json;
 }
 
-function alerta(icono, titulo, texto) {
+function alerta(icono, titulo, texto) { //SweetAlert2 es esto de aqui
     return Swal.fire({ icon: icono, title: titulo, text: texto, confirmButtonColor: COLOR_OK });
 }
 

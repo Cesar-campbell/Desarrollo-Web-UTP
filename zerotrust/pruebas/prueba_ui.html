@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style></head><body>
+<!-- Prueba visual: abre pruebas/prueba_ui.html?esc=1,2,3,4,5,7 en el navegador. Ejecuta los escenarios dentro del dashboard y muestra el resultado. -->
+<iframe id="f" src="../dashboard.php"></iframe><pre id="out" style="display:none"></pre>
+<script>
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const q=new URLSearchParams(location.search); const lista=(q.get('esc')||'1,2,3,4,5,7').split(',');
+document.getElementById('f').onload=async()=>{
+  const w=document.getElementById('f').contentWindow, d=w.document, errs=[];
+  w.addEventListener('error',e=>errs.push(e.message));
+  try{ w.localStorage.removeItem('zt_token'); }catch(e){}
+  for(const n of lista){ d.querySelector(`.escenario[data-esc="${n}"]`).click(); await sleep(+(q.get('pausa')||900)); }
+  const ents=[...d.querySelectorAll('.entrada')].reverse().map(e=>
+    `${e.querySelector('.metodo').textContent} ${e.querySelector('.endpoint').textContent} ${e.querySelector('.http').textContent} ${e.querySelector('.decision').textContent} | ${e.querySelector('.motivo').textContent} | nodos=${[...e.querySelectorAll('.nodo')].map(x=>x.className.split('-').pop()).join(',')}`);
+  const o=document.getElementById('out');
+  o.textContent='RESULTADO\n'+ents.join('\n')+'\nsesion='+d.querySelector('#sesion').textContent.trim()+'\nerroresJS='+JSON.stringify(errs)+'\nFIN';
+  if(q.get('ver')) o.style.display='none'; else o.style.display='block';
+  document.title='LISTO '+ents.map(x=>x.split(' | ')[0].split(' ').slice(2).join(' ')+' :: '+x.split(' | ')[1]).join(' ## ')+' ## JS='+errs.length;
+};
+</script></body></html>

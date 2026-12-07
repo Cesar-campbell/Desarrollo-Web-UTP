@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="es" data-t="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGI · Prototipo de la aplicación</title>
+<style>
+:root{--azul:#003366;--azul2:#0a4d8c;--mono:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace}
+/* ===== Tres temas: mismo motor, distinta disposición ===== */
+html[data-t="1"]{--bg:#f1f4f8;--panel:#fff;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--pri:#003366;--pri2:#0a4d8c;--soft:#e8f0f9;--btn:#003366;--r:12px;--sh:0 1px 2px #10223c10,0 6px 20px #10223c12;--bd:1px;--font:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;--hbg:#003366;--hink:#fff;--ok:#16803c;--no:#c62828;--al:#b45309;--okc:#e6f6ec;--noc:#fdecec;--alc:#fff4e2;--enter:fUp .4s ease both}
+html[data-t="2"]{--bg:#06121f;--panel:#0c1f33;--ink:#d6e4f3;--mut:#8fa9c4;--line:#1b3652;--pri:#4da3ff;--pri2:#0a4d8c;--soft:#0f2a45;--btn:#0a4d8c;--r:6px;--sh:none;--bd:1px;--font:var(--mono);--hbg:#04101b;--hink:#d6e4f3;--ok:#5fe39a;--no:#ff8c8c;--al:#ffc470;--okc:#3ddc8420;--noc:#ff5d5d1c;--alc:#ffb34720;--enter:fFlick .5s steps(8) both}
+html[data-t="3"]{--bg:#e8f0f9;--panel:#fff;--ink:#18222e;--mut:#5d6878;--line:#003366;--pri:#003366;--pri2:#0a4d8c;--soft:#e8f0f9;--btn:#003366;--r:20px;--sh:5px 5px 0 #003366;--bd:2px;--font:system-ui,"Segoe UI",sans-serif;--hbg:#e8f0f9;--hink:#003366;--ok:#16803c;--no:#c62828;--al:#b45309;--okc:#e6f6ec;--noc:#fdecec;--alc:#fff4e2;--enter:fPop .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes fUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes fFlick{0%{opacity:0}30%{opacity:.8}45%{opacity:.2}100%{opacity:1}}
+@keyframes fPop{from{opacity:0;transform:scale(.9) translateY(10px)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.45;min-height:100vh}
+html[data-t="3"] body{background:radial-gradient(#003366 1px,transparent 1.2px) 0 0/22px 22px,var(--bg);background-blend-mode:soft-light}
+h1,h2,h3,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+.mut{color:var(--mut)}.mono{font-family:var(--mono)}
+[hidden]{display:none!important}
+/* botones y campos */
+.btn{background:var(--btn);color:#fff;border:var(--bd) solid var(--line);border-radius:calc(var(--r)*.7);padding:.6rem 1rem;font-weight:700;cursor:pointer;transition:.15s}
+html[data-t="3"] .btn{box-shadow:3px 3px 0 #003366;border-color:#003366}
+html[data-t="3"] .btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:transparent;color:var(--pri);border-color:var(--pri)}
+.btn.no{background:var(--no);border-color:var(--no);color:#fff}html[data-t="2"] .btn.no{color:#06121f}
+.btn.s{padding:.3rem .7rem;font-size:.82rem}
+input,select,textarea{width:100%;background:var(--panel);border:var(--bd) solid var(--line);border-radius:calc(var(--r)*.6);padding:.6rem .75rem;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent)}
+label{display:block;font-size:.78rem;font-weight:700;margin:.8rem 0 .25rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700;font-family:var(--mono)}
+.pill.ok{background:var(--okc);color:var(--ok)}.pill.no{background:var(--noc);color:var(--no)}.pill.al{background:var(--alc);color:var(--al)}.pill.mut{background:var(--soft);color:var(--mut)}
+.card{background:var(--panel);border:var(--bd) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.1rem}
+.card h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:.7rem}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.55rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+tbody tr{transition:.15s}tbody tr:hover{background:var(--soft)}
+.tw{overflow-x:auto}
+pre{margin:0;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:8px;padding:.8rem;font:.78rem/1.55 var(--mono);overflow:auto;white-space:pre-wrap;word-break:break-all}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* ============ LOGIN ============ */
+#login{min-height:100vh}
+body.in #login{display:none!important}
+#app{display:none}body.in #app{display:grid}
+.brand .logo{display:inline-grid;place-items:center;width:3rem;height:3rem;border-radius:10px;background:#fff;color:var(--azul);font-weight:900;font-size:1.4rem}
+.brand h1{font-size:clamp(2rem,4.5vw,3.4rem);line-height:1;margin:1rem 0 .7rem;letter-spacing:-.03em}
+.brand p{max-width:26rem;opacity:.9}
+.brand ul{list-style:none;padding:0;margin:1.6rem 0 0;display:grid;gap:.6rem}
+.brand li{display:flex;gap:.7rem;align-items:center}.brand li b{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#ffffff26;font-size:.8rem}
+.deco{display:none}
+.lbox h2{font-size:1.6rem;margin-bottom:.2rem}
+.demo{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--line);font-size:.82rem}
+.demo button{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:.2rem .65rem;cursor:pointer;font:.76rem var(--mono);margin:.15rem .1rem 0 0;transition:.15s}
+.demo button:hover{background:var(--pri);color:#fff}
+.err{margin-top:.8rem;padding:.6rem .8rem;border-radius:8px;background:var(--noc);color:var(--no);font-size:.88rem;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.otp{margin:.8rem 0;padding:.8rem;border-radius:10px;background:var(--soft);display:flex;align-items:center;gap:.8rem;font-size:.85rem}
+.otp b{font:900 1.5rem var(--mono);letter-spacing:.15em;color:var(--pri)}
+.flow{margin-top:1rem;font-size:.82rem}.flow summary{cursor:pointer;color:var(--pri);font-weight:700}
+.flow ol{margin:.6rem 0 0;padding:0;list-style:none;display:grid;gap:.35rem;font:.74rem/1.4 var(--mono);max-height:15rem;overflow:auto}
+.flow li{padding:.35rem .5rem;border-left:3px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);word-break:break-all;animation:fUp .3s both}
+.flow li.ok{border-color:var(--ok)}.flow li.no{border-color:var(--no)}
+.proto{margin-top:1rem;font-size:.74rem;color:var(--mut)}
+/* T1: pantalla dividida */
+html[data-t="1"] #login{display:grid;grid-template-columns:1fr 1fr}
+html[data-t="1"] body.in #login{display:none}
+html[data-t="1"] .brand{background:linear-gradient(155deg,#003366,#0a4d8c);color:#fff;padding:clamp(2rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:center}
+html[data-t="1"] .lbox{padding:clamp(1.5rem,5vw,4rem);max-width:30rem;margin:auto;width:100%;animation:fUp .5s both}
+/* T2: terminal centrada */
+html[data-t="2"] #login{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.5rem}
+html[data-t="2"] .brand{text-align:center;color:var(--ink)}
+html[data-t="2"] .brand h1{font-size:2.2rem;background:linear-gradient(90deg,#4da3ff,#8ee3a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-t="2"] .brand p,html[data-t="2"] .brand ul{display:none}
+html[data-t="2"] .lbox{width:100%;max-width:26rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1.6rem;position:relative;overflow:hidden;box-shadow:0 0 40px #4da3ff14;animation:fFlick .7s steps(8) both}
+html[data-t="2"] .lbox::before{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#4da3ff,transparent);animation:scan 3.5s linear infinite}
+@keyframes scan{from{top:0}to{top:100%}}
+html[data-t="2"] .lbox h2::before{content:"$ ";color:#5fe39a}
+/* T3: pasaporte / edificio */
+html[data-t="3"] #login{display:grid;grid-template-rows:auto 1fr;justify-items:center;padding:1.5rem;gap:1.5rem}
+html[data-t="3"] .brand{text-align:center;color:var(--azul)}
+html[data-t="3"] .brand .logo{background:var(--azul);color:#fff}
+html[data-t="3"] .brand p,html[data-t="3"] .brand ul{display:none}
+html[data-t="3"] .brand h1{font-size:2.4rem;margin:.6rem 0 0}
+html[data-t="3"] .deco{display:block;font-size:2.4rem;letter-spacing:.3rem;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+html[data-t="3"] .lbox{width:100%;max-width:27rem;background:#fff;border:2px solid var(--azul);border-radius:22px;box-shadow:8px 8px 0 var(--azul);padding:1.6rem;position:relative;transform:rotate(-1deg);animation:fPop .6s cubic-bezier(.3,1.5,.5,1) both}
+html[data-t="3"] .lbox::after{content:"VERIFICAR\ASIEMPRE";white-space:pre;position:absolute;right:-.6rem;top:-1rem;border:3px solid var(--no);color:var(--no);font:900 .7rem/1.1 var(--mono);padding:.3rem .5rem;border-radius:6px;transform:rotate(9deg);background:#fff}
+
+/* ============ APP ============ */
+.top{grid-area:top;display:flex;align-items:center;gap:1rem;padding:.7rem clamp(1rem,2.5vw,1.8rem);background:var(--hbg);color:var(--hink)}
+html[data-t="3"] .top{border-bottom:2px solid var(--azul)}
+html[data-t="2"] .top{border-bottom:1px solid var(--line)}
+.top .logo{display:grid;place-items:center;width:2.3rem;height:2.3rem;border-radius:8px;background:#fff;color:var(--azul);font-weight:900}
+html[data-t="3"] .top .logo{background:var(--azul);color:#fff}
+.top b.n{margin-right:auto;font-size:1.1rem}
+.who{display:flex;flex-direction:column;align-items:flex-end;font-size:.82rem;line-height:1.2}
+.who .pill{background:#ffffff22;color:inherit}html[data-t="3"] .who .pill{background:var(--azul);color:#fff}
+.timer{font:.78rem var(--mono);padding:.25rem .55rem;border:1px solid currentColor;border-radius:6px;opacity:.85}
+#app{grid-template-columns:15rem 1fr;grid-template-areas:"top top" "nav view";min-height:100vh;grid-template-rows:auto 1fr}
+#nav{grid-area:nav;padding:1rem .7rem;display:flex;flex-direction:column;gap:.2rem;background:var(--panel);border-right:1px solid var(--line)}
+#nav button{background:none;border:0;border-left:3px solid transparent;border-radius:8px;text-align:left;padding:.6rem .8rem;cursor:pointer;display:flex;gap:.7rem;align-items:center;color:var(--ink);transition:.15s}
+#nav button:hover{background:var(--soft);padding-left:1.1rem}
+#nav button.on{background:var(--soft);border-left-color:var(--pri);font-weight:700;color:var(--pri)}
+#nav .sep{margin:.6rem 0 .2rem;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);padding-left:.8rem}
+#view{grid-area:view;padding:clamp(1rem,2.5vw,2rem);min-width:0}
+#view>*{animation:var(--enter)}#view>*:nth-child(2){animation-delay:.07s}#view>*:nth-child(3){animation-delay:.14s}#view>*:nth-child(4){animation-delay:.21s}
+.vt{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem;flex-wrap:wrap}
+.vt h2{font-size:1.5rem}
+html[data-t="2"] #app{grid-template-columns:1fr;grid-template-areas:"top" "nav" "view";grid-template-rows:auto auto 1fr}
+html[data-t="2"] #nav{flex-direction:row;overflow-x:auto;padding:.4rem 1rem;border-right:0;border-bottom:1px solid var(--line)}
+html[data-t="2"] #nav button{border-left:0;border-bottom:2px solid transparent;border-radius:0;white-space:nowrap;padding:.5rem .8rem}
+html[data-t="2"] #nav button.on{border-bottom-color:var(--pri);background:none}
+html[data-t="2"] #nav button:hover{padding-left:.8rem}
+html[data-t="2"] #nav .sep{display:none}
+html[data-t="2"] .vt h2::before{content:"> ";color:var(--ok)}
+html[data-t="3"] #app{grid-template-columns:5.6rem 1fr}
+html[data-t="3"] #nav{background:var(--azul);border:0;align-items:center;gap:.5rem;padding:1rem .4rem}
+html[data-t="3"] #nav button{flex-direction:column;gap:.1rem;text-align:center;font-size:.66rem;color:#fff;border-left:0;border-radius:16px;padding:.55rem .2rem;width:100%}
+html[data-t="3"] #nav button .ic{font-size:1.5rem;transition:.25s}
+html[data-t="3"] #nav button:hover{background:#ffffff22;padding-left:.2rem}html[data-t="3"] #nav button:hover .ic{transform:scale(1.3) rotate(-8deg)}
+html[data-t="3"] #nav button.on{background:#fff;color:var(--azul)}
+html[data-t="3"] #nav .sep{display:none}
+html[data-t="3"] .card{transition:.2s}html[data-t="3"] .card:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--azul)}
+/* contenido */
+.hola{padding:1.4rem;border-radius:var(--r);background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;margin-bottom:1rem}
+html[data-t="2"] .hola{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.hola h2{font-size:1.7rem}.hola p{opacity:.9;margin-top:.3rem;max-width:40rem}
+.bar{display:grid;grid-template-columns:7rem 1fr 2rem;gap:.6rem;align-items:center;font-size:.85rem;margin:.35rem 0}
+.bar i{display:block;height:.8rem;border-radius:99px;background:var(--pri);transform-origin:left;animation:grow .8s both}
+@keyframes grow{from{transform:scaleX(0)}}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem}
+.door{padding:.8rem;border-radius:12px;border:1px dashed var(--line);text-align:center;font-size:.82rem}
+.door.a{border:1px solid var(--ok);background:var(--okc)}.door.c{border:1px solid var(--no);background:var(--noc);opacity:.8}
+.door b{display:block;font-size:1.5rem}.door{overflow-wrap:anywhere;font-size:.74rem}td.mono:first-child{white-space:nowrap}
+.sev-critica,.sev-alta{color:var(--no)}.sev-media{color:var(--al)}.sev-baja{color:var(--ok)}
+#modal{position:fixed;inset:0;background:#06121fa0;display:grid;place-items:center;z-index:50;padding:1rem}
+#modal .box{background:var(--panel);color:var(--ink);border:var(--bd) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:1.4rem;width:100%;max-width:34rem;max-height:90vh;overflow:auto;animation:var(--enter)}
+.com{padding:.5rem .7rem;border-left:3px solid var(--pri);background:var(--soft);margin:.4rem 0;border-radius:6px;font-size:.88rem}
+#toast{position:fixed;left:50%;bottom:4.5rem;transform:translateX(-50%);z-index:60;display:grid;gap:.4rem;width:min(30rem,92vw)}
+#toast div{padding:.7rem 1rem;border-radius:10px;font:.85rem var(--mono);box-shadow:0 8px 24px #0004;animation:fUp .3s both;background:var(--panel);border-left:5px solid var(--ok);color:var(--ink)}
+#toast div.no{border-color:var(--no)}#toast div b{font-size:1rem}
+/* selector de propuesta */
+#sel{position:fixed;right:1rem;bottom:1rem;z-index:70;display:flex;gap:.2rem;padding:.3rem;background:#0b1622;border-radius:99px;box-shadow:0 6px 24px #0006;align-items:center}
+#sel span{color:#ffffff99;font:.68rem var(--mono);padding:0 .6rem;text-transform:uppercase;letter-spacing:.08em}
+#sel button{border:0;background:none;color:#fff;border-radius:99px;padding:.4rem .8rem;cursor:pointer;font-weight:700;font-size:.82rem}
+#sel button.on{background:var(--azul2)}
+@media(max-width:820px){html[data-t="1"] #login{grid-template-columns:1fr}html[data-t="1"] .brand{padding:1.5rem}html[data-t="1"] .brand ul{display:none}
+ #app,html[data-t="3"] #app{grid-template-columns:1fr;grid-template-areas:"top" "nav" "view"}
+ #nav,html[data-t="3"] #nav{flex-direction:row;overflow-x:auto;padding:.4rem}#nav button,html[data-t="3"] #nav button{width:auto;flex:0 0 auto}html[data-t="3"] #nav button{min-width:4.5rem}
+ .who{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= ETAPA 1: LOGIN ================= -->
+<section id="login">
+  <div class="brand">
+    <div class="deco" aria-hidden="true">🏢🔐🚪</div>
+    <div class="logo">S</div>
+    <h1>SIGI</h1>
+    <p>Sistema de gestión de incidentes de seguridad. Para entrar debes identificarte, autenticarte y recibir solo los permisos de tu rol.</p>
+    <ul><li><b>1</b>Identificar: quién dices ser</li><li><b>2</b>Autenticar: contraseña + código TOTP</li><li><b>3</b>Autorizar: qué puertas puedes abrir</li></ul>
+  </div>
+  <div class="lbox">
+    <h2>Iniciar sesión</h2>
+    <p class="mut">Te autenticará Keycloak contra el directorio.</p>
+    <form id="fCred" autocomplete="off">
+      <label for="u">Usuario</label><input id="u" placeholder="apellido.nombre" required>
+      <label for="p">Contraseña</label><input id="p" type="password" required>
+      <button class="btn" style="width:100%;margin-top:1rem" id="bLogin">Entrar con Keycloak →</button>
+    </form>
+    <form id="fMfa" hidden autocomplete="off">
+      <label for="c">Segundo factor (TOTP)</label>
+      <div class="otp">📱<div>App autenticadora (simulada)<br><b id="otp">------</b> <span class="mut" id="otpT"></span></div></div>
+      <input id="c" inputmode="numeric" maxlength="6" placeholder="código de 6 dígitos" required>
+      <button class="btn" style="width:100%;margin-top:1rem">Verificar código</button>
+      <button type="button" class="btn sec" style="width:100%;margin-top:.5rem" id="bBack">← Cambiar de usuario</button>
+    </form>
+    <div id="lerr"></div>
+    <div class="demo"><b>Usuarios de prueba</b> (clave <code>Utp-Acceso-2026!</code>)<br><span id="chips"></span></div>
+    <details class="flow"><summary>Ver qué pasa por detrás (OIDC + PKCE)</summary><ol id="flowLog"><li>Aún no has iniciado sesión.</li></ol></details>
+    <p class="proto">Prototipo de diseño: Keycloak y el directorio están simulados en el navegador. En la versión final serán reales.</p>
+  </div>
+</section>
+
+<!-- ================= ETAPA 2: APLICACIÓN ================= -->
+<div id="app">
+  <header class="top">
+    <div class="logo">S</div><b class="n">SIGI</b>
+    <span class="timer" id="timer" title="Vida del access token">--:--</span>
+    <div class="who"><b id="wName"></b><span class="pill" id="wRole"></span></div>
+    <button class="btn s sec" id="bOut" style="color:inherit;border-color:currentColor">Salir</button>
+  </header>
+  <nav id="nav"></nav>
+  <main id="view"></main>
+</div>
+
+<div id="modal" hidden></div><div id="toast"></div>
+<div id="sel"><span>Diseño</span><button data-t="1" class="on">1 · Corporativo</button><button data-t="2">2 · Consola</button><button data-t="3">3 · Edificio</button></div>
+
+<script>
+/* =====================================================================
+   MOTOR SIMULADO (directorio + Keycloak + API). Todo en el navegador.
+   ===================================================================== */
+const CLIENT='cli-sigi-dev', ISS='https://idp.local/realms/proyecto-accesos', REDIRECT='https://app.local/callback', SECRET='demo-firma';
+const enc=new TextEncoder(), $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,n);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0)));
+async function sha256(s){return crypto.subtle?crypto.subtle.digest('SHA-256',enc.encode(s)):enc.encode(btoa(s))}
+const PW='Utp-Acceso-2026!';
+/* Directorio (LDAP/AD simulado): usuario → grupo GRP_<AREA>_<ROL> → rol ROL_<NOMBRE> */
+const DIR={
+ 'gomez.luis':{n:'Luis Gómez',g:'GRP_TI_ADMIN',r:'ROL_ADMIN',mfa:true},
+ 'perez.juan':{n:'Juan Pérez',g:'GRP_SOC_ANALISTA',r:'ROL_ANALISTA',mfa:true},
+ 'castro.eva':{n:'Eva Castro',g:'GRP_CUM_AUDITOR',r:'ROL_AUDITOR',mfa:true},
+ 'ruiz.ana':{n:'Ana Ruiz',g:'GRP_USR_USUARIO',r:'ROL_USUARIO',mfa:false},
+ 'diaz.pedro':{n:'Pedro Díaz',g:'GRP_USR_USUARIO',r:'ROL_USUARIO',mfa:false},
+ 'mora.carlos':{n:'Carlos Mora',g:'GRP_PUB_INVITADO',r:'ROL_INVITADO',mfa:false},
+};
+/* Matriz de roles → scopes (<recurso>:<accion>) */
+const SCOPES={
+ ROL_ADMIN:['usuarios:admin','config:admin','casos:leer','casos:escribir','casos:borrar','comentarios:escribir','auditoria:leer','estadisticas:leer'],
+ ROL_ANALISTA:['casos:leer','casos:escribir','comentarios:escribir','estadisticas:leer','usuarios:leer'],
+ ROL_AUDITOR:['casos:leer','auditoria:leer','estadisticas:leer','usuarios:leer'],
+ ROL_USUARIO:['casos:crear','casos:leer_propios','comentarios:escribir_propios','estadisticas:leer_propios'],
+ ROL_INVITADO:['estadisticas:publicas'],
+};
+const DESC={ROL_ADMIN:'Administras cuentas y configuración. Solo LEES la auditoría: así no puedes alterar tu propia huella.',ROL_ANALISTA:'Gestionas y resuelves casos. No borras casos ni administras usuarios.',ROL_AUDITOR:'Solo lectura: quien audita no opera ni modifica (separación de funciones).',ROL_USUARIO:'Reportas incidentes y ves solo los tuyos (control por propiedad).',ROL_INVITADO:'Solo información pública. Sin datos internos.'};
+const DB={
+ casos:[
+  {id:'INC-001',t:'Correo de phishing a docentes',d:'Varios docentes recibieron un enlace falso de "actualizar contraseña".',sev:'alta',est:'abierto',own:'ruiz.ana'},
+  {id:'INC-002',t:'Laptop extraviada en laboratorio',d:'Equipo del lab 2 no aparece desde el viernes.',sev:'media',est:'en_analisis',own:'diaz.pedro'},
+  {id:'INC-003',t:'Acceso no autorizado al servidor de notas',d:'Inicios de sesión desde una IP externa a las 3:12 a. m.',sev:'critica',est:'en_analisis',own:'perez.juan'},
+  {id:'INC-004',t:'Malware detectado en sala 3',d:'El antivirus aisló un ejecutable sospechoso.',sev:'alta',est:'resuelto',own:'ruiz.ana'},
+  {id:'INC-005',t:'Fuerza bruta contra el portal',d:'Más de 400 intentos fallidos en 10 minutos.',sev:'media',est:'abierto',own:'diaz.pedro'},
+  {id:'INC-006',t:'USB sospechosa encontrada',d:'Hallada en el pasillo del edificio 1.',sev:'baja',est:'resuelto',own:'ruiz.ana'}],
+ com:{'INC-001':[{u:'perez.juan',x:'Se bloqueó el dominio del enlace.'}],'INC-003':[{u:'perez.juan',x:'Se rotaron las credenciales del servicio.'}]},
+ audit:[],cfg:{tokenMin:5,bloqueoSeg:60,maxIntentos:5},fails:{},locked:{},codes:{},refresh:new Set()};
+const S={uid:null,tok:null,claims:null,flow:[],view:'inicio',lab:null};
+let pend=null;
+function audit(u,ev,res,det=''){DB.audit.unshift({t:new Date().toLocaleTimeString('es-PA'),u,ev,res,det});DB.audit.length=Math.min(DB.audit.length,200)}
+function F(msg,k=''){S.flow.push({msg,k});const o=$('#flowLog');if(o){o.innerHTML=S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('');o.scrollTop=1e6}}
+/* TOTP simulado: cambia cada 30 s, depende del usuario */
+function otp(uid,st=Math.floor(Date.now()/30000)){let h=2166136261;for(const ch of uid+':'+st){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return String((h>>>0)%1000000).padStart(6,'0')}
+/* JWT: header.payload.firma (la firma simula el RS256 de Keycloak) */
+async function sign(p){const h=b64u(enc.encode(JSON.stringify({alg:'RS256',typ:'JWT'}))),b=b64u(enc.encode(JSON.stringify(p)));return h+'.'+b+'.'+b64u(await sha256(h+'.'+b+SECRET))}
+async function verifyJwt(t,{aud,nonce}={}){
+  const a=String(t||'').split('.');if(a.length!==3)return{ok:false,why:'token ausente o malformado'};
+  if(b64u(await sha256(a[0]+'.'+a[1]+SECRET))!==a[2])return{ok:false,why:'firma inválida'};
+  let c;try{c=JSON.parse(unb64u(a[1]))}catch{return{ok:false,why:'payload ilegible'}}
+  if(c.iss!==ISS)return{ok:false,why:'iss incorrecto'};
+  if(aud&&c.aud!==aud)return{ok:false,why:'aud incorrecto'};
+  if(c.exp<=Date.now()/1000)return{ok:false,why:'token expirado'};
+  if(nonce&&c.nonce!==nonce)return{ok:false,why:'nonce no coincide'};
+  return{ok:true,claims:c};
+}
+async function issueTokens(uid,nonce,ttl=DB.cfg.tokenMin*60){
+  const u=DIR[uid],now=Math.floor(Date.now()/1000);
+  const base={iss:ISS,aud:CLIENT,sub:'u-'+uid,preferred_username:uid,iat:now,exp:now+ttl};
+  const access=await sign({...base,groups:[u.g],roles:[u.r],scope:SCOPES[u.r].join(' '),nonce});
+  const id=await sign({...base,name:u.n,nonce,exp:now+ttl});
+  const refresh=rnd(24);DB.refresh.add(refresh);
+  return{access,id,refresh,exp:now+ttl};
+}
+/* Política de bloqueo (NIST 800-63B): N fallos → bloqueo temporal + auditoría */
+function checkCreds(uid,pw){
+  const u=DIR[uid],lk=DB.locked[uid];
+  if(lk&&lk>Date.now())return{r:'locked',s:Math.ceil((lk-Date.now())/1000)};
+  if(u&&u.pw!==false&&pw===PW)return DB.fails[uid]=0,{r:'ok'};
+  return failInc(uid);
+}
+function failInc(uid){
+  if(!DIR[uid]){audit(uid||'?','LOGIN','DENY','usuario inexistente');return{r:'bad',left:null}}
+  const n=DB.fails[uid]=(DB.fails[uid]||0)+1;
+  if(n>=DB.cfg.maxIntentos){DB.locked[uid]=Date.now()+DB.cfg.bloqueoSeg*1000;DB.fails[uid]=0;audit(uid,'LOCKOUT','DENY',`${DB.cfg.maxIntentos} fallos: bloqueo ${DB.cfg.bloqueoSeg}s`);return{r:'locked',s:DB.cfg.bloqueoSeg}}
+  audit(uid,'LOGIN','DENY',`credencial incorrecta (${n}/${DB.cfg.maxIntentos})`);return{r:'bad',left:DB.cfg.maxIntentos-n};
+}
+/* Keycloak: valida redirect_uri con coincidencia exacta */
+function authorize(redirect){return redirect===REDIRECT?{status:302}:{status:400,error:'invalid_redirect_uri'}}
+
+/* ---- Flujo de login Authorization Code + PKCE ---- */
+async function loginStart(uid,pw){
+  S.flow=[];
+  const v=b64u(crypto.getRandomValues(new Uint8Array(32))),c=b64u(await sha256(v)),state=rnd(10),nonce=rnd(10);
+  F(`App → Keycloak: GET /auth?response_type=code&client_id=${CLIENT}&redirect_uri=${REDIRECT}&code_challenge=${c.slice(0,14)}…&code_challenge_method=S256&state=${state}&nonce=${nonce}`);
+  if(authorize(REDIRECT).status!==302){F('Keycloak: redirect_uri no registrada','no');return{err:'redirect_uri no registrada'}}
+  F('Keycloak: redirect_uri coincide exactamente con la registrada ✓','ok');
+  const r=checkCreds(uid,pw);
+  if(r.r==='locked'){F('Keycloak: cuenta bloqueada temporalmente','no');return{err:`Cuenta bloqueada temporalmente. Intenta de nuevo en ${r.s} s.`}}
+  if(r.r!=='ok'){F('Keycloak → directorio (LDAP bind): credenciales rechazadas','no');return{err:'Usuario o contraseña incorrectos.'+(r.left!=null?` Intentos restantes: ${r.left}.`:'')}}
+  const u=DIR[uid];F(`Keycloak → directorio: bind uid=${uid} ✓ · grupo ${u.g} → ${u.r}`,'ok');
+  pend={uid,v,c,state,nonce};
+  if(u.mfa){F('Keycloak: este usuario tiene TOTP; pide segundo factor','ok');return{mfa:true}}
+  F('Keycloak: sin TOTP para este usuario (recomendado, no obligatorio)');
+  return finishLogin();
+}
+async function loginMfa(code){
+  const ok=code===otp(pend.uid)||code===otp(pend.uid,Math.floor(Date.now()/30000)-1);
+  if(!ok){const r=failInc(pend.uid);F('Keycloak: código TOTP incorrecto','no');if(r.r==='locked'){pend=null;return{err:`Cuenta bloqueada ${r.s} s.`,back:true}}return{err:`Código incorrecto. Intentos restantes: ${r.left}.`}}
+  F('Keycloak: TOTP válido ✓','ok');return finishLogin();
+}
+async function finishLogin(){
+  const{uid,v,c,state,nonce}=pend,code=rnd(20);
+  DB.codes[code]={uid,c,nonce};
+  F(`Keycloak → App: 302 ${REDIRECT}?code=${code.slice(0,8)}…&state=${state}`);
+  F('App: el state recibido coincide con el enviado ✓ (anti-CSRF)','ok');
+  const rec=DB.codes[code];delete DB.codes[code];
+  if(b64u(await sha256(v))!==rec.c){F('Keycloak: el code_verifier no corresponde','no');return{err:'PKCE falló'}}
+  F('App → Keycloak: POST /token (code + code_verifier). SHA256(verifier) == challenge ✓','ok');
+  const tk=await issueTokens(uid,nonce);
+  F(`Keycloak → App: id_token + access_token (${DB.cfg.tokenMin} min) + refresh_token (rotación)`,'ok');
+  const idv=await verifyJwt(tk.id,{aud:CLIENT,nonce});
+  if(!idv.ok){F('App: ID token inválido: '+idv.why,'no');return{err:idv.why}}
+  F('App valida el ID token: iss ✓ aud ✓ exp ✓ nonce ✓ firma ✓ → crea su sesión','ok');
+  S.uid=uid;S.tok=tk;S.claims=(await verifyJwt(tk.access)).claims;pend=null;
+  audit(uid,'LOGIN','ALLOW',DIR[uid].r+(DIR[uid].mfa?' + TOTP':''));return{ok:true};
+}
+async function refreshTok(){
+  if(!S.tok||!DB.refresh.has(S.tok.refresh)){return false}
+  DB.refresh.delete(S.tok.refresh);                              // rotación: el refresh viejo deja de servir
+  S.tok=await issueTokens(S.uid,S.claims.nonce);S.claims=(await verifyJwt(S.tok.access)).claims;
+  audit(S.uid,'REFRESH','ALLOW','refresh token rotado');return true;
+}
+
+/* =====================================================================
+   API protegida: valida el token y aplica RBAC en CADA endpoint
+   (deny-by-default; lo que no está permitido se rechaza)
+   ===================================================================== */
+async function api(m,path,tok,body){
+  const v=await verifyJwt(tok,{aud:CLIENT});
+  if(!v.ok){audit('?',`${m} ${path}`,'DENY','401 '+v.why);return{status:401,body:{error:'unauthorized',detalle:v.why}}}
+  const c=v.claims,me=c.preferred_username,sc=c.scope.split(' '),has=s=>sc.includes(s);
+  const D=(why)=>{audit(me,`${m} ${path}`,'DENY','403 '+why);return{status:403,body:{error:'forbidden',detalle:why}}};
+  const O=(b,st=200,log=false)=>{if(log)audit(me,`${m} ${path}`,'ALLOW',String(st));return{status:st,body:b}};
+  const NF=()=>({status:404,body:{error:'not_found'}});
+  let r;
+  if(path==='/casos'&&m==='GET'){
+    if(has('casos:leer'))return O(DB.casos);
+    if(has('casos:leer_propios'))return O(DB.casos.filter(x=>x.own===me));
+    return D('requiere casos:leer');
+  }
+  if(path==='/casos'&&m==='POST'){
+    if(!(has('casos:escribir')||has('casos:crear')))return D('requiere casos:crear');
+    if(!body?.t||body.t.length>120)return{status:400,body:{error:'título inválido'}};
+    const n={id:'INC-'+String(DB.casos.length+1+Math.floor(Math.random()*0)).padStart(3,'0'),t:body.t,d:body.d||'',sev:['baja','media','alta','critica'].includes(body.sev)?body.sev:'media',est:'abierto',own:me};
+    DB.casos.push(n);return O(n,201,true);
+  }
+  if(r=path.match(/^\/casos\/([\w-]+)$/)){
+    const k=DB.casos.find(x=>x.id===r[1]);
+    if(m==='GET'){
+      if(!k)return NF();
+      if(has('casos:leer')||(has('casos:leer_propios')&&k.own===me))return O({...k,com:DB.com[k.id]||[]});
+      return has('casos:leer_propios')?NF():D('requiere casos:leer');    // ajeno → 404 sin revelar contenido
+    }
+    if(m==='PUT'){if(!has('casos:escribir'))return D('requiere casos:escribir');if(!k)return NF();
+      if(body.est&&['abierto','en_analisis','resuelto'].includes(body.est))k.est=body.est;return O(k,200,true)}
+    if(m==='DELETE'){if(!has('casos:borrar'))return D('requiere casos:borrar');if(!k)return NF();DB.casos=DB.casos.filter(x=>x!==k);return O({ok:true},200,true)}
+  }
+  if((r=path.match(/^\/casos\/([\w-]+)\/comentarios$/))&&m==='POST'){
+    const k=DB.casos.find(x=>x.id===r[1]);
+    if(has('comentarios:escribir')){}
+    else if(has('comentarios:escribir_propios')){if(!k||k.own!==me)return NF()}
+    else return D('requiere comentarios:escribir');
+    if(!k)return NF();if(!body?.x)return{status:400,body:{error:'comentario vacío'}};
+    (DB.com[k.id]=DB.com[k.id]||[]).push({u:me,x:body.x});return O({ok:true},201,true);
+  }
+  if(path==='/usuarios'&&m==='GET'){
+    if(!(has('usuarios:leer')||has('usuarios:admin')))return D('requiere usuarios:leer');
+    return O(Object.entries(DIR).map(([id,u])=>({id,n:u.n,g:u.g,r:u.r,mfa:u.mfa,bloq:(DB.locked[id]||0)>Date.now()})));
+  }
+  if((r=path.match(/^\/usuarios\/([\w.]+)\/desbloquear$/))&&m==='POST'){
+    if(!has('usuarios:admin'))return D('requiere usuarios:admin');
+    delete DB.locked[r[1]];DB.fails[r[1]]=0;return O({ok:true},200,true);
+  }
+  if(path==='/auditoria'&&m==='GET'){if(!has('auditoria:leer'))return D('requiere auditoria:leer');return O(DB.audit)}
+  if(path==='/config'&&m==='GET'){if(!has('config:admin'))return D('requiere config:admin');return O(DB.cfg)}
+  if(path==='/config'&&m==='PUT'){
+    if(!has('config:admin'))return D('requiere config:admin');
+    const t=+body.tokenMin;if(!(t>=5&&t<=15))return{status:400,body:{error:'tokenMin debe estar entre 5 y 15'}};
+    DB.cfg={tokenMin:t,bloqueoSeg:Math.max(10,+body.bloqueoSeg||60),maxIntentos:Math.max(3,+body.maxIntentos||5)};return O(DB.cfg,200,true);
+  }
+  if(path==='/estadisticas'&&m==='GET'){
+    const cnt=l=>({total:l.length,estado:['abierto','en_analisis','resuelto'].map(e=>[e,l.filter(x=>x.est===e).length]),sev:['baja','media','alta','critica'].map(e=>[e,l.filter(x=>x.sev===e).length])});
+    if(has('estadisticas:leer'))return O({...cnt(DB.casos),alcance:'todos los casos'});
+    if(has('estadisticas:leer_propios'))return O({...cnt(DB.casos.filter(x=>x.own===me)),alcance:'solo tus casos'});
+    if(has('estadisticas:publicas'))return O({publico:true,total:DB.casos.length,resueltos:DB.casos.filter(x=>x.est==='resuelto').length,alcance:'datos públicos'});
+    return D('requiere estadisticas:*');
+  }
+  return NF();
+}
+/* La app renueva el token si está por vencer, y llama a la API */
+async function call(m,p,b){
+  if(S.tok&&S.claims.exp-Date.now()/1000<15)await refreshTok();
+  return api(m,p,S.tok?.access,b);
+}
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+const sc=()=>S.claims?S.claims.scope.split(' '):[];const has=s=>sc().includes(s);
+const NAV=[
+ ['inicio','🏠','Inicio',()=>true],
+ ['casos','🗂️','Casos',()=>has('casos:leer')||has('casos:leer_propios')],
+ ['usuarios','👥','Usuarios',()=>has('usuarios:leer')||has('usuarios:admin')],
+ ['auditoria','🧾','Auditoría',()=>has('auditoria:leer')],
+ ['config','⚙️','Config',()=>has('config:admin')],
+ ['sesion','🔐','Mi sesión',()=>true],
+ ['lab','🧪','Pruebas',()=>true]];
+const badge=s=>({critica:'no',alta:'no',media:'al',baja:'ok',abierto:'al',en_analisis:'mut',resuelto:'ok'}[s]||'mut');
+function toast(res,txt=''){
+  const ok=res.status<400,d=document.createElement('div');d.className=ok?'':'no';
+  d.innerHTML=`<b>${res.status}</b> ${esc(txt||res.body?.detalle||res.body?.error||'OK')}`;$('#toast').appendChild(d);setTimeout(()=>d.remove(),4200);
+}
+function modal(h){const m=$('#modal');m.hidden=false;m.innerHTML=`<div class="box">${h}</div>`;m.onclick=e=>{if(e.target===m)m.hidden=true}}
+const closeM=()=>{$('#modal').hidden=true};
+
+function enterApp(){
+  document.body.classList.add('in');
+  $('#wName').textContent=DIR[S.uid].n;$('#wRole').textContent=DIR[S.uid].r;
+  $('#nav').innerHTML=NAV.filter(n=>n[3]()).map(n=>`<button data-v="${n[0]}"><span class="ic">${n[1]}</span><span class="lb">${n[2]}</span></button>`).join('');
+  go('inicio');
+}
+async function go(v){
+  S.view=v;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  try{if(!NAV.find(n=>n[0]===v)[3]())throw 0;$('#view').innerHTML=await VIEWS[v]()}
+  catch{$('#view').innerHTML='<div class="card"><h3>403 · Sin permiso</h3><p>Tu token no incluye los scopes necesarios para esta sección. El backend la rechazó.</p></div>'}
+}
+const VIEWS={
+ async inicio(){
+  const u=DIR[S.uid],st=await call('GET','/estadisticas');
+  const bars=l=>l.map(([k,n])=>`<div class="bar"><span>${k.replace('_',' ')}</span><i style="width:${Math.max(4,n*14)}%"></i><b>${n}</b></div>`).join('');
+  const allS=[...new Set(Object.values(SCOPES).flat())].sort();
+  return `<div class="hola"><h2>Hola, ${esc(u.n.split(' ')[0])}</h2><p>${DESC[u.r]}</p></div>
+  <div class="g2">
+   <div class="card"><h3>Estadísticas · ${esc(st.body.alcance||'')}</h3>${st.body.publico?`<p>Casos registrados: <b>${st.body.total}</b><br>Casos resueltos: <b>${st.body.resueltos}</b></p><p class="mut" style="margin-top:.6rem">Como invitado solo ves cifras públicas.</p>`:`<p>Total: <b>${st.body.total}</b></p><h3 style="margin-top:.8rem">Por estado</h3>${bars(st.body.estado)}<h3 style="margin-top:.8rem">Por severidad</h3>${bars(st.body.sev)}`}</div>
+   <div class="card"><h3>Tus puertas (scopes del token)</h3><div class="doors">${allS.map(s=>`<div class="door ${has(s)?'a':'c'}"><b>${has(s)?'🚪':'🔒'}</b>${s}</div>`).join('')}</div>
+   <p class="mut" style="margin-top:.7rem;font-size:.8rem">Verde = tu token lo incluye. Aunque veas una puerta cerrada, el backend es quien decide en cada petición.</p></div>
+  </div>`;
+ },
+ async casos(){
+  const r=await call('GET','/casos'),own=!has('casos:leer');
+  const puedeNuevo=has('casos:escribir')||has('casos:crear');
+  return `<div class="vt"><h2>${own?'Mis casos':'Casos de incidentes'}</h2>${puedeNuevo?'<button class="btn" data-a="nuevo">+ Reportar incidente</button>':''}</div>
+  <div class="card tw"><table><thead><tr><th>ID</th><th>Título</th><th>Severidad</th><th>Estado</th><th>Reporta</th><th></th></tr></thead><tbody>
+  ${r.body.map(k=>`<tr><td class="mono">${k.id}</td><td>${esc(k.t)}</td><td><span class="pill ${badge(k.sev)}">${k.sev}</span></td><td><span class="pill ${badge(k.est)}">${k.est.replace('_',' ')}</span></td><td class="mono">${k.own}</td>
+  <td style="white-space:nowrap"><button class="btn s sec" data-a="ver" data-id="${k.id}">Abrir</button>${has('casos:borrar')?` <button class="btn s no" data-a="borrar" data-id="${k.id}">Borrar</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 class="mut">Sin casos.</td></tr>'}
+  </tbody></table></div>`;
+ },
+ async usuarios(){
+  const r=await call('GET','/usuarios');
+  return `<div class="vt"><h2>Usuarios del directorio</h2><span class="mut">fuente única: LDAP/AD · grupo → rol</span></div>
+  <div class="card tw"><table><thead><tr><th>Usuario</th><th>Nombre</th><th>Grupo (directorio)</th><th>Rol (app)</th><th>TOTP</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${r.body.map(u=>`<tr><td class="mono">${u.id}</td><td>${esc(u.n)}</td><td class="mono">${u.g}</td><td class="mono">${u.r}</td><td>${u.mfa?'<span class="pill ok">sí</span>':'<span class="pill mut">no</span>'}</td><td>${u.bloq?'<span class="pill no">bloqueado</span>':'<span class="pill ok">activo</span>'}</td>
+  <td>${has('usuarios:admin')&&u.bloq?`<button class="btn s" data-a="unlock" data-id="${u.id}">Desbloquear</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ },
+ async auditoria(){
+  const r=await call('GET','/auditoria');
+  return `<div class="vt"><h2>Registros de auditoría</h2><button class="btn s sec" data-a="recargar">Actualizar</button></div>
+  <div class="card tw"><table><thead><tr><th>Hora</th><th>Actor</th><th>Evento</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody>
+  ${r.body.map(a=>`<tr><td class="mono">${a.t}</td><td class="mono">${esc(a.u)}</td><td class="mono">${esc(a.ev)}</td><td><span class="pill ${a.res==='ALLOW'?'ok':'no'}">${a.res}</span></td><td>${esc(a.det)}</td></tr>`).join('')}</tbody></table></div>`;
+ },
+ async config(){
+  const r=await call('GET','/config');
+  return `<div class="vt"><h2>Configuración del sistema</h2></div><div class="card" style="max-width:30rem">
+  <label>Vida del access token (minutos, 5–15)</label><input id="cT" type="number" value="${r.body.tokenMin}">
+  <label>Intentos antes de bloquear</label><input id="cI" type="number" value="${r.body.maxIntentos}">
+  <label>Duración del bloqueo (segundos)</label><input id="cB" type="number" value="${r.body.bloqueoSeg}">
+  <button class="btn" style="margin-top:1rem" data-a="guardarcfg">Guardar</button></div>`;
+ },
+ async sesion(){
+  const t=S.tok,red=x=>x.slice(0,18)+'…[redactado]…'+x.slice(-5);
+  return `<div class="vt"><h2>Mi sesión</h2><div><button class="btn s sec" data-a="refrescar">Renovar token</button> <button class="btn s no" data-a="salir">Cerrar sesión</button></div></div>
+  <div class="g2"><div class="card"><h3>Access token (decodificado)</h3><pre>${esc(JSON.stringify(S.claims,null,2))}</pre><p class="mut mono" style="margin-top:.6rem;font-size:.72rem">${red(t.access)}</p></div>
+  <div class="card"><h3>Cómo llegaste aquí</h3><div class="flow"><ol style="max-height:none">${S.flow.map(f=>`<li class="${f.k}">${esc(f.msg)}</li>`).join('')}</ol></div>
+  <p class="mut" style="margin-top:.7rem;font-size:.8rem">Refresh token con rotación: cada renovación invalida el anterior. Al cerrar sesión se revoca en el IdP y en la app.</p></div></div>`;
+ },
+ async lab(){
+  const L=S.lab;
+  return `<div class="vt"><h2>Laboratorio de pruebas</h2><div><button class="btn" data-a="correr">▶ Ejecutar todas</button> ${L?'<button class="btn s sec" data-a="copiar">Copiar tabla (Markdown)</button>':''}</div></div>
+  <div class="card tw"><table><thead><tr><th>ID</th><th>Caso</th><th>Esperado</th><th>Obtenido</th><th></th></tr></thead><tbody>
+  ${TESTS.map(t=>{const r=L?.[t.id];return `<tr><td class="mono">${t.id}</td><td>${t.c}<br><span class="mut" style="font-size:.78rem">${t.a}</span></td><td class="mono">${t.e}</td><td class="mono">${r?esc(r.h):'—'}</td><td>${r?`<span class="pill ${r.s==='OK'?'ok':r.s==='MANUAL'?'al':'no'}">${r.s}</span>`:''}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card" style="margin-top:1rem"><h3>Probar a mano (saltándote la interfaz)</h3>
+  <div style="display:grid;grid-template-columns:7rem 1fr 11rem auto;gap:.5rem" class="mobil"><select id="mM"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><input id="mP" value="/config"><select id="mT"><option value="mio">Mi token</option><option value="no">Sin token</option><option value="exp">Token expirado</option><option value="firma">Firma alterada</option></select><button class="btn" data-a="enviar">Enviar</button></div>
+  <pre id="mR" style="margin-top:.7rem">Prueba, por ejemplo, GET /config con un rol que no sea admin: el backend responde 403 aunque la interfaz no muestre el botón.</pre></div>`;
+ }
+};
+
+/* ---- Pruebas de aceptación (guía, sección 12) ---- */
+const tk=async(u,ttl)=>(await issueTokens(u,'lab',ttl)).access;
+const TESTS=[
+ {id:'CP-01',c:'Inicio de sesión correcto con MFA',a:'ROL_ANALISTA · login OIDC + TOTP',e:'Acceso; token con ROL_ANALISTA',run:async()=>{const ok=checkCreds('perez.juan',PW).r==='ok'&&otp('perez.juan')===otp('perez.juan');const v=await verifyJwt(await tk('perez.juan'),{aud:CLIENT});return{h:'200 · roles '+v.claims?.roles,ok:ok&&v.claims.roles[0]==='ROL_ANALISTA'}}},
+ {id:'CP-02',c:'Cinco contraseñas incorrectas',a:'cualquiera · login con clave errónea',e:'Cuenta bloqueada + evento en auditoría',run:async()=>{let r;for(let i=0;i<DB.cfg.maxIntentos;i++)r=checkCreds('diaz.pedro','mala');const ok=r.r==='locked'&&DB.audit.some(a=>a.ev==='LOCKOUT'&&a.u==='diaz.pedro');delete DB.locked['diaz.pedro'];DB.fails['diaz.pedro']=0;return{h:ok?'bloqueada + auditada':'sin bloqueo',ok}}},
+ {id:'CP-03',c:'Access token expirado',a:'GET /casos',e:'401',run:async()=>{const r=await api('GET','/casos',await tk('perez.juan',-30));return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-04',c:'Token con firma alterada',a:'GET /casos',e:'401',run:async()=>{const t=(await tk('ruiz.ana')).split('.');t[1]=b64u(enc.encode(JSON.stringify({...JSON.parse(unb64u(t[1])),scope:'casos:borrar casos:leer'})));const r=await api('GET','/casos',t.join('.'));return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-05',c:'Usuario intenta borrar un caso',a:'ROL_USUARIO · DELETE /casos/INC-001',e:'403',run:async()=>{const r=await api('DELETE','/casos/INC-001',await tk('ruiz.ana'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-06',c:'Usuario consulta un caso ajeno',a:'ROL_USUARIO · GET /casos/INC-002',e:'403 o 404 sin revelar contenido',run:async()=>{const r=await api('GET','/casos/INC-002',await tk('ruiz.ana'));return{h:r.status+' '+JSON.stringify(r.body),ok:[403,404].includes(r.status)&&!r.body.t}}},
+ {id:'CP-07',c:'Auditor intenta modificar un caso',a:'ROL_AUDITOR · PUT /casos/INC-001',e:'403',run:async()=>{const r=await api('PUT','/casos/INC-001',await tk('castro.eva'),{est:'resuelto'});return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-08',c:'Analista accede a la configuración',a:'ROL_ANALISTA · GET /config',e:'403',run:async()=>{const r=await api('GET','/config',await tk('perez.juan'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+ {id:'CP-09',c:'redirect_uri no registrada',a:'cliente · login con redirect alterado',e:'Keycloak rechaza',run:async()=>{const r=authorize('https://malo.local/cb');return{h:r.status+' '+r.error,ok:r.status===400}}},
+ {id:'CP-10',c:'Captura del tráfico de login',a:'Wireshark sobre HTTPS',e:'Sin contraseñas ni tokens en claro',run:async()=>({h:'evidencia externa (Wireshark en el entorno real)',manual:true})},
+ {id:'CP-11',c:'Petición sin token',a:'GET /casos',e:'401',run:async()=>{const r=await api('GET','/casos','');return{h:r.status+' '+r.body.detalle,ok:r.status===401}}},
+ {id:'CP-12',c:'Invitado salta la interfaz y pide usuarios',a:'ROL_INVITADO · GET /usuarios',e:'403',run:async()=>{const r=await api('GET','/usuarios',await tk('mora.carlos'));return{h:r.status+' '+(r.body.detalle||''),ok:r.status===403}}},
+];
+async function correrPruebas(){
+  S.lab={};for(const t of TESTS){try{const r=await t.run();S.lab[t.id]={h:r.h,s:r.manual?'MANUAL':r.ok?'OK':'FALLA'}}catch(e){S.lab[t.id]={h:String(e),s:'FALLA'}}}
+  const f=Object.values(S.lab).filter(x=>x.s==='FALLA').length;toast({status:f?500:200},f?`${f} prueba(s) fallaron`:'Todas las pruebas automáticas pasaron');
+}
+
+/* ---- Eventos ---- */
+$('#fCred').onsubmit=async e=>{
+  e.preventDefault();$('#lerr').innerHTML='';$('#bLogin').disabled=true;
+  const r=await loginStart($('#u').value.trim().toLowerCase(),$('#p').value);$('#bLogin').disabled=false;
+  if(r.err)$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;
+  else if(r.mfa){$('#fCred').hidden=true;$('#fMfa').hidden=false;$('#c').value='';$('#c').focus()}
+  else enterApp();
+};
+$('#fMfa').onsubmit=async e=>{
+  e.preventDefault();$('#lerr').innerHTML='';const r=await loginMfa($('#c').value.trim());
+  if(r.err){$('#lerr').innerHTML=`<div class="err">${esc(r.err)}</div>`;if(r.back)volverCred()}else enterApp();
+};
+function volverCred(){pend=null;$('#fMfa').hidden=true;$('#fCred').hidden=false;$('#p').value=''}
+$('#bBack').onclick=volverCred;
+$('#chips').innerHTML=Object.entries(DIR).map(([u,d])=>`<button type="button" data-u="${u}" title="${d.r}">${u}</button>`).join('');
+$('#chips').onclick=e=>{const u=e.target.dataset.u;if(u){$('#u').value=u;$('#p').value=PW;$('#fCred').hidden=false;$('#fMfa').hidden=true}};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('#bOut').onclick=salir;
+function salir(){
+  if(S.tok){DB.refresh.delete(S.tok.refresh);audit(S.uid,'LOGOUT','ALLOW','sesión revocada en IdP y app')}
+  S.uid=S.tok=S.claims=null;S.lab=S.lab;document.body.classList.remove('in');
+  $('#lerr').innerHTML='<div class="err" style="background:var(--okc);color:var(--ok);animation:none">Sesión cerrada y revocada.</div>';volverCred();$('#u').value='';$('#p').value='';
+  S.flow=[];$('#flowLog').innerHTML='<li>Aún no has iniciado sesión.</li>';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='nuevo')modal(`<h3 style="margin-bottom:.5rem">Reportar incidente</h3><label>Título</label><input id="nT" maxlength="120"><label>Descripción</label><textarea id="nD" rows="3"></textarea><label>Severidad</label><select id="nS"><option>baja</option><option selected>media</option><option>alta</option><option>critica</option></select><div style="margin-top:1rem;display:flex;gap:.5rem"><button class="btn" data-a="crear">Crear</button><button class="btn sec" data-a="cerrar">Cancelar</button></div>`);
+  if(a==='cerrar')closeM();
+  if(a==='crear'){const r=await call('POST','/casos',{t:$('#nT').value.trim(),d:$('#nD').value,sev:$('#nS').value});toast(r,r.status===201?'Caso creado':'');if(r.status===201){closeM();go('casos')}}
+  if(a==='ver'){
+    const r=await call('GET','/casos/'+id);if(r.status!==200)return toast(r);const k=r.body;
+    modal(`<h3 style="margin-bottom:.3rem">${k.id} · ${esc(k.t)}</h3><p class="mut">${esc(k.d)}</p><p style="margin:.6rem 0"><span class="pill ${badge(k.sev)}">${k.sev}</span> <span class="pill ${badge(k.est)}">${k.est.replace('_',' ')}</span> <span class="mono mut">por ${k.own}</span></p>
+    ${has('casos:escribir')?`<label>Cambiar estado</label><select id="eS"><option>abierto</option><option>en_analisis</option><option>resuelto</option></select><button class="btn s" style="margin-top:.4rem" data-a="estado" data-id="${k.id}">Guardar estado</button>`:''}
+    <h3 style="margin:1rem 0 .3rem">Comentarios</h3>${k.com.map(c=>`<div class="com"><b class="mono">${c.u}</b> ${esc(c.x)}</div>`).join('')||'<p class="mut">Sin comentarios.</p>'}
+    ${has('comentarios:escribir')||has('comentarios:escribir_propios')?`<input id="cX" placeholder="Escribe un comentario" style="margin-top:.5rem"><button class="btn s" style="margin-top:.4rem" data-a="comentar" data-id="${k.id}">Comentar</button>`:''}
+    <div style="margin-top:1rem"><button class="btn sec" data-a="cerrar">Cerrar</button></div>`);
+    if($('#eS'))$('#eS').value=k.est;
+  }
+  if(a==='estado'){const r=await call('PUT','/casos/'+id,{est:$('#eS').value});toast(r,'Estado actualizado');closeM();go('casos')}
+  if(a==='comentar'){const r=await call('POST',`/casos/${id}/comentarios`,{x:$('#cX').value.trim()});toast(r,'Comentario agregado');closeM()}
+  if(a==='borrar'&&confirm('¿Borrar '+id+'?')){const r=await call('DELETE','/casos/'+id);toast(r,'Caso borrado');go('casos')}
+  if(a==='unlock'){const r=await call('POST',`/usuarios/${id}/desbloquear`);toast(r,'Cuenta desbloqueada');go('usuarios')}
+  if(a==='recargar')go('auditoria');
+  if(a==='guardarcfg'){const r=await call('PUT','/config',{tokenMin:$('#cT').value,maxIntentos:$('#cI').value,bloqueoSeg:$('#cB').value});toast(r,'Configuración guardada')}
+  if(a==='refrescar'){toast({status:await refreshTok()?200:401},'Token renovado; el refresh anterior quedó invalidado');go('sesion')}
+  if(a==='salir')salir();
+  if(a==='correr'){b.disabled=true;await correrPruebas();go('lab')}
+  if(a==='copiar'){const md='| ID | Caso | Esperado | Obtenido | Estado |\n|---|---|---|---|---|\n'+TESTS.map(t=>`| ${t.id} | ${t.c} | ${t.e} | ${S.lab[t.id].h} | ${S.lab[t.id].s} |`).join('\n');try{await navigator.clipboard.writeText(md);toast({status:200},'Copiado')}catch{toast({status:500},'No se pudo copiar')}}
+  if(a==='enviar'){
+    const m=$('#mM').value,p=$('#mP').value,w=$('#mT').value;let t=S.tok.access;
+    if(w==='no')t='';if(w==='exp')t=await tk(S.uid,-30);if(w==='firma'){const x=t.split('.');x[2]=x[2].split('').reverse().join('');t=x.join('.')}
+    const r=await api(m,p,t,{});$('#mR').textContent=r.status+'\n'+JSON.stringify(r.body,null,2);toast(r);
+  }
+});
+/* Reloj: cuenta regresiva del token, renovación silenciosa y código TOTP en pantalla */
+setInterval(async()=>{
+  if(S.tok){const s=Math.max(0,Math.floor(S.claims.exp-Date.now()/1000));$('#timer').textContent='⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s<10)await refreshTok()}
+  if(pend){$('#otp').textContent=otp(pend.uid);$('#otpT').textContent=`(cambia en ${30-Math.floor(Date.now()/1000)%30} s)`}
+},1000);
+/* Selector de diseño */
+$('#sel').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.documentElement.dataset.t=t;document.querySelectorAll('#sel button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('sigi-t',t)}catch{}if(S.tok)go(S.view)};
+try{const t=localStorage.getItem('sigi-t');if(t)$('#sel [data-t="'+t+'"]').click()}catch{}
+</script>
+</body>
+</html>

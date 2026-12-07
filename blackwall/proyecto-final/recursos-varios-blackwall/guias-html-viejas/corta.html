@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Blackwall · Resumen y avance</title>
+<style>
+@page{size:A4;margin:13mm 14mm 15mm 14mm;@bottom-center{content:"Blackwall · Resumen y avance · página " counter(page);font:8pt "DejaVu Sans",sans-serif;color:#7b8794}}
+:root{--azul:#003366;--azul2:#0a4d8c;--soft:#e8f0f9;--ink:#18222e;--mut:#5d6878;--line:#dbe2ea;--ok:#16803c;--okc:#e6f6ec;--no:#c62828;--noc:#fdecec;--al:#b45309;--alc:#fff4e2}
+*{box-sizing:border-box}html{font-size:10pt}
+body{margin:0;font-family:"Inter","Segoe UI","DejaVu Sans",sans-serif;color:var(--ink);line-height:1.45}
+h1,h2,p{margin:0}
+.top{background:linear-gradient(135deg,#002a55,#0a4d8c);color:#fff;border-radius:3mm;padding:6mm 7mm;margin-bottom:5mm;display:flex;gap:5mm;align-items:center}
+.top svg{flex:none}.top h1{font-size:19pt;letter-spacing:-.02em}.top p{opacity:.9;margin-top:1.5mm;font-size:10pt}
+h2{font-size:12pt;color:var(--azul);margin:4.5mm 0 2mm;padding-bottom:1mm;border-bottom:2px solid var(--soft)}
+p{margin:0 0 2mm}ul,ol{margin:0 0 2.5mm;padding-left:5mm}li{margin:.7mm 0}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:var(--soft);padding:0 1.2mm;border-radius:1mm}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:3mm}
+.tres div{border:1.5px solid var(--azul);border-radius:2.5mm;padding:3mm}.tres b{display:block;color:var(--azul);font-size:11pt}.tres small{color:var(--mut);display:block;font-size:8.3pt}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:0 0 3mm}
+th,td{border:1px solid var(--line);padding:1.2mm 2mm;text-align:left;vertical-align:top}
+th{background:var(--azul);color:#fff;font-size:8pt}tr{break-inside:avoid}tbody tr:nth-child(even) td{background:#f8fafc}
+.box{border-left:3px solid var(--azul2);background:var(--soft);padding:2.2mm 3.5mm;border-radius:0 2mm 2mm 0;margin:0 0 3mm;font-size:9pt;break-inside:avoid}
+.box.al{border-color:var(--al);background:var(--alc)}.box.ok{border-color:var(--ok);background:var(--okc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+figure{margin:0;break-inside:avoid}figure img{width:100%;border:1px solid var(--line);border-radius:1.5mm;display:block}
+figcaption{font-size:8.2pt;margin-top:1mm}figcaption b{color:var(--azul)}
+.pg{break-before:page}
+.p{display:inline-block;padding:0 2mm;border-radius:5mm;font-size:7.3pt;font-weight:700;white-space:nowrap}
+.p.ok{background:var(--okc);color:var(--ok)}.p.no{background:var(--noc);color:var(--no)}.p.al{background:var(--alc);color:var(--al)}
+.num{display:inline-block;min-width:5mm;text-align:center;background:var(--azul);color:#fff;border-radius:50%;font-weight:700;font-size:8pt;margin-right:1.5mm}
+</style></head><body>
+
+<div class="top">
+<svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#e8f0f9" stroke-width="5" stroke-dasharray="42 12.45" transform="rotate(-80 32 32)"/><circle cx="32" cy="32" r="16" fill="#0a4d8c"/><path d="M26.5 31v-3.5a5.5 5.5 0 0 1 11 0V31" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="23.5" y="30.5" width="17" height="13" rx="2.5" fill="#fff"/><circle cx="32" cy="36" r="2" fill="#0a4d8c"/><rect x="31.2" y="37" width="1.6" height="3.6" rx=".6" fill="#0a4d8c"/></svg>
+<div><h1>Blackwall · Resumen y avance</h1><p>Gestión de incidentes de seguridad donde cada persona entra con su usuario y solo puede hacer lo que su rol permite. <i>Nadie cruza sin ser verificado.</i></p></div>
+</div>
+
+<h2>La idea en tres pasos</h2>
+<div class="tres">
+<div><b>1 · Identificar</b>Dices quién eres.<small>Usuario <code>apellido.nombre</code></small></div>
+<div><b>2 · Autenticar</b>Lo demuestras.<small>Contraseña + código TOTP de 6 dígitos</small></div>
+<div><b>3 · Autorizar</b>El sistema decide qué puedes hacer.<small>Según tu rol (RBAC)</small></div>
+</div>
+
+<h2>Qué pasa cuando alguien inicia sesión</h2>
+<ul>
+<li>La app <b>no recibe tu contraseña</b>: te manda a <b>Keycloak</b>, que la comprueba contra el <b>directorio</b> (Active Directory/LDAP) y pide el código TOTP.</li>
+<li>Keycloak devuelve a la app un <b>código</b> de un solo uso, y la app lo cambia por un <b>token</b> con tu rol y tus permisos. Esto se llama <b>OpenID Connect con PKCE</b>.</li>
+<li>Cada vez que haces algo, la <b>API revisa el token</b> y decide si te deja o no. Si no: <b>403 Acceso denegado</b>, y queda registrado.</li>
+</ul>
+<div class="box"><b>Lo más importante:</b> los permisos se verifican <b>en el servidor, en cada petición</b>. Ocultar un botón no protege nada; por eso, aunque escribas la dirección de una página prohibida, el servidor responde 403.</div>
+
+<h2>Los cinco roles</h2>
+<table><thead><tr><th>Rol</th><th>Quién (demo)</th><th>Qué puede hacer</th></tr></thead><tbody>
+<tr><td><b>Administrador</b></td><td>Cesar Campbell</td><td>Gestiona usuarios y configuración; todo sobre casos; solo <b>lee</b> la auditoría</td></tr>
+<tr><td><b>Analista</b></td><td>Irvin Cruz, Nicole Pinto</td><td>Ve y trabaja casos y comentarios; no borra casos ni administra usuarios</td></tr>
+<tr><td><b>Auditor</b></td><td>Angel Galvez</td><td>Solo lectura: casos, usuarios y auditoría</td></tr>
+<tr><td><b>Usuario</b></td><td>(cuentas de ejemplo)</td><td>Reporta incidentes y ve <b>solo los suyos</b></td></tr>
+<tr><td><b>Invitado</b></td><td>Moises Cordero</td><td>Solo cifras públicas</td></tr>
+</tbody></table>
+<p style="font-size:8.6pt;color:var(--mut)">Además hay una <b>cuenta de servicio</b> (<code>svc-blackwall-sync</code>) que no puede iniciar sesión. Clave de todas las cuentas de demostración: <code>Utp-Acceso-2026!</code></p>
+
+<!-- ============ PÁGINA 2 ============ -->
+<div class="pg"></div>
+<h2 style="margin-top:0">Recorrido rápido por la aplicación</h2>
+<div class="grid">
+<figure><img src="img/p_03_mfa.png"><figcaption><b>1. Login con segundo factor.</b> Tras la clave, se pide el código TOTP. Abajo se ve el flujo del protocolo paso a paso.</figcaption></figure>
+<figure><img src="img/p_05_usuarios.png"><figcaption><b>2. Usuarios (administrador).</b> Cada usuario tiene un grupo y de él recibe su rol. El admin crea, edita y elimina.</figcaption></figure>
+<figure><img src="img/p_06_casos_analista.png"><figcaption><b>3. Casos (analista).</b> Lista con búsqueda y filtro. Puede cambiar estado y comentar, pero no borrar.</figcaption></figure>
+<figure><img src="img/p_09_usuario_casos.png"><figcaption><b>4. «Mis casos» (usuario).</b> Solo ve los que él reportó: el sistema compara el dueño del caso con su identidad.</figcaption></figure>
+<figure><img src="img/p_08_denegado.png"><figcaption><b>5. Acceso denegado.</b> La analista intentó abrir Configuración escribiendo <code>#config</code>: el servidor responde 403.</figcaption></figure>
+<figure><img src="img/p_11_auditoria.png"><figcaption><b>6. Auditoría (auditor).</b> Muestra quién hizo qué, el bloqueo por 5 fallos y los intentos denegados.</figcaption></figure>
+</div>
+
+<!-- ============ PÁGINA 3 ============ -->
+<div class="pg"></div>
+<h2 style="margin-top:0">Los protocolos y dónde se ven en la app</h2>
+<table><thead><tr><th style="width:31mm">Protocolo</th><th>Qué hace, en una línea</th><th style="width:46mm">Dónde se ve</th><th style="width:17mm">Estado</th></tr></thead><tbody>
+<tr><td><b>OAuth 2.0 + PKCE</b></td><td>La app cambia un código de un solo uso por tokens; PKCE evita que alguien que intercepte el código lo use.</td><td>Login → «Ver qué pasa por detrás»</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>OpenID Connect</b></td><td>Además del permiso, el ID token dice quién eres (<code>iss</code>, <code>aud</code>, <code>exp</code>, <code>nonce</code>, firma).</td><td>Mismo desplegable</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>JWT</b></td><td>Token firmado con tu rol y permisos. Dura 5–15 min y se renueva con un refresh que se invalida al usarse.</td><td>Mi cuenta → «Ver mi token»; reloj de la barra</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>TOTP</b></td><td>Código de 6 dígitos cada 30 s. Obligatorio para Admin y Auditor.</td><td>Login, paso 2</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>Contraseñas</b> (NIST)</td><td>12+ caracteres, sin repetir las últimas 5, bloqueo tras 5 fallos.</td><td>Mi cuenta; login; Usuarios</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>LDAP / AD</b></td><td>El directorio es la fuente de usuarios; el grupo <code>GRP_…</code> se vuelve rol <code>ROL_…</code>.</td><td>Usuarios; desplegable del login</td><td><span class="p al">Simulado</span></td></tr>
+<tr><td><b>RBAC</b> y deny-by-default</td><td>Cada endpoint comprueba el permiso; lo no permitido da 403. Mínimo privilegio por rol.</td><td>Menú por rol; <code>#config</code> → 403</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Control por propiedad</b></td><td>Un usuario solo ve lo que creó; lo ajeno ni aparece (404).</td><td>Mis casos (3 de 6)</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>Auditoría y logout</b></td><td>Se registra quién hizo qué; salir revoca la sesión.</td><td>Auditoría; botón Salir</td><td><span class="p ok">Cumple</span></td></tr>
+<tr><td><b>HTTPS / TLS</b></td><td>El tráfico viaja cifrado entre app, Keycloak y directorio.</td><td>Solo la página publicada tiene HTTPS</td><td><span class="p no">Pendiente</span></td></tr>
+</tbody></table>
+<p style="font-size:8.4pt;color:var(--mut)"><span class="p ok">Cumple</span> funciona como pide la guía · <span class="p al">Simulado</span> comportamiento correcto, pero corre en el navegador y no en Keycloak/LDAP reales · <span class="p no">Pendiente</span> necesita el entorno real.</p>
+
+<h2>Dónde estamos</h2>
+<div class="grid">
+<div class="box ok"><b>Ya tenemos</b><ul style="margin:1mm 0 0;padding-left:4mm"><li>Diseño: nomenclatura, arquitectura, matriz de roles y herramientas</li><li>Prototipo con login+TOTP, roles, 403, auditoría y control por propiedad</li><li><b>28 pruebas automáticas, todas pasan</b>; los casos CP-01 a CP-08 de la guía pasan</li><li>Publicada con HTTPS: <code>blackwall-utp.netlify.app</code></li></ul></div>
+<div class="box al"><b>Falta (versión real)</b><ul style="margin:1mm 0 0;padding-left:4mm"><li>Keycloak y directorio reales, con HTTPS</li><li>CP-09 (redirect_uri) y CP-10 (Wireshark)</li><li>Escaneo con ZAP y remediación</li><li>Informe final y registro del equipo</li></ul></div>
+</div>
+
+<!-- ============ PÁGINA 4 ============ -->
+<div class="pg"></div>
+<h2 style="margin-top:0">Orden sugerido para mostrar el avance</h2>
+<table><thead><tr><th style="width:8mm">#</th><th style="width:48mm">Qué hacer</th><th>Qué decir</th></tr></thead><tbody>
+<tr><td>1</td><td>Entrar como <b>Irvin Cruz</b> (analista) con TOTP; abrir «Ver qué pasa por detrás».</td><td>«La app no ve la contraseña. Keycloak valida contra el directorio y devuelve un token. Este es el flujo con PKCE.»</td></tr>
+<tr><td>2</td><td><b>Mi cuenta</b> → «Ver mi token».</td><td>«El token trae mi rol y mis permisos. La API lo revisa en cada petición.»</td></tr>
+<tr><td>3</td><td>Escribir <code>#config</code> en la dirección.</td><td>«Aunque conozca la dirección, el servidor responde 403 y queda registrado.»</td></tr>
+<tr><td>4</td><td>Entrar como <code>ejemplo.usuario</code> → <b>Mis casos</b>.</td><td>«Ve 3 de 6: solo los que él creó. Es el control por propiedad.»</td></tr>
+<tr><td>5</td><td>Entrar como <b>Cesar Campbell</b> → Usuarios.</td><td>«El admin gestiona cuentas; cada una tiene un grupo y de él recibe el rol.»</td></tr>
+<tr><td>6</td><td>Entrar como <b>Angel Galvez</b> → Auditoría.</td><td>«El auditor solo lee: ve el bloqueo, los 403 y los logins.»</td></tr>
+</tbody></table>
+<div class="box al"><b>Para decirlo con honestidad</b>«Hoy Keycloak, el directorio y la API están <b>simulados en el navegador</b> para validar el diseño y los permisos. Lo que sigue es llevarlo a un entorno real con HTTPS.» Además, la guía pide declarar el uso de IA: el prototipo se hizo con apoyo de Claude.</div>
+
+<h2>Antes de presentar</h2>
+<ul>
+<li>Abrir <code>https://blackwall-utp.netlify.app</code> y hacer la demo completa una vez (plan B si falla el servidor local).</li>
+<li>Llenar integrantes y enlace al repositorio (primera evidencia que pide la guía).</li>
+<li>Los datos se reinician al recargar la página.</li>
+</ul>
+<p style="font-size:8.6pt;color:var(--mut)">Todo el detalle (qué pide la guía, protocolos explicados, cada pantalla, versión real, guion, láminas y preguntas) está en <code>Guia-Completa-Blackwall.pdf</code>.</p>
+</body></html>

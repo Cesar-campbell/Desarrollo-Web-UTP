@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Guía rápida · Zero Trust paso a paso</title>
+<style>
+    @page { size: A4; margin: 14mm; }
+    :root {
+        --azul: #003366; --azul-2: #0a4d8c; --azul-claro: #e8f0f9;
+        --gris: #5d6878; --borde: #dbe2ea; --fondo: #f1f4f8;
+        --ok: #16803c; --ok-claro: #e6f6ec; --no: #c62828; --no-claro: #fdecec;
+        --alerta: #b45309; --alerta-claro: #fff4e2;
+        --mono: "DejaVu Sans Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { margin: 0; font-family: "Noto Sans", "DejaVu Sans", system-ui, sans-serif; font-size: 10.4pt; line-height: 1.5; color: #18222e; }
+    h1, h2, h3 { color: var(--azul); line-height: 1.25; break-after: avoid; }
+    h2 { font-size: 17pt; margin: 0 0 .6em; padding-bottom: .25em; border-bottom: 3px solid var(--azul); }
+    h2 .n { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .35em; border-radius: 50%; background: var(--azul); color: #fff; font-size: .75em; vertical-align: .1em; }
+    h3 { font-size: 12pt; margin: 1.1em 0 .4em; }
+    p { margin: .45em 0; }
+    ul, ol { margin: .4em 0; padding-left: 1.35em; }
+    li { margin: .2em 0; }
+    code { font-family: var(--mono); font-size: .88em; background: var(--fondo); padding: .05em .3em; border-radius: 3px; }
+    pre { font-family: var(--mono); font-size: 8.4pt; line-height: 1.45; background: #0f1b2a; color: #dbe3ec; padding: .8em 1em; border-radius: 6px; white-space: pre-wrap; break-inside: avoid; margin: .6em 0; }
+    pre .c { color: #8fa3b8; } pre .s { color: #a5d6a7; } pre .k { color: #c792ea; }
+    table { width: 100%; border-collapse: collapse; margin: .6em 0; font-size: 9.4pt; }
+    tr { break-inside: avoid; }
+    th { background: var(--azul); color: #fff; text-align: left; padding: .45em .6em; }
+    td { padding: .42em .6em; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    img { max-width: 100%; border: 1px solid var(--borde); border-radius: 8px; }
+    figure { margin: .7em 0; break-inside: avoid; text-align: center; }
+    figcaption { font-size: 8.8pt; color: var(--gris); margin-top: .3em; }
+    .nueva { break-before: page; }
+    .caja { border-radius: 8px; padding: .75em 1em; margin: .8em 0; break-inside: avoid; border-left: 5px solid; }
+    .caja p:first-child { margin-top: 0; } .caja p:last-child { margin-bottom: 0; }
+    .info { background: var(--azul-claro); border-color: var(--azul-2); }
+    .ok { background: var(--ok-claro); border-color: var(--ok); }
+    .alerta { background: var(--alerta-claro); border-color: var(--alerta); }
+    .grande { font-size: 13pt; }
+    .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+    .tag { display: inline-block; font-weight: 700; font-size: 8.5pt; padding: 0 .5em; border-radius: 999px; color: #fff; }
+    .t-ok { background: var(--ok); } .t-no { background: var(--no); } .t-al { background: var(--alerta); }
+
+    .portada { height: 268mm; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(160deg, #003366 0%, #0a4d8c 100%); color: #fff; padding: 22mm 18mm; margin: -14mm -14mm 0; width: calc(100% + 28mm); }
+    .portada .logo { display: inline-grid; place-items: center; width: 22mm; height: 22mm; background: #fff; color: var(--azul); font-weight: 800; font-size: 20pt; border-radius: 4mm; }
+    .portada h1 { color: #fff; font-size: 36pt; margin: 14mm 0 4mm; }
+    .portada .sub { font-size: 15pt; opacity: .92; margin: 0; }
+    .portada .lema { margin-top: 12mm; font-size: 17pt; font-weight: 700; border-left: 5px solid #fbbf24; padding-left: 5mm; }
+    .portada .meta { font-size: 10pt; opacity: .85; line-height: 1.7; }
+
+    .comparacion { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin: .8em 0; break-inside: avoid; }
+    .modelo { border-radius: 10px; padding: .9em 1em; border: 2px solid; }
+    .modelo h3 { margin: 0 0 .4em; }
+    .modelo.trad { border-color: var(--alerta); background: var(--alerta-claro); }
+    .modelo.trad h3 { color: var(--alerta); }
+    .modelo.zt { border-color: var(--azul-2); background: var(--azul-claro); }
+    .edificio { font-family: var(--mono); font-size: 9pt; white-space: pre; line-height: 1.35; margin: .4em 0; }
+
+    .preguntas4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6em; margin: .8em 0; break-inside: avoid; }
+    .p4 { border: 2px solid var(--azul-2); border-radius: 10px; padding: .7em; text-align: center; background: #fff; }
+    .p4 b { display: grid; place-items: center; width: 2em; height: 2em; margin: 0 auto .4em; border-radius: 50%; background: var(--azul); color: #fff; }
+    .p4 span { display: block; font-weight: 700; color: var(--azul); }
+    .p4 small { display: block; color: var(--gris); font-size: 8.5pt; margin-top: .3em; }
+
+    .carne-diag { display: flex; align-items: stretch; gap: 0; margin: .8em 0; font-family: var(--mono); font-size: 9pt; break-inside: avoid; }
+    .carne-diag div { padding: .6em .8em; }
+    .carne-diag .d { flex: 2; background: #ede9fe; border: 2px solid #7c3aed; border-radius: 8px 0 0 8px; }
+    .carne-diag .p { display: grid; place-items: center; background: #fff; border-top: 2px solid #999; border-bottom: 2px solid #999; font-weight: 700; padding: 0 .4em; }
+    .carne-diag .s { flex: 1; background: #cffafe; border: 2px solid #0891b2; border-radius: 0 8px 8px 0; }
+    .carne-diag b { display: block; font-family: "Noto Sans", sans-serif; margin-bottom: .2em; }
+
+    .plan td:first-child { white-space: nowrap; font-weight: 700; color: var(--azul); }
+    .guion td:first-child { font-weight: 700; color: var(--azul); width: 2em; text-align: center; }
+    .glosario dl { margin: 0; columns: 2; column-gap: 1.5em; }
+    .glosario dt { font-weight: 700; color: var(--azul); margin-top: .5em; break-after: avoid; }
+    .glosario dd { margin: .1em 0 0; font-size: 9.6pt; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+    <div>
+        <span class="logo">UTP</span>
+        <h1>Zero Trust,<br>paso a paso</h1>
+        <p class="sub">Guía rápida para entender, ejecutar y presentar el laboratorio</p>
+        <p class="lema">"Nunca confiar, siempre verificar."</p>
+    </div>
+    <div class="meta">
+        Universidad Tecnológica de Panamá · Facultad de Ingeniería de Sistemas Computacionales<br>
+        Laboratorio práctico en PHP, HTML y CSS<br>
+        Octubre 2026
+    </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section class="nueva">
+    <h2>Cómo usar esta guía si tienes 2 horas</h2>
+    <p>No necesitas saber programación para entender y presentar este laboratorio. Sigue este plan en orden:</p>
+    <table class="plan">
+        <tr><th style="width:18%">Tiempo</th><th>Qué hacer</th><th style="width:22%">Dónde</th></tr>
+        <tr><td>0:00 – 0:15</td><td>Lee la idea de Zero Trust y la comparación con el modelo tradicional. Si entiendes la analogía del edificio, ya entendiste el 80 %.</td><td>Sección 1</td></tr>
+        <tr><td>0:15 – 0:30</td><td>Aprende las 4 preguntas del guardia de memoria. Son el corazón de todo.</td><td>Sección 2</td></tr>
+        <tr><td>0:30 – 0:40</td><td>Entiende qué es el sello del carné y por qué no se puede falsificar.</td><td>Sección 3</td></tr>
+        <tr><td>0:40 – 1:10</td><td>Abre el laboratorio y juega libremente: elige personas, abre puertas, haz trampas, cambia a modo tradicional.</td><td>Sección 4</td></tr>
+        <tr><td>1:10 – 1:40</td><td>Ensaya la <b>Demo guiada</b> dos veces leyendo en voz alta el texto "Qué decir".</td><td>Sección 5</td></tr>
+        <tr><td>1:40 – 2:00</td><td>Repasa las preguntas frecuentes y el glosario. Opcional: mira los archivos del proyecto.</td><td>Secciones 6, 7 y 8</td></tr>
+    </table>
+
+    <div class="caja info grande">
+        <p><b>Abrir el laboratorio:</b> <code>http://localhost/Desarrollo-Web-UTP/blackwall/</code></p>
+        <p style="font-size:10pt">No hay usuarios ni contraseñas: se hace clic en una persona. No requiere configuración especial de Apache, solo que <code>httpd</code> y <code>php-fpm</code> estén encendidos.</p>
+    </div>
+
+    <h3>La idea en una sola frase</h3>
+    <div class="caja ok grande"><p><b>En Zero Trust, cada vez que alguien quiere usar algo, se le revisa de nuevo quién es y si tiene permiso, sin importar dónde esté ni si ya lo revisaron antes.</b></p></div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="nueva">
+    <h2><span class="n">1</span>¿Qué es Zero Trust?</h2>
+    <p><b>Zero Trust</b> significa "confianza cero". Es una forma de diseñar la seguridad de un sistema en la que <b>nada ni nadie es confiable por defecto</b>. Cada petición se verifica, siempre.</p>
+
+    <h3>La analogía del edificio</h3>
+    <p>Imagina la universidad como un edificio con varias oficinas: la de calificaciones, la de matrícula, la tuya…</p>
+    <div class="comparacion">
+        <div class="modelo trad">
+            <h3>Modelo tradicional</h3>
+            <p>Un solo guardia en la <b>entrada</b>. Te revisa el carné una vez y después puedes abrir <b>cualquier puerta</b>.</p>
+            <p><b>Problema:</b> si alguien entra con un carné robado o falso, o si un empleado se porta mal, tiene acceso a todo.</p>
+        </div>
+        <div class="modelo zt">
+            <h3>Zero Trust</h3>
+            <p>Hay un <b>guardia en cada puerta</b>. Cada vez que quieres entrar a una oficina, te revisa otra vez, desde cero.</p>
+            <p><b>Ventaja:</b> aunque un intruso logre entrar al edificio, no puede abrir ninguna puerta que no le corresponda.</p>
+        </div>
+    </div>
+
+    <h3>Los 3 principios (lo que debes recordar)</h3>
+    <table>
+        <tr><th style="width:26%">Principio</th><th>Qué significa</th><th style="width:32%">Dónde se ve en el laboratorio</th></tr>
+        <tr><td><b>1. Verificar siempre</b></td><td>Revisar a todos, en cada acceso. Que ya te hayan revisado antes no cuenta.</td><td>Cada clic en una puerta pasa por el guardia.</td></tr>
+        <tr><td><b>2. Mínimo privilegio</b></td><td>Cada persona solo puede abrir lo que necesita para su trabajo. Nada más.</td><td>Nicole (Secretaría) no puede ver Calificaciones.</td></tr>
+        <tr><td><b>3. Asumir que hay intrusos</b></td><td>Diseñar pensando que alguien ya está intentando hacer trampa.</td><td>El sello detecta carnés falsificados.</td></tr>
+    </table>
+
+    <h3>¿Por qué importa?</h3>
+    <p>Hoy la gente trabaja desde casa, usa la nube y el celular: ya no existe un "edificio" con una sola entrada. Muchos ataques reales empiezan con una contraseña robada; con el modelo tradicional, el atacante ya tiene acceso a todo. Zero Trust limita el daño.</p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="nueva">
+    <h2><span class="n">2</span>Las 4 preguntas del guardia</h2>
+    <p>En el laboratorio, el guardia de cada puerta hace <b>siempre estas 4 preguntas, en este orden</b>. Si alguna respuesta es "no", se detiene ahí y la persona <b>no pasa</b>.</p>
+
+    <div class="preguntas4">
+        <div class="p4"><b>1</b><span>¿Trae carné?</span><small>¿Se identificó?</small></div>
+        <div class="p4"><b>2</b><span>¿Es auténtico?</span><small>¿Nadie lo alteró?</small></div>
+        <div class="p4"><b>3</b><span>¿Sigue vigente?</span><small>¿No ha vencido?</small></div>
+        <div class="p4"><b>4</b><span>¿Tiene permiso?</span><small>¿Para ESTA puerta?</small></div>
+    </div>
+
+    <table>
+        <tr><th style="width:20%">Pregunta</th><th>Qué revisa</th><th style="width:28%">Ejemplo de "no"</th><th style="width:14%">Código</th></tr>
+        <tr><td><b>1. ¿Trae carné?</b></td><td>Que la petición traiga una identificación.</td><td>Alguien intenta entrar sin carné.</td><td>401</td></tr>
+        <tr><td><b>2. ¿Es auténtico?</b></td><td>Que el sello coincida con los datos, es decir, que nadie haya cambiado nada.</td><td>Angel cambia su rol a "Profesor".</td><td>401</td></tr>
+        <tr><td><b>3. ¿Sigue vigente?</b></td><td>Que el carné no haya vencido (dura 2 minutos).</td><td>Un carné que venció hace un minuto.</td><td>401</td></tr>
+        <tr><td><b>4. ¿Tiene permiso?</b></td><td>Que el rol de la persona pueda abrir esa puerta.</td><td>Nicole (Secretaría) quiere ver Calificaciones.</td><td>403</td></tr>
+    </table>
+
+    <div class="caja info">
+        <p><b>¿401 o 403?</b> Son códigos que el servidor devuelve en cada respuesta y que aparecen en la esquina del resultado.</p>
+        <ul>
+            <li><b>200</b> = puede pasar.</li>
+            <li><b>401</b> = "no sé quién eres", o no puedo confiar en tu carné (preguntas 1, 2 y 3).</li>
+            <li><b>403</b> = "sé quién eres, pero no tienes permiso aquí" (pregunta 4).</li>
+        </ul>
+    </div>
+
+    <h3>¿Quién puede abrir qué?</h3>
+    <table>
+        <tr><th>Persona</th><th>Rol</th><th>Mi perfil</th><th>Calificaciones</th><th>Matrícula</th></tr>
+        <tr><td>Cesar Campbell</td><td>Profesor</td><td><span class="tag t-ok">Sí</span></td><td><span class="tag t-ok">Sí</span></td><td><span class="tag t-no">No</span></td></tr>
+        <tr><td>Nicole Pinto</td><td>Secretaría</td><td><span class="tag t-ok">Sí</span></td><td><span class="tag t-no">No</span></td><td><span class="tag t-ok">Sí</span></td></tr>
+        <tr><td>Angel Galvez</td><td>Estudiante</td><td><span class="tag t-ok">Sí</span></td><td><span class="tag t-no">No</span></td><td><span class="tag t-no">No</span></td></tr>
+    </table>
+    <p>Fíjate en que <b>ni el profesor puede abrir Matrícula</b>: no es su trabajo. Eso es mínimo privilegio.</p>
+
+    <h3>En el modo tradicional</h3>
+    <p>El guardia <b>solo hace la pregunta 1</b> y después cree todo lo que dice el carné. Las preguntas 2, 3 y 4 aparecen como <b>"No se pregunta"</b>. Por eso un carné falso, vencido o sin permiso abre la puerta, y el resultado sale en naranja: <span class="tag t-al">Pasó… pero no debía</span>.</p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="nueva">
+    <h2><span class="n">3</span>El carné y su sello</h2>
+    <p>Cuando haces clic en una persona, el servidor (la "recepción") le entrega un <b>carné digital</b>. Ese carné tiene dos partes separadas por un punto:</p>
+    <div class="carne-diag">
+        <div class="d"><b>Datos</b>nombre: Angel Galvez · rol: Estudiante · vence: 23:21:40</div>
+        <div class="p">.</div>
+        <div class="s"><b>Sello</b>pc9VTozh7ymcfl…</div>
+    </div>
+    <ul>
+        <li><b>Datos:</b> quién eres, tu rol y cuándo vence el carné. <b>Cualquiera puede leerlos</b>; no son secretos.</li>
+        <li><b>Sello:</b> una "huella" de los datos que el servidor calcula con una <b>clave secreta</b> que solo él conoce.</li>
+    </ul>
+
+    <h3>¿Por qué no se puede falsificar?</h3>
+    <p>Piensa en el sello como la firma de un notario sobre un documento:</p>
+    <ol>
+        <li>Si cambias <b>una sola letra</b> de los datos (por ejemplo "Estudiante" → "Profesor"), el sello ya no corresponde a esos datos.</li>
+        <li>Para hacer un sello nuevo y correcto necesitarías la <b>clave secreta</b>, y esa clave <b>nunca sale del servidor</b>.</li>
+        <li>Cuando el guardia recibe el carné, <b>recalcula el sello</b> con su clave y lo compara con el que trae el carné. Si no son iguales → <b>"El carné fue alterado"</b>.</li>
+    </ol>
+
+    <div class="caja alerta">
+        <p><b>Importante:</b> el carné no oculta los datos, solo garantiza que <b>nadie los cambió</b>. Por eso en el carné no se guardan secretos como contraseñas.</p>
+    </div>
+
+    <h3>¿Por qué vence?</h3>
+    <p>Aunque un carné sea auténtico, si alguien lo roba podría usarlo. Por eso <b>dura solo 2 minutos</b>. En el laboratorio verás una barra verde que se va acortando. Pasado ese tiempo, el guardia responde "no" en la pregunta 3.</p>
+
+    <div class="caja info">
+        <p><b>Para quien sepa más:</b> el sello es un <b>HMAC-SHA256</b>, el mismo mecanismo que usan los tokens <b>JWT</b> con el algoritmo HS256 en aplicaciones reales. El carné es un JWT simplificado.</p>
+    </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="nueva">
+    <h2><span class="n">4</span>Cómo usar el laboratorio</h2>
+    <figure><img src="img/inicio.png"><figcaption>Pantalla inicial: tres columnas numeradas que se usan en orden 1 → 2 → 3.</figcaption></figure>
+
+    <table>
+        <tr><th style="width:24%">Zona</th><th>Para qué sirve</th></tr>
+        <tr><td><b>Interruptor arriba</b></td><td><b>Tradicional / Zero Trust.</b> Cambia cómo trabaja el guardia. En tradicional, todo se pone naranja para que se note.</td></tr>
+        <tr><td><b>Demo guiada</b></td><td>Abre un panel con 10 pasos que se ejecutan solos y te dicen <b>qué decir</b> en cada uno.</td></tr>
+        <tr><td><b>1. ¿Quién eres?</b></td><td>Haz clic en una persona para recibir su carné. Debajo ves el carné con su estado (Vigente, Alterado o Vencido), la barra de tiempo y el sello. "Ver el carné por dentro" muestra los datos reales.</td></tr>
+        <tr><td><b>Pon a prueba al guardia</b></td><td><b>Falsificar mi rol</b> (cambia el rol sin sello correcto), <b>Usar carné vencido</b>, <b>Ir sin carné</b> y <b>Carné nuevo</b>.</td></tr>
+        <tr><td><b>2. Elige una puerta</b></td><td>Mi perfil (todos), Calificaciones (solo Profesor), Matrícula (solo Secretaría). Cada clic es una petición nueva al servidor.</td></tr>
+        <tr><td><b>3. El guardia revisa</b></td><td>El recorrido Persona → Guardia → Puerta, las 4 preguntas respondidas una por una, el resultado en grande, una explicación en lenguaje sencillo con el principio de Zero Trust aplicado y, si pasa, lo que hay detrás de la puerta.</td></tr>
+        <tr><td><b>Historial</b></td><td>Todos los intentos con su resultado y contadores.</td></tr>
+    </table>
+
+    <h3>Cómo leer el resultado</h3>
+    <div class="dos">
+        <figure><img src="img/permitido.png"><figcaption>Cesar abre Calificaciones: 4 "sí", verde, puede pasar.</figcaption></figure>
+        <figure><img src="img/permiso.png"><figcaption>Nicole intenta Calificaciones: falla la pregunta 4 (permiso).</figcaption></figure>
+    </div>
+    <ul>
+        <li><span class="tag t-ok">Verde · Puede pasar</span> las 4 preguntas dieron "sí".</li>
+        <li><span class="tag t-no">Rojo · No puede pasar</span> alguna pregunta dio "no"; la línea hacia la puerta queda cortada y la puerta no se abre.</li>
+        <li><span class="tag t-al">Naranja · Pasó… pero no debía</span> solo en modo tradicional: entró alguien que Zero Trust habría bloqueado.</li>
+    </ul>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="nueva">
+    <h2><span class="n">5</span>Guion de la presentación (Demo guiada)</h2>
+    <p>Pulsa <b>Demo guiada</b>. En cada paso: lee el texto "Qué decir", pulsa <b>Ejecutar paso</b> y luego <b>Siguiente</b>. También puedes usar las flechas ← → del teclado y Enter para ejecutar. Duración: unos 8 minutos.</p>
+    <figure><img src="img/demo.png" style="width:90%"><figcaption>Panel de la demo guiada.</figcaption></figure>
+
+    <table class="guion">
+        <tr><th>#</th><th style="width:30%">Qué pasa</th><th>Resultado</th><th style="width:38%">Idea que debe quedar</th></tr>
+        <tr><td>1</td><td>Introducción: la analogía del edificio</td><td>—</td><td>Un guardia en cada puerta, 4 preguntas.</td></tr>
+        <tr><td>2</td><td>Cesar (Profesor) abre Calificaciones</td><td><span class="tag t-ok">Pasa</span></td><td>Aunque es legítimo, lo revisan igual.</td></tr>
+        <tr><td>3</td><td>Nicole (Secretaría) intenta Calificaciones</td><td><span class="tag t-no">No · 4</span></td><td><b>Mínimo privilegio.</b></td></tr>
+        <tr><td>4</td><td>Nicole abre Matrícula</td><td><span class="tag t-ok">Pasa</span></td><td>Se bloquea la puerta, no a la persona.</td></tr>
+        <tr><td>5</td><td>Angel (Estudiante) intenta Calificaciones</td><td><span class="tag t-no">No · 4</span></td><td>Sin permiso no hay acceso.</td></tr>
+        <tr><td>6</td><td>Angel falsifica su carné (rol → Profesor)</td><td><span class="tag t-no">No · 2</span></td><td><b>El sello detecta la trampa.</b></td></tr>
+        <tr><td>7</td><td>Angel usa un carné vencido</td><td><span class="tag t-no">No · 3</span></td><td>Un carné robado sirve poco tiempo.</td></tr>
+        <tr><td>8</td><td>Alguien sin carné</td><td><span class="tag t-no">No · 1</span></td><td>Sin identificarse, nada.</td></tr>
+        <tr><td>9</td><td>Modo tradicional + carné falsificado</td><td><span class="tag t-al">Pasó sin deber</span></td><td><b>Por esto existe Zero Trust.</b></td></tr>
+        <tr><td>10</td><td>Resumen: los 3 principios</td><td>—</td><td>Verificar siempre, mínimo privilegio, asumir intrusos.</td></tr>
+    </table>
+
+    <div class="caja ok">
+        <p><b>Consejo:</b> el paso 9 es el más impactante. Antes de ejecutarlo pregunta al público: "¿Qué creen que pasará si apagamos Zero Trust?". Después señala la tabla de calificaciones en naranja: "Datos expuestos".</p>
+    </div>
+</section>
+
+<section class="nueva">
+    <div class="dos">
+        <figure><img src="img/falsificado.png"><figcaption>Paso 6: carné alterado. El guardia lo detiene en la pregunta 2.</figcaption></figure>
+        <figure><img src="img/tradicional.png"><figcaption>Paso 9: el mismo carné en modo tradicional. ¡Pasa y expone las notas!</figcaption></figure>
+    </div>
+
+    <h3>Si prefieres hacerlo sin la demo guiada</h3>
+    <ol>
+        <li>Clic en <b>Cesar</b> → clic en <b>Calificaciones</b>. Pasa.</li>
+        <li>Clic en <b>Nicole</b> → <b>Calificaciones</b> (no pasa) → <b>Matrícula</b> (pasa).</li>
+        <li>Clic en <b>Angel</b> → <b>Falsificar: hacerme Profesor</b> → <b>Calificaciones</b>. No pasa.</li>
+        <li><b>Usar carné vencido</b> → <b>Mi perfil</b>. No pasa.</li>
+        <li><b>Ir sin carné</b> → <b>Mi perfil</b>. No pasa.</li>
+        <li>Cambia el interruptor a <b>Tradicional</b>, clic en <b>Angel</b> → <b>Falsificar</b> → <b>Calificaciones</b>. ¡Pasa!</li>
+    </ol>
+
+    <h2 style="margin-top:1.2em"><span class="n">6</span>Preguntas que te pueden hacer</h2>
+    <table>
+        <tr><th style="width:36%">Pregunta</th><th>Respuesta sencilla</th></tr>
+        <tr><td>¿Zero Trust es un programa que se instala?</td><td>No. Es una <b>forma de diseñar</b> la seguridad. Se aplica con muchas herramientas distintas.</td></tr>
+        <tr><td>¿No es más lento revisar todo siempre?</td><td>La revisión tarda milisegundos. El costo es mínimo comparado con una filtración de datos.</td></tr>
+        <tr><td>¿Y si alguien roba un carné válido?</td><td>Solo le sirve hasta que vence (2 minutos aquí). En sistemas reales se añade más: verificación en dos pasos, revisar el dispositivo y la ubicación.</td></tr>
+        <tr><td>¿Por qué Angel no hace su propio sello?</td><td>Porque necesita la clave secreta, que solo tiene el servidor.</td></tr>
+        <tr><td>¿Dónde se usa en la vida real?</td><td>Bancos, hospitales, gobiernos, Google, Microsoft. Por ejemplo, cuando tu banco te pide confirmar una transferencia aunque ya iniciaste sesión.</td></tr>
+        <tr><td>¿Qué diferencia hay entre 401 y 403?</td><td>401: no se puede confiar en tu identidad. 403: sabemos quién eres, pero no tienes permiso para eso.</td></tr>
+    </table>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="nueva">
+    <h2><span class="n">7</span>Cómo está hecho (archivos)</h2>
+    <p>Solo 6 archivos, en PHP, HTML y CSS sin librerías:</p>
+    <table>
+        <tr><th style="width:20%">Archivo</th><th style="width:22%">En la analogía</th><th>Qué hace</th></tr>
+        <tr><td><code>config.php</code></td><td>El reglamento</td><td>Lista de personas, roles y puertas con quién puede abrir cada una. Guarda la clave secreta del sello.</td></tr>
+        <tr><td><code>entrar.php</code></td><td>La recepción</td><td>Recibe la persona elegida y le entrega un carné sellado que vence en 2 minutos.</td></tr>
+        <tr><td><code>guardia.php</code></td><td>El guardia</td><td>Las 4 preguntas (Zero Trust) y la versión tradicional para comparar.</td></tr>
+        <tr><td><code>puerta.php</code></td><td>Las puertas</td><td>Primero llama al guardia. Solo si dice "sí", entrega el contenido.</td></tr>
+        <tr><td><code>index.php</code></td><td>La pantalla</td><td>Lo que ves: personas, puertas, resultado, historial y demo guiada.</td></tr>
+        <tr><td><code>estilo.css</code></td><td>La decoración</td><td>Colores, tamaños y animaciones.</td></tr>
+    </table>
+
+    <h3>El corazón: las 4 preguntas en <code>guardia.php</code> (resumido)</h3>
+<pre><span class="c">// 1. ¿Trae carné?</span>
+<span class="k">if</span> ($carne === null) → <span class="s">"No presentó carné"</span>              <span class="c">// 401</span>
+
+<span class="c">// 2. ¿El sello es auténtico? Se recalcula con la clave secreta y se compara</span>
+<span class="k">if</span> (sellar($datos) !== $sello) → <span class="s">"El carné fue alterado"</span>   <span class="c">// 401</span>
+
+<span class="c">// 3. ¿Sigue vigente?</span>
+<span class="k">if</span> (time() >= $vence) → <span class="s">"El carné venció"</span>                <span class="c">// 401</span>
+
+<span class="c">// 4. ¿Tiene permiso para esta puerta?</span>
+<span class="k">if</span> (!in_array($rol, $puerta['permitidos'])) → <span class="s">"Sin permiso"</span>  <span class="c">// 403</span>
+
+<span class="c">// Si llegó aquí: puede pasar</span>                               <span class="c">// 200</span></pre>
+
+    <h3>Cómo viaja el carné</h3>
+    <p>El navegador guarda el carné y lo envía en <b>cada</b> petición dentro de un encabezado HTTP llamado <code>X-Carne</code>. El servidor no guarda ninguna sesión: <b>todo lo que necesita está en el carné</b>, y lo verifica cada vez.</p>
+
+    <h3>Cambiar o agregar cosas</h3>
+    <ul>
+        <li><b>Otra persona:</b> agrégala en <code>PERSONAS</code> dentro de <code>config.php</code>.</li>
+        <li><b>Otra puerta:</b> agrégala en <code>PUERTAS</code> con su lista de roles permitidos, y su contenido en <code>puerta.php</code>.</li>
+        <li><b>Duración del carné:</b> cambia <code>DURACION_CARNE</code> (en segundos).</li>
+    </ul>
+
+    <h3>Comprobar que todo funciona</h3>
+<pre>python3 blackwall/pruebas/probar.py     <span class="c"># 21 pruebas, debe terminar en: FALLOS: 0</span></pre>
+    <p>También puedes abrir <code>…/blackwall/pruebas/demo.html</code>, que ejecuta la demo completa sola y muestra el resultado de cada paso.</p>
+
+    <div class="caja alerta">
+        <p><b>Es un laboratorio didáctico.</b> Para simplificar, el login es un clic (sin contraseña), el interruptor de modo lo elige el navegador y existe un botón para pedir un carné vencido. En un sistema real habría contraseña y verificación en dos pasos, HTTPS y una clave secreta guardada fuera del código.</p>
+    </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="nueva glosario">
+    <h2><span class="n">8</span>Palabras clave</h2>
+    <dl>
+        <dt>Zero Trust (confianza cero)</dt><dd>Modelo de seguridad donde nadie es confiable por defecto: se verifica cada acceso.</dd>
+        <dt>Modelo tradicional (perimetral)</dt><dd>Se revisa solo en la "entrada" (login, firewall, VPN) y después se confía en todo lo que está dentro.</dd>
+        <dt>Perímetro</dt><dd>La frontera entre "dentro" y "fuera" de una red. Zero Trust no confía en estar "dentro".</dd>
+        <dt>Verificar siempre</dt><dd>Primer principio: revisar identidad y permisos en cada acceso.</dd>
+        <dt>Mínimo privilegio</dt><dd>Segundo principio: dar a cada persona solo los permisos que necesita.</dd>
+        <dt>Asumir intrusos (asumir la brecha)</dt><dd>Tercer principio: diseñar pensando que alguien ya está intentando atacar.</dd>
+        <dt>Confianza implícita</dt><dd>Confiar en alguien solo por estar dentro o por haber sido revisado antes. Es lo que Zero Trust elimina.</dd>
+        <dt>Guardia (PEP)</dt><dd>El punto que revisa cada petición y decide si pasa. En el estándar se llama Policy Enforcement Point.</dd>
+        <dt>Puerta (recurso)</dt><dd>Lo que se protege: datos, servicios o aplicaciones.</dd>
+        <dt>Carné (token)</dt><dd>Credencial digital que identifica a la persona. En la vida real suele ser un JWT.</dd>
+        <dt>Sello (firma)</dt><dd>Huella de los datos calculada con una clave secreta. Prueba que el carné no fue alterado.</dd>
+        <dt>Clave secreta</dt><dd>Valor que solo conoce el servidor y con el que se hacen los sellos.</dd>
+        <dt>HMAC-SHA256</dt><dd>El cálculo matemático que produce el sello. Si cambia una letra, el resultado cambia por completo.</dd>
+        <dt>JWT</dt><dd>JSON Web Token: formato estándar de carné digital (datos + firma) usado en aplicaciones web reales.</dd>
+        <dt>Vencimiento (expiración)</dt><dd>Momento en que el carné deja de servir. Limita el daño si alguien lo roba.</dd>
+        <dt>Autenticación</dt><dd>Comprobar quién eres (preguntas 1, 2 y 3).</dd>
+        <dt>Autorización</dt><dd>Decidir qué puedes hacer (pregunta 4).</dd>
+        <dt>Rol</dt><dd>La función de una persona (Profesor, Secretaría, Estudiante) que define sus permisos.</dd>
+        <dt>RBAC</dt><dd>Control de acceso basado en roles: los permisos se asignan a roles, no a personas.</dd>
+        <dt>Petición (request)</dt><dd>Cada mensaje que el navegador envía al servidor; aquí, cada clic en una puerta.</dd>
+        <dt>Código HTTP</dt><dd>Número que resume la respuesta: 200 permitido, 401 identidad no válida, 403 sin permiso.</dd>
+        <dt>Header (encabezado)</dt><dd>Dato extra que viaja con la petición; el carné viaja en el header <code>X-Carne</code>.</dd>
+        <dt>Sin estado (stateless)</dt><dd>El servidor no recuerda sesiones: todo lo necesario viaja en el carné.</dd>
+        <dt>MFA (verificación en dos pasos)</dt><dd>Pedir algo más que la contraseña, como un código en el celular.</dd>
+        <dt>Apache / PHP-FPM</dt><dd>Apache es el servidor web; PHP-FPM ejecuta el código PHP.</dd>
+    </dl>
+
+    <div class="caja ok" style="margin-top:1.5em">
+        <p class="grande"><b>Si solo recuerdas una cosa:</b> en Zero Trust hay un guardia en cada puerta que siempre pregunta: ¿traes carné?, ¿es auténtico?, ¿sigue vigente? y ¿tienes permiso aquí?</p>
+    </div>
+</section>
+
+</body>
+</html>

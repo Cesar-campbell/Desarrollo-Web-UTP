@@ -52,6 +52,12 @@ cabecera('Panel', 'pantalla-panel');
             <p>Mira qué puede hacer cada cuenta que usa el sistema.</p>
             <a class="boton" href="privilegios.php">Ver privilegios</a>
         </section>
+
+        <section class="bloque">
+            <h2>Generador de hash</h2>
+            <p>Genera el hash de un texto (Argon2id y bcrypt) y compruébalo.</p>
+            <a class="boton" href="hash.php">Abrir generador</a>
+        </section>
     </div>
 </main>
 <footer>Desarrollo Web · UTP</footer>

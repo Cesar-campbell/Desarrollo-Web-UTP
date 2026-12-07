@@ -1,0 +1,4 @@
+# Configuración local del editor
+.vscode/
+# Dependencias (se instalan con composer/npm)
+node_modules/

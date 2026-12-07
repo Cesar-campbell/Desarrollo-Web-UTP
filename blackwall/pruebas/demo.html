@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Prueba visual: abre pruebas/demo.html y ejecuta los pasos de la demo guiada dentro de la página, mostrando el resultado de cada uno. -->
+<html><head><meta charset="utf-8"><title>Prueba</title><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}#out{white-space:pre-wrap;font:13px monospace;padding:1em}</style></head><body>
+<iframe id="f" src="../index.php"></iframe><pre id="out" hidden></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const pasos = (q.get('pasos') || '1,2,3,4,5,6,7,8,9').split(',').map(Number);
+document.getElementById('f').onload = async () => {
+  const w = document.getElementById('f').contentWindow, d = w.document, errores = [], lineas = [];
+  w.addEventListener('error', e => errores.push(e.message));
+  w.addEventListener('unhandledrejection', e => errores.push(String(e.reason)));
+  if (q.get('demo')) d.getElementById('btnDemo').click();
+  for (const n of pasos) {
+    await w.zt.PASOS[n].accion();
+    const v = d.querySelector('.veredicto');
+    lineas.push(`Paso ${n} | ${w.zt.PASOS[n].titulo} | ` + (v ? v.className.replace('veredicto veredicto-', '') + ' | ' + v.innerText.replace(/\s+/g, ' ') : 'sin veredicto')
+      + ' | preguntas=' + [...d.querySelectorAll('.pregunta')].map(p => p.className.replace('pregunta estado-', '')).join(','));
+  }
+  if (q.get('ir')) { w.zt.PASOS[0]; d.querySelectorAll('.punto')[+q.get('ir')]?.click(); }
+  lineas.push('historial=' + d.querySelectorAll('#historial tr:not(.vacio)').length + ' filas; erroresJS=' + JSON.stringify(errores));
+  const out = document.getElementById('out'); out.textContent = 'RESULTADO\n' + lineas.join('\n') + '\nFIN';
+  if (!q.get('ver')) { out.hidden = false; document.getElementById('f').hidden = true; }
+  document.title = 'LISTO';
+};
+</script></body></html>

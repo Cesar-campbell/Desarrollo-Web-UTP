@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 try {
     $producto = new Producto($_POST);
 
-    switch ($accion) {
+    switch ($accion) {  //Guardar, Modificar, Buscar, Eliminar
         case 'Guardar':
             if (!$producto->validar(true)) {
                 responder(false, 'Revisa los campos del formulario.', $accion, $producto->errores());

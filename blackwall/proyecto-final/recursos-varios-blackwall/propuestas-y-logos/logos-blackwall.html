@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwall · Opciones de logo</title>
+<style>
+  :root{--azul:#003366;--azul2:#0a4d8c;--claro:#e8f0f9;--fondo:#f1f4f8;--cian:#00e5ff;--tinta:#0b1b2e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--fondo);color:var(--tinta);padding:2rem 1.25rem 3rem}
+  h1{margin:0 0 .25rem;font-size:1.6rem}
+  p.sub{margin:0 0 2rem;color:#4a5b70}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;max-width:1100px}
+  .op{background:#fff;border:2px solid var(--tinta);padding:1rem 1rem 1.25rem}
+  .op h2{margin:0 0 .75rem;font-size:1rem;letter-spacing:.04em;text-transform:uppercase}
+  .fila{display:flex;flex-direction:column;gap:.6rem}
+  .caja{flex:1;display:flex;align-items:center;gap:.75rem;padding:1rem}
+  .claro{background:var(--claro)}
+  .oscuro{background:#07101c;color:#fff;--c1:#2a7fd4;--c2:#5ea3ea}
+  .marca{font-weight:800;font-size:1.35rem;letter-spacing:.02em;line-height:1}
+  .eslo{font-size:.7rem;opacity:.75;margin-top:.3rem}
+  .mini{display:flex;gap:.6rem;align-items:center;margin-top:.75rem;font-size:.8rem;color:#4a5b70}
+  svg{display:block;flex:none}
+</style>
+</head>
+<body>
+<h1>Blackwall · Opciones de logo</h1>
+<p class="sub">Eslogan: «Nadie cruza sin ser verificado.» · Cada logo se ve sobre fondo claro, oscuro y a tamaño de pestaña.</p>
+
+<!-- Definiciones reutilizables -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1. Muro con grieta de luz -->
+    <symbol id="l1" viewBox="0 0 64 64">
+      <rect x="4" y="4" width="56" height="56" rx="4" style="fill:var(--c1,#003366)"/>
+      <path d="M4 20h56M4 36h56M4 52h56" style="stroke:var(--c2,#0a4d8c)" stroke-width="2"/>
+      <path d="M32 4l-5 14 8 8-7 12 6 8-4 14" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <!-- 2. Escudo hexagonal con B -->
+    <symbol id="l2" viewBox="0 0 64 64">
+      <path d="M32 3l25 14v30L32 61 7 47V17z" style="fill:var(--c1,#003366)" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M24 18h11a8 8 0 0 1 0 14h-11zm0 14h13a8 8 0 0 1 0 14H24z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+    <!-- 3. Muro de bloques con uno encendido -->
+    <symbol id="l3" viewBox="0 0 64 64">
+      <rect x="4" y="4" width="26" height="12" style="fill:var(--c1,#003366)"/><rect x="34" y="4" width="26" height="12" style="fill:var(--c1,#003366)"/>
+      <rect x="4" y="20" width="12" height="12" style="fill:var(--c1,#003366)"/><rect x="20" y="20" width="24" height="12" fill="#00e5ff"/><rect x="48" y="20" width="12" height="12" style="fill:var(--c1,#003366)"/>
+      <rect x="4" y="36" width="26" height="12" style="fill:var(--c1,#003366)"/><rect x="34" y="36" width="26" height="12" style="fill:var(--c1,#003366)"/>
+      <rect x="4" y="52" width="12" height="8" style="fill:var(--c1,#003366)"/><rect x="20" y="52" width="24" height="8" style="fill:var(--c1,#003366)"/><rect x="48" y="52" width="12" height="8" style="fill:var(--c1,#003366)"/>
+    </symbol>
+    <!-- 4. Candado muralla -->
+    <symbol id="l4" viewBox="0 0 64 64">
+      <path d="M20 28V20a12 12 0 0 1 24 0v8" fill="none" style="stroke:var(--c1,#003366)" stroke-width="6" stroke-linecap="round"/>
+      <rect x="10" y="28" width="44" height="30" rx="3" style="fill:var(--c1,#003366)"/>
+      <path d="M10 28h4v-4h6v4h8v-4h8v4h8v-4h6v4h4" fill="none" style="stroke:var(--c2,#0a4d8c)" stroke-width="2"/>
+      <circle cx="32" cy="41" r="5" fill="#00e5ff"/>
+      <rect x="30" y="43" width="4" height="9" fill="#00e5ff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+
+  <div class="op">
+    <h2>1 · Muro con grieta</h2>
+    <div class="fila">
+      <div class="caja claro"><svg width="64" height="64"><use href="#l1"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+      <div class="caja oscuro"><svg width="64" height="64"><use href="#l1"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+    </div>
+    <div class="mini"><svg width="16" height="16"><use href="#l1"/></svg><svg width="32" height="32"><use href="#l1"/></svg> tamaño pestaña y botón</div>
+  </div>
+
+  <div class="op">
+    <h2>2 · Escudo hexagonal con B</h2>
+    <div class="fila">
+      <div class="caja claro"><svg width="64" height="64"><use href="#l2"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+      <div class="caja oscuro"><svg width="64" height="64"><use href="#l2"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+    </div>
+    <div class="mini"><svg width="16" height="16"><use href="#l2"/></svg><svg width="32" height="32"><use href="#l2"/></svg> tamaño pestaña y botón</div>
+  </div>
+
+  <div class="op">
+    <h2>3 · Muro de bloques</h2>
+    <div class="fila">
+      <div class="caja claro"><svg width="64" height="64"><use href="#l3"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+      <div class="caja oscuro"><svg width="64" height="64"><use href="#l3"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+    </div>
+    <div class="mini"><svg width="16" height="16"><use href="#l3"/></svg><svg width="32" height="32"><use href="#l3"/></svg> tamaño pestaña y botón</div>
+  </div>
+
+  <div class="op">
+    <h2>4 · Candado muralla</h2>
+    <div class="fila">
+      <div class="caja claro"><svg width="64" height="64"><use href="#l4"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+      <div class="caja oscuro"><svg width="64" height="64"><use href="#l4"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado.</div></div></div>
+    </div>
+    <div class="mini"><svg width="16" height="16"><use href="#l4"/></svg><svg width="32" height="32"><use href="#l4"/></svg> tamaño pestaña y botón</div>
+  </div>
+
+</div>
+</body>
+</html>

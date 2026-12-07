@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwall · Logo anillo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--azul:#003366;--azul2:#0a4d8c;--claro:#e8f0f9;--fondo:#f1f4f8;--tinta:#0b1b2e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tinta);font-family:Inter,system-ui,sans-serif;padding:2rem 1.25rem 3rem}
+  h1{margin:0 0 .25rem;font-size:1.4rem;font-weight:800;letter-spacing:.04em}
+  p.sub{margin:0 0 1.75rem;color:#4a5b70;font-size:.9rem;max-width:62ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;max-width:1000px}
+  .op{background:#fff;border:2px solid var(--tinta);padding:.9rem}
+  .op h2{margin:0 0 .7rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+  .tile{display:flex;align-items:center;gap:1rem;padding:1.1rem 1rem}
+  .tile+.tile{margin-top:.5rem}
+  .cla{background:var(--claro);color:var(--tinta)}
+  .osc{background:#0a1a2e;color:#fff}
+  .marca{font-weight:800;font-size:1.4rem;letter-spacing:.14em;line-height:1}
+  .eslo{margin-top:.45rem;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7;font-weight:600}
+  .mini{display:flex;gap:.7rem;align-items:center;margin-top:.8rem;font-size:.75rem;color:#4a5b70}
+  svg{display:block;flex:none}
+
+  /* Variante 1: azul UTP */
+  .v1{--ring:#003366;--lock:#003366;--disc:#e8f0f9;--hole:#e8f0f9}
+  .v1.osc{--ring:#e8f0f9;--lock:#fff;--disc:#0a4d8c;--hole:#0a4d8c}
+  /* Variante 2: dos azules */
+  .v2{--ring:#0a4d8c;--lock:#003366;--disc:#e8f0f9;--hole:#e8f0f9}
+  .v2.osc{--ring:#5ea3ea;--lock:#fff;--disc:#12365e;--hole:#12365e}
+  /* Variante 3: gris neutro */
+  .v3{--ring:#0b1b2e;--lock:#0b1b2e;--disc:#fff;--hole:#fff}
+  .v3.osc{--ring:#fff;--lock:#fff;--disc:#1b2a3c;--hole:#1b2a3c}
+</style>
+</head>
+<body>
+<h1>BLACKWALL · Logo anillo</h1>
+<p class="sub">El anillo de tres arcos con un candado pequeño en el centro, con la paleta de la página. Tres versiones de color, cada una sobre fondo claro y oscuro.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="anillo" viewBox="0 0 64 64">
+      <!-- Tres arcos -->
+      <circle cx="32" cy="32" r="26" fill="none" style="stroke:var(--ring)" stroke-width="5" stroke-linecap="butt" stroke-dasharray="42 12.45" transform="rotate(-80 32 32)"/>
+      <!-- Disco central -->
+      <circle cx="32" cy="32" r="16" style="fill:var(--disc)"/>
+      <!-- Candado -->
+      <path d="M26.5 31v-3.5a5.5 5.5 0 0 1 11 0V31" fill="none" style="stroke:var(--lock)" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="23.5" y="30.5" width="17" height="13" rx="2.5" style="fill:var(--lock)"/>
+      <circle cx="32" cy="36" r="2" style="fill:var(--hole)"/>
+      <rect x="31.2" y="37" width="1.6" height="3.6" rx=".6" style="fill:var(--hole)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+
+  <div class="op"><h2>1 · Azul UTP</h2>
+    <div class="tile cla v1"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="tile osc v1"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="mini v1"><svg width="16" height="16"><use href="#anillo"/></svg><svg width="24" height="24"><use href="#anillo"/></svg><svg width="32" height="32"><use href="#anillo"/></svg> pestaña / botón</div></div>
+
+  <div class="op"><h2>2 · Dos azules</h2>
+    <div class="tile cla v2"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="tile osc v2"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="mini v2"><svg width="16" height="16"><use href="#anillo"/></svg><svg width="24" height="24"><use href="#anillo"/></svg><svg width="32" height="32"><use href="#anillo"/></svg> pestaña / botón</div></div>
+
+  <div class="op"><h2>3 · Gris neutro</h2>
+    <div class="tile cla v3"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="tile osc v3"><svg width="72" height="72"><use href="#anillo"/></svg><div><div class="marca">BLACKWALL</div><div class="eslo">Nadie cruza sin ser verificado</div></div></div>
+    <div class="mini v3"><svg width="16" height="16"><use href="#anillo"/></svg><svg width="24" height="24"><use href="#anillo"/></svg><svg width="32" height="32"><use href="#anillo"/></svg> pestaña / botón</div></div>
+
+</div>
+</body>
+</html>
