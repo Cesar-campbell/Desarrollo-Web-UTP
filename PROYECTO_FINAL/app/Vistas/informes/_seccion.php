@@ -1,3 +1,4 @@
+<?php // DRY: vista parcial; dibuja cada bloque de cuentas (Activo, Pasivo, Ingresos...) de todos los informes. ?>
 <tbody>
     <tr class="grupo"><th colspan="3"><?= e($nombre) ?></th></tr>
     <?php foreach ($s['cuentas'] as $c): ?>

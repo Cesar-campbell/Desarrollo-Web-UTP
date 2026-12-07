@@ -53,6 +53,7 @@ $pruebas = ['datos' => 'La contabilidad coincide con lo firmado', 'firma' => 'La
         <h2>Resumen presentado para revisión</h2>
         <?php foreach (['resultados', 'balance', 'diario'] as $tipo): ?>
             <details<?= $tipo !== 'diario' ? ' open' : '' ?>><summary><?= e($nombres[$tipo]) ?></summary>
+                <?php // DRY: el informe firmado se dibuja con las mismas vistas del informe en vivo. ?>
                 <?= Vista::generar('informes/_' . $tipo, ['d' => $resumen[$tipo]['datos']], null) ?></details>
         <?php endforeach; ?>
     </section>

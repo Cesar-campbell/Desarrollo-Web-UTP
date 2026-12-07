@@ -3,6 +3,7 @@ namespace App\Seguridad;
 
 // SANITIZAR = limpiar lo que llega (quitar lo peligroso o sobrante).
 // Comprobar si el dato es correcto es tarea de la clase Validador.
+// DRY: reglas de limpieza escritas una vez; las usan todos los formularios.
 final class Sanitizador
 {
     // Base común: sin etiquetas, sin caracteres de control y sin espacios sobrantes

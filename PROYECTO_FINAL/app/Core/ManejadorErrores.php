@@ -48,6 +48,7 @@ final class ManejadorErrores
             $referencia = strtoupper(bin2hex(random_bytes(4)));
             error_log(sprintf('[NEXUM %s] %s: %s en %s:%d', $referencia, $error::class,
                 $error->getMessage(), $error->getFile(), $error->getLine()));
+            // PDO: si falla la base (PDOException) se muestra un mensaje general; el detalle técnico solo va al log.
             $mensaje = $error instanceof \PDOException
                 ? 'No fue posible completar la operación con la base de datos.'
                 : 'Ocurrió un problema inesperado.';

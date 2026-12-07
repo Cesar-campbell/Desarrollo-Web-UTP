@@ -17,7 +17,7 @@ $casillas = function (array $u) use ($roles): void { ?>
 <header class="titulo">
     <div><p class="rotulo">Control de acceso</p><h1>Administración</h1></div>
     <div class="acciones">
-        <?php if (puede('usuarios.crear')): ?><a class="boton boton-claro" href="<?= e(url('usuarios.nuevo')) ?>">+ Alta de usuario</a><?php endif; ?>
+        <?php if (puede('usuarios.crear')): ?><a class="boton boton-claro" href="<?= e(url('usuarios.nuevo')) ?>">+ Agregar usuario</a><?php endif; ?>
         <?php if (puede('roles.gestionar')): ?><a class="boton" href="<?= e(url('roles.form')) ?>">+ Nuevo rol</a><?php endif; ?>
     </div>
 </header>

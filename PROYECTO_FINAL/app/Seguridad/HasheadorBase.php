@@ -4,6 +4,7 @@ namespace App\Seguridad;
 use App\Contratos\ServicioCriptografico;
 
 // Lo común de los hasheadores de contraseñas. Cada subclase solo define su algoritmo.
+// DRY: proteger() y verificar() se comparten; cada subclase solo indica su algoritmo.
 abstract class HasheadorBase implements ServicioCriptografico
 {
     abstract protected function identificador(): string;

@@ -2,6 +2,7 @@
 namespace App\Core;
 
 // Clase base de los controladores
+// DRY: los 15 controladores heredan vista(), redirigir(), avisar(), json() y descargar().
 abstract class Controlador
 {
     protected function vista(string $vista, array $datos = [], ?string $plantilla = 'plantillas/principal'): void

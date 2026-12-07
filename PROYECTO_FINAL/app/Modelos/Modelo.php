@@ -2,6 +2,7 @@
 namespace App\Modelos;
 
 // Clase base de los modelos: cada uno opera sobre su tabla
+// DRY: los 12 modelos heredan buscar(), exigir() y paginar(); se escriben una sola vez.
 abstract class Modelo
 {
     protected const TABLA = '';
@@ -9,6 +10,7 @@ abstract class Modelo
     protected Conexion $db;
     protected Auditoria $auditoria;
 
+    // PDO: cada modelo toma la conexión compartida (Conexion::instancia()).
     public function __construct(?Conexion $db = null)
     {
         $this->db = $db ?? Conexion::instancia();

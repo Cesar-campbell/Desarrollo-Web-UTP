@@ -4,6 +4,7 @@ namespace App\Seguridad;
 use App\Excepciones\ErrorValidacion;
 
 // VALIDAR = comprobar reglas. Se encadenan y al final exigir() lanza todos los errores juntos.
+// DRY: reglas de validación (usuario, correo, claveSegura, importe) escritas una vez.
 final class Validador
 {
     /** @var array<string,string> */

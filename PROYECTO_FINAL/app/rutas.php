@@ -1,6 +1,7 @@
 <?php
 // Tabla de rutas: ruta => [Controlador, método, verbo, acceso]
 // acceso: 'publico', 'sesion' (cualquier usuario) o la clave del permiso necesario.
+// DRY: cada ruta declara su permiso aquí; el Enrutador lo revisa por todas.
 return [
     'inicio'    => ['PublicoControlador', 'inicio',    'GET',   'publico'],
     'verificar' => ['PublicoControlador', 'verificar', 'AMBOS', 'publico'],

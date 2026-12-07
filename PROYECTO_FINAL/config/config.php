@@ -3,13 +3,15 @@
 
 const APP_NOMBRE   = 'NEXUM';
 const APP_LEMA     = 'Todo queda enlazado.';
-const APP_EMPRESA  = 'Comercial Istmo, S.A.';
+// DRY: el nombre de la empresa vive solo aquí; sale en pantallas, informes, PDF y certificados.
+const APP_EMPRESA  = 'NextSystem S.A.';
 const APP_AUTOR    = 'Cesar Campbell';
 const APP_MONEDA   = 'B/.';
 const APP_ZONA     = 'America/Panama';
 const REPO_URL     = 'https://github.com/Cesar-campbell/Desarrollo-Web-UTP/tree/main/PROYECTO_FINAL';
 
 // Base de datos. Las cuentas se crean en database/database.sql con privilegios mínimos.
+// PDO: datos de conexión. DSN = tipo de base (mysql), servidor y nombre de la base. Usuarios y claves abajo.
 define('DB_DSN', getenv('BALANZA_DB_DSN') ?: 'mysql:host=localhost;dbname=balanza_db;charset=utf8mb4');
 const DB_CUENTAS = [
     'app'     => ['usuario' => 'balanza_app',     'clave' => 'Bal4nza#App2026'],

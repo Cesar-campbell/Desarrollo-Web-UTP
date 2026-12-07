@@ -10,6 +10,8 @@ Proyecto asignado como examen semestral de **Desarrollo Web** (UTP, grupo 1S3122
 |---|---|
 | Guía rápida con capturas (8 páginas) | [docs/Guia_Rapida_NEXUM.pdf](docs/Guia_Rapida_NEXUM.pdf) · fuente en [docs/guia/](docs/guia/) |
 | Guía del código ordenada por la rúbrica (19 páginas) | [docs/Guia_Codigo_NEXUM.pdf](docs/Guia_Codigo_NEXUM.pdf) · se regenera con `python3 docs/guia/generar_codigo.py` |
+| Guía de estudio: rol administrador, rutas y código según la rúbrica (14 páginas) | [docs/Guia_Estudio_NEXUM.pdf](docs/Guia_Estudio_NEXUM.pdf) · se regenera con `python3 docs/guia/generar_estudio.py` |
+| Presentación para la defensa (11 diapositivas) | [docs/NEXUM_Presentacion.pptx](docs/NEXUM_Presentacion.pptx) |
 | Documentación UML (requisitos, casos de uso, clases, componentes, actividad, estados, secuencia, E/R, diccionario, script) | [docs/Documentacion_Sistema_Financiero.pdf](docs/Documentacion_Sistema_Financiero.pdf) |
 | Video explicando el proyecto (4 min 42 s, con subtítulos) | [docs/video/Video_NEXUM.mp4](docs/video/Video_NEXUM.mp4) · [guion para narrarlo](docs/GUION_VIDEO.md) |
 | Video tutorial (4 min 50 s, pantalla de laptop con clics, narración y subtítulos) | [docs/video/Video_NEXUM_tutorial.mp4](docs/video/Video_NEXUM_tutorial.mp4) · [guion con tiempos](docs/video/GUION_Video_NEXUM_tutorial.md) · [subtítulos](docs/video/Video_NEXUM_tutorial.srt) |

@@ -1,5 +1,5 @@
 <header class="titulo">
-    <div><p class="rotulo">Usuarios</p><h1><?= $id ? 'Actualizar usuario' : 'Alta de usuario' ?></h1></div>
+    <div><p class="rotulo">Usuarios</p><h1><?= $id ? 'Actualizar usuario' : 'Agregar usuario' ?></h1></div>
 </header>
 <?php if (isset($errores['general'])): ?><div class="aviso aviso-error"><?= e($errores['general']) ?></div><?php endif; ?>
 <form method="post" action="<?= e(url($id ? 'usuarios.editar' : 'usuarios.nuevo', $id ? ['id' => $id] : [])) ?>" class="bloque formulario rejilla-form">

@@ -25,6 +25,7 @@ final class Auditoria extends Modelo
     // Nunca se copian secretos a la bitácora
     private const RESERVADOS = ['clave_hash', 'secreto_2fa', 'llave_privada', 'pdf'];
 
+    // DRY: único método que escribe en la bitácora; lo llaman los modelos en 15 lugares.
     public function registrar(string $tabla, int $registro, string $accion, ?array $antes = null, ?array $despues = null, ?array $autor = null): void
     {
         $autor ??= Sesion::usuario() ?? ['id' => 0, 'usuario' => 'sistema'];

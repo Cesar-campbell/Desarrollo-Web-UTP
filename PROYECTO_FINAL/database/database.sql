@@ -251,7 +251,7 @@ INSERT INTO roles (id, clave, nombre, descripcion, es_sistema) VALUES
 
 INSERT INTO permisos (id, clave, modulo, descripcion) VALUES
  (1, 'usuarios.ver',          'Usuarios',            'Consultar usuarios'),
- (2, 'usuarios.crear',        'Usuarios',            'Dar de alta usuarios'),
+ (2, 'usuarios.crear',        'Usuarios',            'Agregar usuarios'),
  (3, 'usuarios.editar',       'Usuarios',            'Actualizar, activar y desactivar usuarios'),
  (4, 'roles.ver',             'Roles',               'Consultar roles y permisos'),
  (5, 'roles.gestionar',       'Roles',               'Crear y modificar roles'),

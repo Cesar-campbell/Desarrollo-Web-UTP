@@ -20,6 +20,7 @@ $menu = [
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<?php // DRY: _cabeza y _aviso se comparten entre las plantillas principal, acceso y pública. ?>
 <?= Vista::generar('plantillas/_cabeza', compact('titulo'), null) ?>
 </head>
 <body class="app">

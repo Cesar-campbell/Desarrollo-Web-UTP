@@ -5,6 +5,7 @@ use App\Modelos\Conexion;
 
 // Base de los tres informes. Cada subclase dice qué datos reúne y cómo se comparan
 // (herencia + polimorfismo). Los importes viajan en centavos para que el resultado sea exacto.
+// DRY: Estado de Resultados, Balance y Diario heredan el cálculo común; solo definen titulo() y datos().
 abstract class InformeFinanciero
 {
     public function __construct(protected ?Conexion $db = null)
@@ -65,6 +66,7 @@ abstract class InformeFinanciero
     }
 
     // Saldo (debe - haber, en centavos) de las cuentas de ciertas clases, sin asientos anulados
+    // DRY: única consulta que suma debe y haber por cuenta; la usan los informes.
     protected function saldos(array $clases, ?string $desde, string $hasta): array
     {
         $marcas = implode(',', array_fill(0, count($clases), '?'));

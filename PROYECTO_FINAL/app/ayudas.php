@@ -5,6 +5,7 @@ use App\Core\Sesion;
 use App\Seguridad\ProteccionCSRF;
 
 // Escapa texto para mostrarlo en HTML (evita XSS)
+// DRY: funciones cortas que usan todas las vistas (e, url, csrf, puede, dinero, fecha, errorCampo).
 function e(string|int|float|null $texto): string
 {
     return htmlspecialchars((string) $texto, ENT_QUOTES, 'UTF-8');

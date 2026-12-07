@@ -56,6 +56,7 @@ final class Enrutador
             header('Location: ' . url('perfil'));
             exit;
         }
+        // DRY: el permiso se revisa una vez para todas las páginas; ningún controlador lo repite.
         if ($acceso !== 'sesion' && !Sesion::puede($acceso)) {
             throw new AccesoDenegado();
         }

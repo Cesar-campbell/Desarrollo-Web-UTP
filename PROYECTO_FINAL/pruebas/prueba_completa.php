@@ -127,7 +127,7 @@ probar('Alta de un rol nuevo', $adm->tiene('Rol guardado'), $adm->cuerpo);
 echo "3. Usuarios administrativos\n";
 $nuevo = ['nombre' => 'Pedro', 'apellido' => 'Sánchez', 'usuario' => 'psanchez', 'correo' => 'pedro@nexum.test', 'clave' => 'Temporal#2026', 'roles' => ['4']];
 $adm->enviar('usuarios.nuevo', 'usuarios.nuevo', $nuevo);
-probar('Alta de usuario', $adm->tiene('Usuario creado'), $adm->cuerpo);
+probar('Agregar usuario', $adm->tiene('Usuario creado'), $adm->cuerpo);
 $idNuevo = (int) $dato("SELECT id FROM usuarios WHERE usuario='psanchez'");
 probar('La clave se guarda como hash Argon2id', str_starts_with((string) $dato("SELECT clave_hash FROM usuarios WHERE id=$idNuevo"), '$argon2id$'));
 $adm->enviar('usuarios.nuevo', 'usuarios.nuevo', $nuevo);

@@ -1,4 +1,5 @@
 <?php use App\Core\Vista;
+// DRY: $s reutiliza la parcial _seccion para cada bloque del informe.
 $s = fn(string $n, array $sec) => Vista::generar('informes/_seccion', ['nombre' => $n, 's' => $sec], null);
 $r = fn(string $n, int $v, string $clase = 'resultado') => '<tbody><tr class="' . $clase . '"><th colspan="2">' . e($n) . '</th><th class="num">' . e(dinero($v, true)) . '</th></tr></tbody>';
 ?>

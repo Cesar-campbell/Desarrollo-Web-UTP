@@ -16,7 +16,12 @@ def codigo(archivo, ancla, cuantas, antes=0):
     halladas = [i for i, l in enumerate(lineas) if ancla in l]
     assert halladas, f'No se encontró «{ancla}» en {archivo}'
     ini = halladas[0] - antes
-    trozo = lineas[ini:ini + cuantas]
+    # Los comentarios de estudio (// DRY: / // PDO:) no le quitan líneas al fragmento
+    marca = lambda l: re.match(r'\s*(<\?php )?// (DRY|PDO)( \+ DRY)?:', l)
+    extra = 0
+    while sum(1 for l in lineas[ini:ini + cuantas + extra] if marca(l)) > extra:
+        extra += 1
+    trozo = lineas[ini:ini + cuantas + extra]
     sangria = min((len(l) - len(l.lstrip()) for l in trozo if l.strip()), default=0)
     filas = ''
     for n, l in enumerate(trozo, ini + 1):

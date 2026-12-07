@@ -1,6 +1,6 @@
 <header class="titulo">
     <div><p class="rotulo">Seguridad y acceso</p><h1>Usuarios administrativos</h1></div>
-    <div class="acciones"><?php if (puede('usuarios.crear')): ?><a class="boton" href="<?= e(url('usuarios.nuevo')) ?>">+ Alta de usuario</a><?php endif; ?></div>
+    <div class="acciones"><?php if (puede('usuarios.crear')): ?><a class="boton" href="<?= e(url('usuarios.nuevo')) ?>">+ Agregar usuario</a><?php endif; ?></div>
 </header>
 <form class="filtros" method="get">
     <input type="hidden" name="r" value="usuarios">

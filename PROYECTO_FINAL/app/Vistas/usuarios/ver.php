@@ -43,7 +43,7 @@
             <p class="nota">Tiene registros o actividad: <b>no se puede eliminar</b>, solo desactivar.</p>
         <?php else: ?>
             <form method="post" action="<?= e(url('usuarios.eliminar')) ?>" data-confirmar="Este usuario no tiene actividad. ¿Eliminarlo definitivamente?">
-                <?= csrf() ?><input type="hidden" name="id" value="<?= (int) $u['id'] ?>"><button class="boton boton-peligro">Eliminar (sin actividad)</button>
+                <?= csrf() ?><input type="hidden" name="id" value="<?= (int) $u['id'] ?>"><button class="boton boton-peligro">Eliminar usuario</button>
             </form>
         <?php endif; ?>
         <?php else: ?>
